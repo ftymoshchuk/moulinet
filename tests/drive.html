@@ -1400,7 +1400,7 @@
               group: text("#base-group"),
               key: text("#base-key"),
               text: text("#base-text"),
-              points: $$("#base-points .fact").map((fact) => [fact.querySelector("dt").textContent, fact.querySelector("dd").textContent]),
+              points: $$("#base-points .point").map((point) => [point.querySelector(".point__what").textContent, point.querySelector(".point__how").textContent]),
               label: text("#step-label"),
               count: text("#step-count"),
               pressed: $$(".base-button[aria-pressed=true]").length,

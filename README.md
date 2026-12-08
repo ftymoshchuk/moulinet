@@ -27,7 +27,10 @@ it comes from, such as a class taken in person, a video or a book, the event it
 was noted at and a link to a reference, such as a video of the bout. The library
 holds only what was learned live: the seven built in are drills from two classes, as
 they were taught there. The page opens paused, and so does each scene you pick;
-nothing on it plays until you press Play.
+nothing on it plays until you press Play. Under the stage each step of the scene
+is a card: a small drawing of the fencers in it, who moves into it (A, B or both,
+in the colours of their blade paths), when it is reached, and its label. Pick one
+to go to it.
 
 The first three are from the class of 15 November 2026. All three open with the same cut,
 a corrected version recorded in the Creator step by step with the times the steps
@@ -116,10 +119,24 @@ Leszák Károly's *Kardvívás* (1906), whose translation is in
 stance at ease, then the nine sabre positions the book teaches: tierce, seconde,
 prime, quinte, quarte, low tierce, low quarte in its two forms, sixte and
 septime. Each says where in the book it is, and what the book leaves open, and
-beside the stage, under the list of postures, the page shows the book's photograph
+beside the stage, under the posture's words, the page shows the book's photograph
 of it, as printed, with its figure number and page: twelve figures in all, for
 every posture but the stance at ease, which the book does not picture. No scenes
 are made from the book yet, so this section has no practice library.
+
+**Check yourself.** Each posture's points are a checklist to go through in front
+of a mirror: tick a point when it is right, and the count says how many are. Open
+a point to read it; one is open at a time, the first to begin with. The figure on
+the stage carries a numbered note on each part a point speaks of, the open one
+larger and a ticked one green, and a note can be clicked to open its point;
+**Notes on the figure**, under the stage, turns them off. Points about no one
+part, such as what a parry covers or what the book says, have no note. The ticks
+are kept on this device, for each posture, until you clear them.
+
+**Your notes.** Beside each scene of the practice library and each posture is a
+box for your own notes: a correction from your coach, how it feels when it is
+right, what to work on next. It is kept on this device as you type, and a note
+on a saved scene goes when the scene is deleted.
 
 **Correcting a posture by dragging it.** When a posture is seen to be wrong, put it
 right on the figure. With **Edit this posture** open, the figure has a dot on each
@@ -621,16 +638,17 @@ Project layout:
 - `site/js/phrase.js`: phrases as data: timeline, in-betweens, text, edits
 - `site/js/figure.js`: a pose's skeleton, the hand on the blade, the camera, where the stage looks, the motion ghosts, the blade paths and the marks on the floor
 - `site/js/library.js`: the poses, the sections of the page, the built-in scenes and the sliders
-- `site/js/bases.js`: the base postures, in words, and which section each belongs to
+- `site/js/bases.js`: the base postures, in words, which section each belongs to, and where on the figure each point's note goes
 - `site/js/scenes.js`: reference links, and the scenes saved on this device
 - `site/js/postures.js`: the postures people make their own versions of, laid over the library's numbers and kept on this device
 - `site/js/backup.js`: the file that backs up the saved scenes and the versions of the postures, and reading it back
+- `site/js/practice.js`: the points of each posture ticked as right, and the person's own notes, kept on this device
 - `site/js/handles.js`: the parts of a fencer that can be dragged on the stage in the Creator, and the joint values that put one where it is taken
 - `site/js/stage3d.js`: the figures drawn in ink on a canvas over the stage
 - `site/js/rig.js`: the bodies on their bones, posed from a pose's skeleton, and the sabre
 - `site/js/bodies.js`: reads the bodies from `site/models/fencers.bin`
 - `site/models/`: the bodies, with their licence; `site/vendor/`: three.js, with its licence
-- `site/fonts/`: Big Shoulders Display and IBM Plex, with their licences
+- `site/fonts/`: Inter and JetBrains Mono, with their licences
 - `scripts/serve.js`: the local server; `scripts/bake-fencers.js`: the bodies from MakeHuman's files; `scripts/protect-repo.sh`: repository settings
 - `sources/kardvivas-1906/`: the translation of the base chapters of a Hungarian sabre book of 1906, with its glossary and figures, which the last twelve base postures are taken from (not part of the published site, except for the twelve photographs the page shows, copied into `site/img/kardvivas-1906/`)
 - `tests/`
@@ -657,8 +675,8 @@ request, and for a change to the page, look at it with `npm start` too.
 ## License
 Moulinet is licensed under the [Apache License 2.0](LICENSE). The fonts in
 `site/fonts/` keep their own licence, the SIL Open Font License 1.1: see
-[OFL-BigShoulders.txt](site/fonts/OFL-BigShoulders.txt) for Big Shoulders
-Display and [OFL-IBMPlex.txt](site/fonts/OFL-IBMPlex.txt) for IBM Plex.
+[OFL-Inter.txt](site/fonts/OFL-Inter.txt) for Inter and
+[OFL-JetBrainsMono.txt](site/fonts/OFL-JetBrainsMono.txt) for JetBrains Mono.
 three.js, in `site/vendor/`, is under the MIT License: see
 [MIT-three.js.txt](site/vendor/MIT-three.js.txt). The bodies in `site/models/`
 are made from MakeHuman's assets, which are in the public domain, and are

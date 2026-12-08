@@ -19,7 +19,7 @@ const app = scripts.find((script) => script.name === "app.js").source;
 test("the page loads only its own files, by relative paths that exist", () => {
   const fromHtml = [...html.matchAll(/<(?:script|link)\b[^>]*?\b(?:src|href)="([^"]+)"/g)].map((m) => m[1]);
   const fromCss = [...css.matchAll(/url\("([^"]+)"\)/g)].map((m) => new URL(m[1], new URL("css/", SITE)));
-  assert.ok(fromHtml.length >= 5 && fromCss.length >= 5);
+  assert.ok(fromHtml.length >= 5 && fromCss.length >= 2);
   for (const ref of fromHtml) {
     // A leading slash would break under GitHub Pages' /moulinet/ prefix.
     assert.doesNotMatch(ref, /^(\/|[a-z]+:)/i, ref);
@@ -117,8 +117,8 @@ test("every bundled font is used, preloaded fonts among them, and has its licenc
   const used = [...css.matchAll(/url\("\.\.\/fonts\/([^"]+)"\)/g)].map((m) => m[1]);
   assert.deepEqual(woff2.toSorted(), used.toSorted());
   for (const [, path] of html.matchAll(/rel="preload" href="fonts\/([^"]+)"/g)) assert.ok(used.includes(path), path);
-  assert.deepEqual(fonts.filter((name) => name.endsWith(".txt")).toSorted(), ["OFL-BigShoulders.txt", "OFL-IBMPlex.txt"]);
-  for (const licence of ["OFL-BigShoulders.txt", "OFL-IBMPlex.txt"]) {
+  assert.deepEqual(fonts.filter((name) => name.endsWith(".txt")).toSorted(), ["OFL-Inter.txt", "OFL-JetBrainsMono.txt"]);
+  for (const licence of ["OFL-Inter.txt", "OFL-JetBrainsMono.txt"]) {
     assert.match(read(`fonts/${licence}`), /SIL OPEN FONT LICENSE Version 1\.1/);
   }
 });

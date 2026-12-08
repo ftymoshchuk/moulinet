@@ -1,8 +1,8 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 
-import { BASES, BASE_CAMERA, BASE_GROUPS, BASE_SECTIONS, BASE_X, basePhrase, basesOf, postureScene } from "../site/js/bases.js";
-import { CAMERA_LIMIT } from "../site/js/figure.js";
+import { BASES, BASE_CAMERA, BASE_GROUPS, BASE_SECTIONS, BASE_X, MARK_PLACES, UNMARKED_POINTS, basePhrase, basesOf, postureScene } from "../site/js/bases.js";
+import { CAMERA_LIMIT, skeleton } from "../site/js/figure.js";
 import { POSES, POSE_NAMES, PRESETS, SECTIONS } from "../site/js/library.js";
 import { buildTimeline, parsePhrase, phraseToText, poseAt } from "../site/js/phrase.js";
 
@@ -125,4 +125,27 @@ test("a posture opened in the Creator is a scene of one fencer standing as the b
     assert.deepEqual(timeline.steps[0].A, buildTimeline(shown).steps[i].A, pose);
   }
   assert.notEqual(postureScene("guard", 0), postureScene("guard", 0), "each call is a scene of its own");
+});
+
+test("each point of a posture is a part of the fencer, with its place on the figure, or is about no one part", () => {
+  for (const { pose, points } of BASES) {
+    const names = points.map(([what]) => what);
+    assert.equal(new Set(names).size, names.length, `${pose}: no point twice, so each has one tick and one note`);
+    const marked = names.filter((what) => Object.hasOwn(MARK_PLACES, what));
+    for (const what of names) assert.ok(marked.includes(what) || UNMARKED_POINTS.has(what), `${pose}: "${what}" has a place on the figure, or is said to have none`);
+    assert.ok(marked.length >= 2, `${pose} has notes on the figure`);
+    // No two notes of a posture on the same part, or one would hide the other.
+    assert.equal(new Set(marked.map((what) => MARK_PLACES[what])).size, marked.length, `${pose}: each note on a part of its own`);
+  }
+  for (const what of Object.keys(MARK_PLACES)) assert.ok(!UNMARKED_POINTS.has(what), `${what} is one or the other`);
+});
+
+test("each place on the figure is a point of the skeleton, in numbers", () => {
+  for (const { pose } of BASES) {
+    const J = skeleton({ ...POSES.guard, ...POSES[pose] });
+    for (const [what, at] of Object.entries(MARK_PLACES)) {
+      const place = at(J);
+      assert.ok(Array.isArray(place) && place.length >= 2 && place.every(Number.isFinite), `${pose}: ${what}`);
+    }
+  }
 });
