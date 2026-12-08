@@ -7,6 +7,7 @@
 //
 // The page has three tabs. Live knowledge and Book knowledge are sections, each
 // with a practice library and base postures of its own; the Creator is the third.
+import { MAX_BACKUP, backupName, makeBackup, readBackup } from "./backup.js";
 import { BASE_BLADE, BASE_SECTIONS, FIGURE_DIR, FIGURE_NOTE, basePhrase, basesOf, postureScene } from "./bases.js";
 import { CAMERA_LIMIT, DEFAULT_FRAME, bladePaths, floorPath, frameFrom, frameOf, groundPath, handFrame, planFigure, planFloorPath, planFrame, stickFigure } from "./figure.js";
 import { HANDLES, jointsOf, placeOf, shareOf, solve, stagePoint } from "./handles.js";
@@ -38,8 +39,10 @@ import {
 import {
   POSTURES_KEY,
   POSTURE_JOINTS,
+  differingVersions,
   givenBy,
   hasVersion,
+  mergeVersions,
   moveJoint,
   numbersOf,
   numbersText,
@@ -53,7 +56,7 @@ import {
   versionsInUse,
 } from "./postures.js";
 import { milestoneLabel, moveTime, pauseTime, recordNote } from "./record.js";
-import { STORAGE_KEY, deleteScene, readSaved, referenceUrl, saveScene, sceneSummary } from "./scenes.js";
+import { STORAGE_KEY, deleteScene, readSaved, referenceUrl, restoreScenes, saveScene, sceneSummary } from "./scenes.js";
 
 const SVG_NS = "http://www.w3.org/2000/svg";
 // Four motion ghosts, each this far behind the one before.
@@ -124,6 +127,10 @@ const announcerEl = document.getElementById("announcer");
 const scenesBuiltinEl = document.getElementById("scenes-builtin");
 const scenesSavedEl = document.getElementById("scenes-saved");
 const scenesEmptyEl = document.getElementById("scenes-empty");
+const backupSaveButton = document.getElementById("backup-save");
+const backupRestoreButton = document.getElementById("backup-restore");
+const backupFileEl = document.getElementById("backup-file");
+const backupStatusEl = document.getElementById("backup-status");
 const sceneTitleEl = document.getElementById("scene-title");
 const sceneKindEl = document.getElementById("scene-kind");
 const sceneSourceEl = document.getElementById("scene-source");
@@ -237,6 +244,9 @@ const state = {
   editPosture: false,
   postureMessage: "",
   postureTone: "",
+  // What backing up or restoring last said, in the practice library.
+  backupMessage: "",
+  backupTone: "",
 };
 // state.phrase laid out in time, and its blade paths for one camera angle.
 let timeline = buildTimeline(null);
@@ -354,6 +364,7 @@ function showScene(key) {
     fencer: "A",
     phraseText: phraseToText(phrase),
     phraseError: "",
+    backupMessage: "",
   });
   update();
 }
@@ -640,6 +651,7 @@ function save(asCopy) {
   usePhrase(phrase);
   const text = phraseToText(phrase);
   Object.assign(state, { editing: result.id, baseline: text, baselineCamera: state.camera, phraseText: text });
+  askToKeep();
   return say(news);
 }
 
@@ -658,6 +670,102 @@ function deleteSelectedScene() {
   if (state.editing === scene.id) state.editing = null;
   showScene(PRESETS[0].id);
   announce(`Deleted ${sceneName(scene.phrase)}.`);
+}
+
+// ---------- Backing up what is kept on this device, and restoring it ----------
+
+// Asks the browser to keep what the page stores, rather than clear it when it is short of room or the page goes unvisited.
+// Asked when the person keeps something, once a visit; the browser decides, and may ask them.
+let keepAsked = false;
+function askToKeep() {
+  if (keepAsked) return;
+  keepAsked = true;
+  navigator.storage?.persist?.().catch(() => {});
+}
+
+function backupSay(message, tone = "") {
+  Object.assign(state, { backupMessage: message, backupTone: tone });
+  update();
+}
+
+// "3 scenes and your versions of Guard (tierce) and Parry 3".
+function whatIsIn(sceneCount, postures) {
+  const parts = [];
+  if (sceneCount) parts.push(sceneCount === 1 ? "1 scene" : `${sceneCount} scenes`);
+  if (postures.length) parts.push(`your ${postures.length === 1 ? "version" : "versions"} of ${andList.format(postures.map(postureName))}`);
+  return andList.format(parts);
+}
+
+const BACKUP_ERRORS = {
+  empty: "Nothing is kept on this device yet: no saved scenes and no versions of the postures, so there is nothing to back up.",
+  newer: "What is kept on this device was saved by a newer version of this page, which this one cannot read whole, so it does not back it up. Reload the page to update it.",
+};
+const RESTORE_ERRORS = {
+  file: "That file is not a backup of this page, so nothing was restored.",
+  newer: "That backup was made by a newer version of this page, so this one does not restore it. Reload the page to update it.",
+  storage: "This browser would not keep the scenes, so nothing was restored.",
+  read: "This browser could not read that file, so nothing was restored.",
+};
+// What the page says when the backup's versions of the postures could not be kept: they hold until the page is left.
+const RESTORED_VERSION_ERRORS = {
+  storage: "This browser would not keep the versions of the postures, so they last only until you leave the page.",
+  newer: "The versions of the postures on this device were saved by a newer version of this page, so this one leaves them alone, and the backup's last only until you leave the page. Reload the page to update it.",
+};
+
+// Offers every saved scene and every version of a posture as one file to download.
+function backUp() {
+  const backup = makeBackup(getStorage());
+  if (backup.error) return backupSay(BACKUP_ERRORS[backup.error], backup.error === "empty" ? "warn" : "error");
+  const name = backupName(new Date());
+  const url = URL.createObjectURL(new Blob([backup.text], { type: "application/json" }));
+  const link = Object.assign(document.createElement("a"), { href: url, download: name });
+  link.click();
+  // Taken back once the browser has had time to start the download.
+  setTimeout(() => URL.revokeObjectURL(url), 60_000);
+  askToKeep();
+  backupSay(`Backed up ${whatIsIn(backup.scenes.length, Object.keys(backup.postures))} to ${name}. Keep it somewhere safe: Restore from a file brings it back, here or in another browser.`);
+}
+
+// Adds what a backup file holds to what is kept here. Scenes that are here already are not added twice, and nothing here
+// is taken away. A posture with a version here and another in the backup keeps the one here unless the person says to
+// take the backup's.
+async function restoreFrom(file) {
+  if (file.size > MAX_BACKUP) return backupSay(RESTORE_ERRORS.file, "error");
+  let text;
+  try {
+    text = await file.text();
+  } catch {
+    return backupSay(RESTORE_ERRORS.read, "error");
+  }
+  const backup = readBackup(text);
+  if (backup.error) return backupSay(RESTORE_ERRORS[backup.error], "error");
+  const differ = differingVersions(versionsInUse(), backup.postures);
+  const replace =
+    differ.length > 0 &&
+    window.confirm(`Your ${differ.length === 1 ? "version" : "versions"} of ${andList.format(differ.map(postureName))} on this device ${differ.length === 1 ? "is" : "are"} not the one in the backup. Replace ${differ.length === 1 ? "it" : "them"} with the backup's? Cancel keeps yours.`);
+  const result = restoreScenes(getStorage(), backup.scenes);
+  if (result.error) return backupSay(result.error === "newer" ? STORE_ERRORS.newer : RESTORE_ERRORS.storage, "error");
+  setSaved(result.scenes);
+  const { versions, took } = mergeVersions(versionsInUse(), backup.postures, replace);
+  let versionError = null;
+  if (took.length > 0) {
+    useVersions(versions);
+    versionError = saveVersions(getStorage(), versionsInUse()).error ?? null;
+    usePhrase(state.phrase);
+  }
+  askToKeep();
+  const made = backup.made ? ` of ${new Intl.DateTimeFormat("en-GB", { dateStyle: "long" }).format(backup.made)}` : "";
+  const said = [];
+  if (result.added || took.length) {
+    said.push(`Restored ${whatIsIn(result.added, took)} from the backup${made}.`);
+    if (result.already) said.push(`${result.already === 1 ? "1 of its scenes was" : `${result.already} of its scenes were`} here already.`);
+    // Saved scenes are listed in one section's practice library.
+    if (result.added && state.section !== "live") said.push(`Saved scenes are in the practice library of ${SECTION_NAMES.live}.`);
+  } else said.push(differ.length ? `Nothing new was restored from the backup${made}.` : `Everything in the backup${made} is here already.`);
+  if (differ.length && !replace) said.push(`Your own ${differ.length === 1 ? "version" : "versions"} of ${andList.format(differ.map(postureName))} ${differ.length === 1 ? "is" : "are"} kept.`);
+  if (backup.left) said.push(`${backup.left === 1 ? "1 scene in it" : `${backup.left} scenes in it`} could not be read and ${backup.left === 1 ? "was" : "were"} left out.`);
+  if (versionError) said.push(RESTORED_VERSION_ERRORS[versionError]);
+  backupSay(said.join(" "), versionError ? "warn" : "");
 }
 
 // ---------- The person's versions of the postures ----------
@@ -1333,6 +1441,16 @@ phraseTextEl.addEventListener("input", readPhraseText);
 sceneEditButton.addEventListener("click", editSelectedScene);
 sceneDeleteButton.addEventListener("click", deleteSelectedScene);
 
+backupSaveButton.addEventListener("click", backUp);
+// The file input has no place on the page of its own: the button opens it.
+backupRestoreButton.addEventListener("click", () => backupFileEl.click());
+backupFileEl.addEventListener("change", () => {
+  const [file] = backupFileEl.files;
+  // Emptied, so that choosing the same file again restores it again.
+  backupFileEl.value = "";
+  if (file) restoreFrom(file);
+});
+
 postureEditButton.addEventListener("click", () => openPosture(!state.editPosture));
 postureCreatorButton.addEventListener("click", editPostureInCreator);
 postureDoneButton.addEventListener("click", () => openPosture(false));
@@ -1593,6 +1711,9 @@ function renderLibrary() {
     listShown = list;
     renderSceneList();
   }
+  setText(backupStatusEl, state.backupMessage);
+  backupStatusEl.classList.toggle("phrase-status--error", state.backupTone === "error");
+  backupStatusEl.classList.toggle("phrase-status--warn", state.backupTone === "warn");
   for (const { key, button } of sceneButtons) setPressed(button, key === state.scene);
 
   // The facts about the scene change only when the scene or the list does.

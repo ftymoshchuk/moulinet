@@ -67,6 +67,36 @@ save in the Creator are listed below them, with whatever you noted, and a link o
 your browser's storage, so one saved or deleted in another tab of the page
 appears or goes here too.
 
+**Backup.** Your saved scenes and your versions of the postures are on this
+device only, in one browser, and a browser can clear them: when you clear your
+browsing data, when it is short of room, or in a private window when you close it.
+**Back up to a file**, at the foot of the practice library, downloads all of them as
+one file, `moulinet-backup-` and the day's date, to keep somewhere safe or to take to
+another browser or another computer. **Restore from a file** reads one back. Restoring
+only adds: a scene that is here already is not added twice, nothing saved here is
+taken away, and where you have a version of a posture here that is not the one in
+the file, it asks before it takes the file's, and keeps yours if you say no. A file
+made by a newer version of the page is left for that version to restore. Backing up,
+restoring and saving a scene also ask the browser to keep the page's storage rather
+than clear it when it is short of room; the browser decides, and may ask you.
+
+The file is JSON, so it can be read, and kept in version control:
+
+```json
+{
+  "kind": "moulinet-backup",
+  "version": 1,
+  "made": "2026-12-08T10:00:00.000Z",
+  "scenes": [
+    {"id": "…", "phrase": {"name": "…", "steps": […]}}
+  ],
+  "postures": {"guard": {"arm": -30}}
+}
+```
+
+Each scene is one line, as saved, newest first, its phrase as the Creator's phrase
+data has it; the postures are the joints of each of your versions.
+
 **Base postures.** One fencer, never a pair, in one posture at a time, with the
 posture described in words: what it is for, and the parts worth looking at,
 the hand that holds the sabre among them. He is right-handed and faces left, as
@@ -517,7 +547,10 @@ scenes (what they keep and what they leave alone) and the check that a
 reference link is a web address, the postures people make their own versions of
 (what a version changes and what it leaves, which joints and values it can hold,
 the lines of numbers it gives to send on, and how it is kept on the device and
-what is left alone there), the parts of a fencer that can be dragged on the stage
+what is left alone there), the backup file (what it holds, that it reads back as
+it was, which files it refuses, what it takes of a file made by hand or damaged,
+and how restoring adds to what is here without taking anything away or adding a
+scene twice), the parts of a fencer that can be dragged on the stage
 and on the plan from above (a drag turned into joint values that put the part where
 it was taken, for every pose, both fencers and every side of the piste, within the
 sliders' ranges, and the mirror they are shown in), the milestones a recording
@@ -542,7 +575,7 @@ made the same way, and each cut of the exercise level and edge first on the outs
 the glove or the raised forearm, with no blade going into an arm and the blades
 passing each other, never through each other), and the published files (only relative links to
 files that exist, no outside requests, every element the scripts need, and the
-licences of what is bundled). Forty-nine more run in a real browser: headless
+licences of what is bundled). Fifty-three more run in a real browser: headless
 Chrome or Chromium loads the page, then a driver page works every control of
 every tab and mode, with hostile input among it, and checks the result, down to
 the page opening paused, the stage turned in its mirror, the camera on the side
@@ -550,7 +583,8 @@ of the piste it should be and turning all the way round, two browser tabs saving
 the same scene, a posture's numbers changed, kept, copied and put back, the
 parts of a fencer taken hold of and dragged with the pointer, on the stage and on
 the plan from above, and a recording of them, a posture put right by dragging its
-parts, a base posture opened in the Creator, and the 3D figures taking the stage;
+parts, a base posture opened in the Creator, what is kept on the device backed up
+to a file, cleared and restored from it, and the 3D figures taking the stage;
 and once more with
 WebGL turned off, where the stick figures stand in and the note says why. They
 need Chrome or Chromium on your `PATH`, or `CHROME_BIN` pointing at one, and are
@@ -590,6 +624,7 @@ Project layout:
 - `site/js/bases.js`: the base postures, in words, and which section each belongs to
 - `site/js/scenes.js`: reference links, and the scenes saved on this device
 - `site/js/postures.js`: the postures people make their own versions of, laid over the library's numbers and kept on this device
+- `site/js/backup.js`: the file that backs up the saved scenes and the versions of the postures, and reading it back
 - `site/js/handles.js`: the parts of a fencer that can be dragged on the stage in the Creator, and the joint values that put one where it is taken
 - `site/js/stage3d.js`: the figures drawn in ink on a canvas over the stage
 - `site/js/rig.js`: the bodies on their bones, posed from a pose's skeleton, and the sabre

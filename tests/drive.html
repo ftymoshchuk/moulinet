@@ -27,6 +27,7 @@
           if (location.search === "?fallback") await driveFallback(win, frame.contentDocument, results.seen);
           else if (location.search === "?record") await driveRecord(win, frame.contentDocument, results.seen);
           else if (location.search === "?posture") drivePostureDrag(win, frame.contentDocument, results.seen);
+          else if (location.search === "?backup") await driveBackup(win, frame.contentDocument, results.seen);
           else {
             drive(win, frame.contentDocument, results.seen);
             await drivePostures(win, frame.contentDocument, results.seen);
@@ -956,6 +957,137 @@
       // Recording, in the Creator: each part let go of after a drag makes a milestone, a step after the one the drag began from,
       // which takes as long as the drag did. Time passes between the pointer's events, for a drag to take some; the browser's clock
       // is a virtual one, which runs on while the driver waits.
+      // What is kept on this device is backed up to a file, the device is cleared, and the file restored. The download and the
+      // file chosen are the browser's own: the driver catches the file the page offers, and hands it a file as the file box would.
+      async function driveBackup(win, doc, seen) {
+        const $ = (selector) => doc.querySelector(selector);
+        const $$ = (selector) => [...doc.querySelectorAll(selector)];
+        const button = (name) => $$("button").find((b) => b.textContent.trim() === name || b.getAttribute("aria-label") === name);
+        const text = (selector) => $(selector).textContent;
+        const visible = (el) => el.getClientRects().length > 0;
+        const sleep = (ms) => new Promise((resolve) => win.setTimeout(resolve, ms));
+        seen.backup = {};
+        const out = seen.backup;
+
+        // The two stores, as the page keeps them; changed behind its back the way another tab, or a browser clearing them, would.
+        const SCENES = "moulinet.scenes";
+        const POSTURES = "moulinet.postures";
+        const stored = (key) => win.localStorage.getItem(key);
+        const put = (key, value) => {
+          if (value === null) win.localStorage.removeItem(key);
+          else win.localStorage.setItem(key, JSON.stringify(value));
+          win.dispatchEvent(new win.StorageEvent("storage", { key }));
+        };
+        const phrase = (name) => ({ name, steps: [{ label: "Guard", ms: 600, A: { pose: "guard" }, B: { pose: "guard" } }, { label: "Lunge", ms: 500, A: { pose: "lunge" }, B: { pose: "parry3" } }] });
+
+        // The file the page offers: the link it clicks, and what the link's address holds.
+        const offered = [];
+        const blobs = new Map();
+        const createObjectURL = win.URL.createObjectURL;
+        win.URL.createObjectURL = (blob) => {
+          const url = createObjectURL.call(win.URL, blob);
+          blobs.set(url, blob);
+          return url;
+        };
+        win.HTMLAnchorElement.prototype.click = function () {
+          offered.push({ name: this.download, href: this.href });
+        };
+        // Whether the page asked the browser to keep its storage, and how often.
+        let keepAsked = 0;
+        Object.defineProperty(win.navigator.storage, "persist", { value: async () => (keepAsked++, true) });
+        const asked = [];
+        let answer = false;
+        win.confirm = (message) => {
+          asked.push(message);
+          return answer;
+        };
+        // The file box: what opens it, and a file chosen in it.
+        const fileBox = $("#backup-file");
+        let boxOpened = 0;
+        fileBox.click = () => boxOpened++;
+        const status = () => ({ text: text("#backup-status"), tone: ["error", "warn"].find((tone) => $("#backup-status").classList.contains(`phrase-status--${tone}`)) ?? "" });
+        // Chooses a file holding `contents`, and waits for the page to say what came of it. Showing a scene first clears what it said.
+        const restore = async (contents, name = "moulinet-backup.json") => {
+          $$("#scenes-builtin .scene-button")[0].click();
+          const transfer = new win.DataTransfer();
+          transfer.items.add(new win.File([contents], name, { type: "application/json" }));
+          fileBox.files = transfer.files;
+          fileBox.dispatchEvent(new win.Event("change", { bubbles: true }));
+          for (let i = 0; i < 200 && !text("#backup-status"); i++) await sleep(5);
+          return { ...status(), emptied: fileBox.value === "" };
+        };
+        const savedNames = () => $$("#scenes-saved .scene-button__title").map((el) => el.textContent);
+        const keptVersions = () => JSON.parse(stored(POSTURES) ?? "null")?.postures ?? null;
+
+        put(SCENES, null);
+        put(POSTURES, null);
+        out.box = { shown: visible(fileBox), accept: fileBox.accept, type: fileBox.type, buttons: [button("Back up to a file"), button("Restore from a file")].map((b) => !!b && visible(b)) };
+
+        // With nothing kept, there is nothing to back up.
+        button("Back up to a file").click();
+        out.empty = { ...status(), offered: offered.length, keepAsked };
+
+        // Two scenes and a version of the guard, backed up.
+        put(SCENES, { version: 1, scenes: [{ id: "two", phrase: phrase("Second drill") }, { id: "one", phrase: phrase("First drill") }] });
+        put(POSTURES, { version: 1, postures: { guard: { arm: -30 } } });
+        button("Back up to a file").click();
+        const [file] = offered;
+        const blob = blobs.get(file?.href);
+        const contents = blob ? await blob.text() : "";
+        out.backedUp = { ...status(), offered: offered.length, name: file?.name, type: blob?.type, keepAsked, file: contents ? JSON.parse(contents) : null };
+        // Backed up again, the browser is not asked again.
+        button("Back up to a file").click();
+        out.again = { offered: offered.length, keepAsked };
+        // The link's address is taken back in time.
+        out.revoked = await new Promise((resolve) => {
+          win.setTimeout(() => fetch(file.href).then(() => resolve(false), () => resolve(true)), 61_000);
+        });
+
+        // The browser clears what the page kept; the file brings it back.
+        put(SCENES, null);
+        put(POSTURES, null);
+        out.cleared = { names: savedNames(), versions: keptVersions() };
+        button("Restore from a file").click();
+        out.opened = boxOpened;
+        out.restored = { ...(await restore(contents)), names: savedNames(), versions: keptVersions(), asked: asked.length, keepAsked, tag: !$("#versions-note").classList.contains("hidden") };
+        // Restored on stage, the scene shows its steps.
+        $$("#scenes-saved .scene-button")[0].click();
+        out.onStage = { title: text("#scene-title"), count: text("#step-count") };
+
+        // Restored again, nothing changes.
+        const before = [stored(SCENES), stored(POSTURES)];
+        out.twice = { ...(await restore(contents)), unchanged: stored(SCENES) === before[0] && stored(POSTURES) === before[1], asked: asked.length };
+
+        // A version of the guard here that is not the backup's: kept, unless the person says to take the backup's.
+        put(POSTURES, { version: 1, postures: { guard: { arm: -20 }, parry3: { blade: 100 } } });
+        answer = false;
+        out.keepMine = { ...(await restore(contents)), asked: asked.slice(-1), versions: keptVersions() };
+        answer = true;
+        out.takeTheirs = { ...(await restore(contents)), asked: asked.length, versions: keptVersions() };
+
+        // A scene of the backup's that is here already under another name is added; one that is the same is not.
+        put(SCENES, { version: 1, scenes: [{ id: "mine", phrase: phrase("Mine") }, { id: "one", phrase: phrase("First drill") }] });
+        out.merged = { ...(await restore(contents)), names: savedNames() };
+
+        // Files that are not a backup, or are one from a newer page, restore nothing.
+        const kept = [stored(SCENES), stored(POSTURES)];
+        out.notBackup = await restore("hello", "notes.txt");
+        out.phraseData = await restore($("#phrase-text").value, "phrase.json");
+        out.newer = await restore(JSON.stringify({ kind: "moulinet-backup", version: 2, scenes: [] }));
+        out.untouched = stored(SCENES) === kept[0] && stored(POSTURES) === kept[1];
+
+        // Scenes saved by a newer page are left alone, and are not backed up in part.
+        const future = JSON.stringify({ version: 2, scenes: [] });
+        win.localStorage.setItem(SCENES, future);
+        win.dispatchEvent(new win.StorageEvent("storage", { key: SCENES }));
+        const count = offered.length;
+        button("Back up to a file").click();
+        out.newerHere = { ...status(), offered: offered.length - count, restore: await restore(contents), untouched: stored(SCENES) === future };
+
+        put(SCENES, null);
+        put(POSTURES, null);
+      }
+
       async function driveRecord(win, doc, seen) {
         const $ = (selector) => doc.querySelector(selector);
         const $$ = (selector) => [...doc.querySelectorAll(selector)];
