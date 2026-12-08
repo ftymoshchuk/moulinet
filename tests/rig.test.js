@@ -306,12 +306,16 @@ test("the drills from the class: each riposte lands edge first on A's glove, on 
   }
 });
 
+// The drills of 15 November, which open with the recorded cut; those of 6 December are held further down.
+const NOVEMBER = PRESETS.filter(({ phrase }) => phrase.event === "Warsaw advanced sabre, 15 Nov 2026");
+
 // The names the steps of the cut have, for what they do.
 const CUT_LABELS = ["En garde", "B lowers the point", "B lowers the hand", "B raises the hand a little", "A brings his blade down", "A reaches out", "A raises the hand a little", "B lowers his elbow"];
 
-test("every drill opens with the cut as it was recorded in the Creator, step for step with the times they took, under the names the steps have", () => {
+test("every drill of 15 November opens with the cut as it was recorded in the Creator, step for step with the times they took, under the names the steps have", () => {
   const unnamed = (steps) => steps.map(({ label, ...rest }) => rest);
-  for (const { id, phrase } of PRESETS) {
+  assert.equal(NOVEMBER.length, 3);
+  for (const { id, phrase } of NOVEMBER) {
     const cut = phrase.steps.slice(0, 8);
     assert.deepEqual(unnamed(cut), unnamed(RECORDED_FIRST_DRILL.steps), `${id}: the recording's poses and times`);
     assert.deepEqual(cut.map(({ label }) => label), CUT_LABELS, `${id}: the names`);
@@ -343,4 +347,51 @@ test("in the cut, B holds his blade out level and then lowers the point and the 
     }
   }
   assert.ok(nearest < 2, `a blade does pass the other's arm close: ${nearest.toFixed(2)} cm`);
+});
+
+// ---------- The drills from the class of 6 December ----------
+//
+// The exercise: A turns the palm in, which opens the outside of his glove, and B cuts in onto it, level, with the edge;
+// then, as A draws the arm back to the body, B lunges and cuts it again; then, as A steps back and pushes the arm up, the
+// blade as for quinte, B makes a circular cut and lands the edge on the outside of A's raised forearm. Each cut is held here
+// as the riposte of 15 November is: on the outside, edge first, on the middle of the blade, and no blade in an arm.
+const DECEMBER = PRESETS.filter(({ phrase }) => phrase.event === "Warsaw advanced sabre, 6 Dec 2026");
+const PALM_IN_CUTS = {
+  "class-palm-in-cut-to-glove": ["B cuts in, level, onto the outside of A's glove"],
+  "class-palm-in-cut-again": ["B cuts in, level, onto the outside of A's glove", "B cuts in again, onto the outside of A's glove"],
+  "class-palm-in-quinte-circular-cut": ["B cuts in, level, onto the outside of A's glove", "B cuts in again, onto the outside of A's glove", "B cuts in onto the outside of A's raised forearm"],
+};
+
+test("the exercise of 6 December: each of B's cuts lands edge first on the outside of A's glove or raised forearm, on the middle of the blade, and no blade goes into an arm at any moment", () => {
+  assert.deepEqual(DECEMBER.map(({ id }) => id), ["class-internal-moulinet-head-cut", ...Object.keys(PALM_IN_CUTS)]);
+  const outside = new Vector3(0.4, 0, -0.92).normalize();
+  for (const [id, cuts] of Object.entries(PALM_IN_CUTS)) {
+    const { phrase } = PRESETS.find((preset) => preset.id === id);
+    const timeline = buildTimeline(phrase);
+    // The cuts are the steps B holds, and each says where it lands.
+    const held = timeline.steps.filter((step, i) => i > 0 && step.end > step.holdStart && step.specB !== timeline.steps[i - 1].specB && step.specB.pose !== "guard");
+    assert.deepEqual(held.map(({ label }) => label), cuts, id);
+    for (const hit of held) {
+      const where = `${id}, ${hit.label}`;
+      const blade = bladeOf("B", hit.B);
+      const { edge, deepest } = touch(blade, armSurface("A", hit.A));
+      assert.equal(edge.glove, !hit.label.includes("forearm"), `${where}: on the glove, or the sleeve of the forearm`);
+      assert.ok(edge.signed > -0.1 && edge.signed < 0.6, `${where}: the edge touches it, ${edge.signed.toFixed(2)} cm off`);
+      assert.ok(deepest > -0.1, `${where}: and nothing goes into it (${deepest.toFixed(2)})`);
+      assert.ok(edge.k > 55 && edge.k < 75, `${where}: on the middle of the blade, ${edge.k} cm out`);
+      const angle = (edge.n.angleTo(outside) * 180) / Math.PI;
+      assert.ok(angle < 30, `${where}: on the outside, the surface facing ${angle.toFixed(0)}° from that`);
+      assert.ok(blade.edge.dot(edge.n) < -0.8, `${where}: edge first`);
+      // Level: the blade no more than a little off the horizontal.
+      assert.ok(Math.abs(blade.middle(80).y - blade.middle(10).y) < 0.4 * 70, `${where}: level`);
+    }
+    // Every 10 ms, neither blade goes into the other's sword arm.
+    for (let ms = 0; ms <= timeline.duration; ms += 10) {
+      const now = poseAt(timeline, ms);
+      for (const [who, other] of [["B", "A"], ["A", "B"]]) {
+        const { deepest: d } = touch(bladeOf(who, now[who]), armSurface(other, now[other]));
+        assert.ok(d > -0.2, `${id} at ${ms} ms: ${who}'s blade goes ${(-d).toFixed(2)} cm into ${other}'s arm`);
+      }
+    }
+  }
 });

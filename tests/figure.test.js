@@ -269,8 +269,8 @@ test("at each parry the blades meet in three dimensions, not only from the side:
   }
 });
 
-test("the drills that go on to a riposte end with both fencers where they began, and B stands 3 cm higher than in the guard in every step of his riposte", () => {
-  const riposting = PRESETS.filter(({ id }) => id !== "class-light-cut-top-of-glove");
+test("the drills of 15 November that go on to a riposte end with both fencers where they began, and B stands 3 cm higher than in the guard in every step of his riposte", () => {
+  const riposting = PRESETS.filter(({ id, phrase }) => phrase.event === "Warsaw advanced sabre, 15 Nov 2026" && id !== "class-light-cut-top-of-glove");
   assert.equal(riposting.length, 2, "the other two drills");
   for (const { id, phrase } of riposting) {
     const timeline = buildTimeline(phrase);
@@ -285,6 +285,124 @@ test("the drills that go on to a riposte end with both fencers where they began,
     for (const step of riposte) assert.equal(step.B.hipY, POSES.guard.hipY + 3, `${id}, ${step.label}: his hips`);
     // He is in the guard for the opening, and not above it.
     for (const step of timeline.steps.slice(0, 8)) assert.equal(step.specB.pose, "guard", `${id}, ${step.label}`);
+  }
+});
+
+// The class of 6 December. The master's note: every circular move is made from the elbow and in front of the body; and
+// when the circle is complete, the hand pushes forward to finish the cut.
+const december = (id) => PRESETS.find((preset) => preset.id === id).phrase;
+const EXERCISE = ["class-palm-in-cut-to-glove", "class-palm-in-cut-again", "class-palm-in-quinte-circular-cut"];
+// How far a joint turns from one value to the next, the short way round, as the timeline turns it.
+const turned = (from, to) => ((((to - from) % 360) + 540) % 360) - 180;
+const apart3 = (p, q) => Math.hypot(p[0] - q[0], p[1] - q[1], p[2] - q[2]);
+
+// Every 5 ms from the start of one step to the end of another, a fencer's circle: the upper arm and the shoulders where they
+// were before it, so the elbow stays where it was; the hand well in front of the sword shoulder; the blade turned out to the
+// inside, toward the chest; and the blade turning one way only, point first. Gives how far it turned in all.
+function circleOf(timeline, who, from, to) {
+  const [first, last] = [timeline.steps.findIndex(({ label }) => label === from), timeline.steps.findIndex(({ label }) => label === to)];
+  assert.ok(first > 0 && last >= first, `${from} to ${to}`);
+  const before = timeline.steps[first - 1][who];
+  const elbow = skeleton(before).el;
+  let round = 0;
+  let blade = before.blade;
+  for (let t = timeline.steps[first].start; t <= timeline.steps[last].end; t += 5) {
+    const p = poseAt(timeline, t)[who];
+    const J = skeleton(p);
+    assert.equal(p.arm, before.arm, `${who} at ${t} ms: the upper arm`);
+    assert.ok(apart3(J.el, elbow) < 1e-9, `${who} at ${t} ms: the elbow stays where it was`);
+    assert.ok(J.hn[0] - J.sh[0] > 40, `${who} at ${t} ms: the hand is ${(J.hn[0] - J.sh[0]).toFixed(0)} cm in front of the shoulder`);
+    assert.ok(p.yaw >= 0, `${who} at ${t} ms: the blade is on the inside`);
+    const step = turned(blade, p.blade);
+    assert.ok(step <= 0, `${who} at ${t} ms: the blade turns back on itself`);
+    [round, blade] = [round - step, p.blade];
+  }
+  return { round, start: timeline.steps[first - 1], end: timeline.steps[last] };
+}
+
+test("the internal moulinet goes all the way round from the elbow, inside the arm and in front of the body, and then the hand pushes forward to finish the cut on the head", () => {
+  const timeline = buildTimeline(december("class-internal-moulinet-head-cut"));
+  assert.ok(timeline.solo, "one fencer alone");
+  const { round, end } = circleOf(timeline, "A", "The point drops forward", "Over the top: the circle is complete");
+  // From upright in the guard round to upright over the hand again.
+  assert.ok(round > 330 && round < 360, `the blade goes round ${round}°`);
+  assert.equal(end.A.hand, 0, "in the third, so the edge leads all the way round");
+  // Then the push: the hand comes forward and the upper arm with it, and the blade, edge down, comes down level at the height
+  // of a head, the fencer's own.
+  const cut = timeline.steps[timeline.steps.indexOf(end) + 1];
+  assert.equal(cut.label, "The hand pushes forward: the cut lands on the head");
+  const [over, push] = [skeleton(end.A), skeleton(cut.A)];
+  assert.ok(push.hn[0] - over.hn[0] > 10, `the hand pushes ${(push.hn[0] - over.hn[0]).toFixed(0)} cm forward`);
+  assert.ok(cut.A.arm - end.A.arm > 45, "the upper arm comes up with it");
+  assert.ok(turned(end.A.blade, cut.A.blade) < 0, "the blade goes on the way it went round");
+  assert.equal(cut.A.hand, 0, "the edge down");
+  assert.ok(Math.abs(cut.A.blade) <= 15, "the blade level");
+  assert.ok(Math.abs(push.at(70)[1] - push.hd[1]) < 15, `the foible at the height of a head: ${push.at(70)[1].toFixed(0)} cm`);
+  assert.ok(cut.end > cut.holdStart, "and it is held");
+});
+
+test("in the exercise, B's circular cut is made the same way: from the elbow, in front of his body, round, and the hand pushed forward when the circle is complete", () => {
+  const timeline = buildTimeline(december("class-palm-in-quinte-circular-cut"));
+  const { round, start, end } = circleOf(timeline, "B", "B's point drops forward", "Up inside the hand");
+  // Round from where it came off A's glove to pointing up and back inside the hand, and on round to where it cuts.
+  const cut = timeline.steps.find(({ label }) => label === "B cuts in onto the outside of A's raised forearm");
+  const all = round - turned(end.B.blade, cut.B.blade);
+  assert.ok(round > 240, `round inside the hand: ${round}°`);
+  assert.ok(all > 330 && all < 360, `and on to the cut, nearly a whole turn: ${all}°`);
+  const [up, push] = [skeleton(end.B), skeleton(cut.B)];
+  assert.ok(push.hn[0] - up.hn[0] > 10, `the hand pushes ${(push.hn[0] - up.hn[0]).toFixed(0)} cm forward`);
+  assert.ok(cut.B.arm > start.B.arm + 30, "the upper arm comes up with it");
+  // B stays in the lunge for it, as A steps back and raises the arm.
+  for (const step of timeline.steps.slice(timeline.steps.indexOf(start), timeline.steps.indexOf(cut) + 1)) assert.equal(step.specB.pose, "lungeHead", step.label);
+  const [stepped, raised] = ["A steps back", "A's front foot follows; he pushes the arm up, the blade as for quinte"].map((label) => timeline.steps.find((step) => step.label === label));
+  assert.ok(raised.A.x < 0 && stepped.A.x === raised.A.x, "A has stepped back");
+  assert.equal(stepped.A.footF + stepped.A.x, POSES.guard.footF, "the back foot first, the front foot where it was");
+  const J = skeleton(raised.A);
+  assert.ok(Math.abs(J.hn[0] - J.el[0]) < 5 && J.hn[1] - J.el[1] > 30, "A's forearm upright");
+  assert.ok(J.hn[1] > J.hd[1] + 10, "the hand above the head");
+  assert.ok(raised.A.yaw > 45 && Math.abs(raised.A.blade) < 20, "the blade across, over the head, as for quinte");
+});
+
+test("each length of the exercise starts with both in guard and ends with them there again, so that it loops", () => {
+  for (const id of EXERCISE) {
+    const { steps } = buildTimeline(december(id));
+    const [first, last] = [steps[0], steps.at(-1)];
+    assert.deepEqual([first.A, first.B], [resolvePose({ pose: "guard", x: 0 }), resolvePose({ pose: "guard", x: 300 })], id);
+    assert.deepEqual([last.A, last.B], [first.A, first.B], id);
+    // A turns the palm in, to the 3/4, as for a parry on his inside, and keeps it there for B's cuts to the glove.
+    assert.equal(steps[1].A.hand, 45, id);
+  }
+});
+
+test("in the exercise the blades pass each other, never through each other: B's goes out to the outside of A's glove and back in front of A's blade", () => {
+  // Each blade from 5 cm off the hand to the point, on the piste.
+  const blade = (p, dir) => {
+    const J = skeleton(p);
+    return [5, 88].map((k) => J.at(k)).map((q) => [p.x + dir * q[0], q[1], dir * q[2]]);
+  };
+  const sub = (a, b) => a.map((v, i) => v - b[i]);
+  const dot = (a, b) => a.reduce((s, v, i) => s + v * b[i], 0);
+  const cross = (a, b) => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]];
+  for (const id of EXERCISE) {
+    const timeline = buildTimeline(december(id));
+    let before = null;
+    let nearest = Infinity;
+    for (let t = 0; t <= timeline.duration; t += 2) {
+      const now = poseAt(timeline, t);
+      const [[p0, p1], [q0, q1]] = [blade(now.A, 1), blade(now.B, -1)];
+      // Where the lines of the two blades come nearest, along each, and which side of the one the other passes.
+      const [u, v, w] = [sub(p1, p0), sub(q1, q0), sub(p0, q0)];
+      const [a, b, c, d, e] = [dot(u, u), dot(u, v), dot(v, v), dot(u, w), dot(v, w)];
+      const s = (b * e - c * d) / (a * c - b * b);
+      const r = (a * e - b * d) / (a * c - b * b);
+      const n = cross(u, v);
+      const side = dot(n, sub(q0, p0));
+      const within = s > 0 && s < 1 && r > 0 && r < 1;
+      if (within) nearest = Math.min(nearest, Math.abs(side) / Math.hypot(...n));
+      if (before?.within && within) assert.equal(Math.sign(side), Math.sign(before.side), `${id} at ${t} ms: one blade goes through the other`);
+      before = { side, within };
+    }
+    assert.ok(nearest > 3, `${id}: the blades pass ${nearest.toFixed(1)} cm apart at the nearest`);
   }
 });
 

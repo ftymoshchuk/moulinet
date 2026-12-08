@@ -77,21 +77,27 @@ test("the built-in phrases have the lengths the page reports", () => {
     [8, 30340],
     [17, 33210],
     [17, 33230],
+    [8, 2590],
+    [6, 3140],
+    [10, 4760],
+    [20, 7140],
   ]);
 });
 
-test("the library lists only what was learned live: each built-in scene says it is live learning, and which class", () => {
-  for (const { id, phrase } of PRESETS) {
-    assert.equal(phrase.source, "Live learning", id);
-    assert.equal(phrase.event, "Warsaw advanced sabre, 15 Nov 2026", id);
-  }
+test("the library lists only what was learned live: each built-in scene says it is live learning, and which class, in the order of the classes", () => {
+  for (const { id, phrase } of PRESETS) assert.equal(phrase.source, "Live learning", id);
+  assert.deepEqual(PRESETS.map(({ phrase }) => phrase.event), [
+    ...Array(3).fill("Warsaw advanced sabre, 15 Nov 2026"),
+    ...Array(4).fill("Warsaw advanced sabre, 6 Dec 2026"),
+  ]);
 });
 
-test("the built-in phrases, and the retired ones kept as test data, use only library poses, and only the moulinet is solo", () => {
+test("the built-in phrases, and the retired ones kept as test data, use only library poses, and only the moulinets are solo", () => {
+  const moulinets = ["Moulinet to the head", "Internal moulinet, the hand pushed forward to finish the cut on the head"];
   for (const { phrase } of LIBRARY) {
     const timeline = buildTimeline(phrase);
     assert.deepEqual(timeline.unknown, [], phrase.name);
-    assert.equal(timeline.solo, phrase.name === "Moulinet to the head", phrase.name);
+    assert.equal(timeline.solo, moulinets.includes(phrase.name), phrase.name);
   }
 });
 

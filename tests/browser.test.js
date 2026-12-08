@@ -200,14 +200,18 @@ test("in a browser, the camera can be turned all the way round, to the other sid
   assert.equal(seen.round[180].view, seen.round[-180].view);
 });
 
-test("in a browser, the practice library holds the drills from the class, shows each one paused, and says what it is", { skip, timeout: 120_000 }, async () => {
+test("in a browser, the practice library holds the drills from the classes, shows each one paused, and says what it is", { skip, timeout: 120_000 }, async () => {
   const { seen } = await drive();
-  // The drills from the class say what kind of learning they come from, on the card and beside the scene. Choosing one
+  // The drills from the classes say what kind of learning they come from, on the card and beside the scene. Choosing one
   // does not play it.
   assert.deepEqual(seen.scenes, [
     { title: "Light cut on the blade, riposte to the top of the glove", pressed: "true", card: "Pair · 8 steps · 30.3 s", ...LIVE, play: "Play", count: "01 / 08", solo: false, camera: "0", time: "0.00 / 30.34 s", scrubbedTo: "08 / 08" },
     { title: "Light cut on the blade, riposte to the side of the glove", pressed: "true", card: "Pair · 17 steps · 33.2 s", ...LIVE, play: "Play", count: "01 / 17", solo: false, camera: "0", time: "0.00 / 33.21 s", scrubbedTo: "17 / 17" },
     { title: "Light cut on the blade, tierce, Hungarian cut under the glove", pressed: "true", card: "Pair · 17 steps · 33.2 s", ...LIVE, play: "Play", count: "01 / 17", solo: false, camera: "0", time: "0.00 / 33.23 s", scrubbedTo: "17 / 17" },
+    { title: "Internal moulinet, the hand pushed forward to finish the cut on the head", pressed: "true", card: "Solo · 8 steps · 2.6 s", ...LIVE, play: "Play", count: "01 / 08", solo: true, camera: "145", time: "0.00 / 2.59 s", scrubbedTo: "08 / 08" },
+    { title: "Palm turned in, level cut to the outside of the glove", pressed: "true", card: "Pair · 6 steps · 3.1 s", ...LIVE, play: "Play", count: "01 / 06", solo: false, camera: "0", time: "0.00 / 3.14 s", scrubbedTo: "06 / 06" },
+    { title: "Palm turned in, cut to the glove, arm drawn back, cut again", pressed: "true", card: "Pair · 10 steps · 4.8 s", ...LIVE, play: "Play", count: "01 / 10", solo: false, camera: "0", time: "0.00 / 4.76 s", scrubbedTo: "10 / 10" },
+    { title: "Palm turned in, two cuts to the glove, step back to quinte, circular cut to the arm", pressed: "true", card: "Pair · 20 steps · 7.1 s", ...LIVE, play: "Play", count: "01 / 20", solo: false, camera: "0", time: "0.00 / 7.14 s", scrubbedTo: "20 / 20" },
   ]);
   // A built-in scene says which class it was learned in, has no link to give, and cannot be deleted.
   assert.deepEqual(seen.builtIn, {
@@ -252,9 +256,10 @@ test("in a browser, a scene is looked at with its whole blades in view, and the 
     got.forEach((value, i) => assert.ok(Math.abs(value - expected[i]) <= 0.1 + 1e-9, `${what}: the stage looks at ${actual}, not ${expected.join(" ")}`));
   };
   // The box is worked out for the camera at 0 and goes round with it. The scenes start on the other side of the piste, facing
-  // B, at 180, so their box is across the page; the postures start at 0 and are turned a little, as they always were.
+  // B, at 180 from the angle each one gives, so their box is across the page; the postures start at 0 and are turned a little,
+  // as they always were.
   assert.equal(seen.sceneViews.length, PRESETS.length);
-  PRESETS.forEach(({ phrase }, i) => lookedAt(seen.sceneViews[i], frameFrom(frameOf(buildTimeline(phrase)), 180), phrase.name));
+  PRESETS.forEach(({ phrase }, i) => lookedAt(seen.sceneViews[i], frameFrom(frameOf(buildTimeline(phrase)), phrase.camera + 180), phrase.name));
   lookedAt(seen.baseView, frameFrom(frameOf(buildTimeline(basePhrase("live")), BASE_BLADE), BASE_CAMERA), "the postures");
   lookedAt(seen.creatorView, frameFrom(DEFAULT_FRAME, 180), "the Creator");
 
