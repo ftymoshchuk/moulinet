@@ -1,7 +1,7 @@
 // Scenes people make: the link that says where one was noted, and the scenes
 // saved on this device. A scene is a phrase, with its name, source, event, reference
 // and note beside the steps.
-import { buildTimeline, isPlainObject } from "./phrase.js";
+import { buildTimeline, isPlainObject, phraseToText } from "./phrase.js";
 
 export const STORAGE_KEY = "moulinet.scenes";
 const VERSION = 1;
@@ -45,7 +45,8 @@ export function sceneSummary(phrase) {
 // it was, after the scenes it can; and a store from a newer version of the page
 // is not written at all, since this one would only destroy it.
 
-function readable(entry) {
+/** Whether `entry` is a saved scene the page can show: `{ id, phrase }`, with an id and a phrase that has steps. */
+export function readable(entry) {
   if (!isPlainObject(entry) || typeof entry.id !== "string" || !entry.id) return false;
   const { phrase } = entry;
   return isPlainObject(phrase) && Array.isArray(phrase.steps) && phrase.steps.length > 0;
@@ -84,6 +85,11 @@ function readStore(storage) {
 /** The saved scenes, newest first, as `{ id, phrase }`. What cannot be read is left out. */
 export function readSaved(storage) {
   return readStore(storage).scenes;
+}
+
+/** Whether the scenes on this device were saved by a newer version of the page, which this one cannot read. */
+export function savedByNewer(storage) {
+  return readStore(storage).newer;
 }
 
 function write(storage, store, scenes) {
@@ -132,4 +138,34 @@ export function deleteScene(storage, id) {
   if (store.newer) return { error: "newer" };
   const scenes = store.scenes.filter((scene) => scene.id !== id);
   return write(storage, store, scenes) ? { scenes } : { error: "storage" };
+}
+
+/**
+ * Adds scenes from a backup, `{ id, phrase }` newest first, to the ones saved here, at the top and in their own order, in
+ * one write. A scene that is saved here already, as the same phrase, is not added again, and one whose id another scene
+ * here has is given a new one. Nothing saved here is changed or taken away. Returns every saved scene, with how many were
+ * `added` and how many were here `already`, or `{ error }` as saveScene does.
+ */
+export function restoreScenes(storage, entries) {
+  const store = readStore(storage);
+  if (store.newer) return { error: "newer" };
+  const here = new Set(store.scenes.map(({ phrase }) => phraseToText(phrase)));
+  const ids = [...store.scenes, ...store.kept.filter(isPlainObject)];
+  const taken = new Set(ids.map(({ id }) => id));
+  const restored = [];
+  let already = 0;
+  for (const entry of entries.filter(readable)) {
+    const text = phraseToText(entry.phrase);
+    if (here.has(text)) {
+      already++;
+      continue;
+    }
+    here.add(text);
+    const id = taken.has(entry.id) ? newId([...ids, ...restored]) : entry.id;
+    taken.add(id);
+    restored.push({ id, phrase: entry.phrase });
+  }
+  if (restored.length === 0) return { scenes: store.scenes, added: 0, already };
+  const scenes = [...restored, ...store.scenes];
+  return write(storage, store, scenes) ? { scenes, added: restored.length, already } : { error: "storage" };
 }

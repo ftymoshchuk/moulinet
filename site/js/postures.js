@@ -206,6 +206,39 @@ export function readVersions(storage) {
   return readStore(storage).versions;
 }
 
+/** Whether the versions on this device were kept by a newer version of the page, which this one cannot read. */
+export function versionsByNewer(storage) {
+  return readStore(storage).newer;
+}
+
+// ---------- From a backup ----------
+
+// Two clean versions of a posture, whose joints are in the order of the sliders, are the same if they read the same.
+const sameJoints = (a, b) => JSON.stringify(a) === JSON.stringify(b);
+
+/** The postures that have a version both in `here` and in `incoming`, and not the same one, in the order of the library. */
+export function differingVersions(here, incoming) {
+  const [mine, theirs] = [cleanVersions(here), cleanVersions(incoming)];
+  return Object.keys(theirs).filter((name) => Object.hasOwn(mine, name) && !sameJoints(mine[name], theirs[name]));
+}
+
+/**
+ * The versions `here` with those of `incoming` laid over them: a posture with no version here takes the incoming one, and,
+ * with `replace`, one whose version here differs takes it too; otherwise the version here stays. A posture is taken whole,
+ * never joint by joint, since a version is the joints moved together. Returns the versions and the postures that `took` one.
+ */
+export function mergeVersions(here, incoming, replace) {
+  const versions = cleanVersions(here);
+  const took = [];
+  for (const [name, joints] of Object.entries(cleanVersions(incoming))) {
+    const mine = versions[name];
+    if (mine && (sameJoints(mine, joints) || !replace)) continue;
+    versions[name] = joints;
+    took.push(name);
+  }
+  return { versions: cleanVersions(versions), took };
+}
+
 /**
  * Keeps `versions` on this device. Returns `{ ok: true }`, or `{ error }`: "storage" if
  * the browser would not keep them, "newer" if they were saved by a newer version of the

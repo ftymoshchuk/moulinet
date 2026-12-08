@@ -13,6 +13,7 @@ import { delimiter, join } from "node:path";
 import { test } from "node:test";
 import { promisify } from "node:util";
 
+import { backupName } from "../site/js/backup.js";
 import { BASE_BLADE, BASE_CAMERA, BASE_SECTIONS, BASE_X, FIGURE_DIR, FIGURE_NOTE, basePhrase, basesOf, postureScene } from "../site/js/bases.js";
 import { DEFAULT_FRAME, floorPath, frameFrom, frameOf, handFrame, planFloorPath, planFrame } from "../site/js/figure.js";
 import { HANDLES, jointsOf, placeOf, shareOf } from "../site/js/handles.js";
@@ -1621,4 +1622,107 @@ test("in a browser without WebGL, stick figures stand in for the 3D figures, and
   });
   // The stick figures stand in the same frame as the 3D ones, which is shown in a mirror.
   assert.equal(seen.fallbackMirror, MIRRORED);
+});
+
+// ---------- Backing up and restoring ----------
+
+let backedUp = null;
+
+/** Runs the page that backs up, clears and restores what is kept on this device, once however many tests read it. */
+function driveBackup() {
+  backedUp ??= openInBrowser("/drive.html?backup").then(resultsOf);
+  return backedUp;
+}
+
+const BACKUP_DATE = (made) => new Intl.DateTimeFormat("en-GB", { dateStyle: "long" }).format(new Date(made));
+const NOT_A_BACKUP = { text: "That file is not a backup of this page, so nothing was restored.", tone: "error", emptied: true };
+
+test("in a browser, everything kept on this device is backed up to one file, after saying when there is nothing to back up", { skip, timeout: 120_000 }, async () => {
+  const { errors, consoleLines, seen } = await driveBackup();
+  assert.deepEqual(errors, []);
+  assert.deepEqual(consoleLines, []);
+  const out = seen.backup;
+  assert.deepEqual(out.box, { shown: false, accept: ".json,application/json", type: "file", buttons: [true, true] }, "the file box is opened by its button");
+  assert.deepEqual(out.empty, {
+    text: "Nothing is kept on this device yet: no saved scenes and no versions of the postures, so there is nothing to back up.",
+    tone: "warn",
+    offered: 0,
+    keepAsked: 0,
+  });
+  const { file } = out.backedUp;
+  assert.equal(out.backedUp.name, backupName(new Date(file.made)), "named for the day it was made");
+  assert.deepEqual(out.backedUp, {
+    text: `Backed up 2 scenes and your version of Guard (tierce) to ${out.backedUp.name}. Keep it somewhere safe: Restore from a file brings it back, here or in another browser.`,
+    tone: "",
+    offered: 1,
+    name: out.backedUp.name,
+    type: "application/json",
+    keepAsked: 1,
+    file,
+  });
+  assert.equal(file.kind, "moulinet-backup");
+  assert.equal(file.version, 1);
+  assert.deepEqual(file.scenes.map(({ id, phrase }) => [id, phrase.name]), [["two", "Second drill"], ["one", "First drill"]]);
+  assert.deepEqual(file.postures, { guard: { arm: -30 } });
+  assert.deepEqual(out.again, { offered: 2, keepAsked: 1 }, "the browser is asked to keep the page's storage once a visit");
+  assert.equal(out.revoked, true, "the file's address is taken back once the download has had time to start");
+});
+
+test("in a browser, a backup restores what a cleared browser lost, and restored again adds nothing", { skip, timeout: 120_000 }, async () => {
+  const out = (await driveBackup()).seen.backup;
+  const day = BACKUP_DATE(out.backedUp.file.made);
+  assert.deepEqual(out.cleared, { names: [], versions: null });
+  assert.equal(out.opened, 1, "Restore from a file opens the file box");
+  assert.deepEqual(out.restored, {
+    text: `Restored 2 scenes and your version of Guard (tierce) from the backup of ${day}.`,
+    tone: "",
+    emptied: true,
+    names: ["Second drill", "First drill"],
+    versions: { guard: { arm: -30 } },
+    asked: 0,
+    keepAsked: 1,
+    tag: true,
+  });
+  assert.deepEqual(out.onStage, { title: "Second drill", count: "02 / 02" });
+  assert.deepEqual(out.twice, { text: `Everything in the backup of ${day} is here already.`, tone: "", emptied: true, unchanged: true, asked: 0 });
+  assert.deepEqual(out.merged, {
+    text: `Restored 1 scene from the backup of ${day}. 1 of its scenes was here already.`,
+    tone: "",
+    emptied: true,
+    names: ["Second drill", "Mine", "First drill"],
+  }, "a scene saved here is never taken away, and one that is here already is not added twice");
+});
+
+test("in a browser, restoring asks before a version of a posture here is replaced by the backup's, and keeps it unless told", { skip, timeout: 120_000 }, async () => {
+  const out = (await driveBackup()).seen.backup;
+  const day = BACKUP_DATE(out.backedUp.file.made);
+  assert.deepEqual(out.keepMine, {
+    text: `Nothing new was restored from the backup of ${day}. Your own version of Guard (tierce) is kept.`,
+    tone: "",
+    emptied: true,
+    asked: ["Your version of Guard (tierce) on this device is not the one in the backup. Replace it with the backup's? Cancel keeps yours."],
+    versions: { guard: { arm: -20 }, parry3: { blade: 100 } },
+  });
+  assert.deepEqual(out.takeTheirs, {
+    text: `Restored your version of Guard (tierce) from the backup of ${day}. 2 of its scenes were here already.`,
+    tone: "",
+    emptied: true,
+    asked: 2,
+    versions: { guard: { arm: -30 }, parry3: { blade: 100 } },
+  }, "a version only here stays");
+});
+
+test("in a browser, a file that is not a backup, or one from a newer page, restores nothing, and a newer page's scenes are not backed up", { skip, timeout: 120_000 }, async () => {
+  const out = (await driveBackup()).seen.backup;
+  assert.deepEqual(out.notBackup, NOT_A_BACKUP);
+  assert.deepEqual(out.phraseData, NOT_A_BACKUP, "a scene's phrase data is not a backup");
+  assert.deepEqual(out.newer, { text: "That backup was made by a newer version of this page, so this one does not restore it. Reload the page to update it.", tone: "error", emptied: true });
+  assert.equal(out.untouched, true);
+  assert.deepEqual(out.newerHere, {
+    text: "What is kept on this device was saved by a newer version of this page, which this one cannot read whole, so it does not back it up. Reload the page to update it.",
+    tone: "error",
+    offered: 0,
+    restore: { text: "The scenes on this device were saved by a newer version of this page, so this one leaves them alone. Reload the page to update it.", tone: "error", emptied: true },
+    untouched: true,
+  });
 });

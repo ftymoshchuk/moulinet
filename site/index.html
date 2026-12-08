@@ -301,6 +301,16 @@
               <div id="scenes-saved" class="scene-list" role="group" aria-label="Saved scenes"></div>
               <p id="scenes-empty" class="panel__intro">Nothing saved yet. Make a scene in the Creator and save it, and it will be here.</p>
             </div>
+            <div class="list-group">
+              <h4 class="list-group__title">Backup</h4>
+              <p class="panel__intro">Your saved scenes and your versions of the postures are kept in this browser only, and a browser can clear them. Back them up to a file to keep them safe, or to take them to another browser. Restoring adds what the file holds and takes nothing away.</p>
+              <div class="actions">
+                <button id="backup-save" class="outline-button" type="button">Back up to a file</button>
+                <button id="backup-restore" class="outline-button" type="button">Restore from a file</button>
+              </div>
+              <input id="backup-file" class="hidden" type="file" accept=".json,application/json" tabindex="-1" aria-label="The backup file to restore" />
+              <p id="backup-status" class="phrase-status" role="status"></p>
+            </div>
           </section>
 
           <section class="panel panel--bases hidden" data-modes="base" aria-labelledby="bases-title">
