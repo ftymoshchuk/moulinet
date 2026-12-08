@@ -228,7 +228,7 @@ test("in a browser, the practice library holds the drills from the classes, show
     deleteHidden: true,
     savedEmpty: true,
   });
-  assert.deepEqual(seen.libraryShows, { chosen: ["library"], panels: ["stage", "detail", "library"], controls: CONTROLS });
+  assert.deepEqual(seen.libraryShows, { chosen: ["library"], panels: ["library", "stage", "detail", "notes"], controls: CONTROLS });
 
   assert.deepEqual(seen.stepped, {
     count: "03 / 08",
@@ -238,8 +238,9 @@ test("in a browser, the practice library holds the drills from the classes, show
     // B has just moved his hand and has all four ghosts, a body and a blade each; A holds the guard and has none.
     ghosts: { A: 0, B: 8 },
   });
-  // (The close-up of the hand starts off, and is not one of the four; the Creator's dots to drag start on, and are not either.)
-  assert.deepEqual(seen.toggledOff, { pressed: ["false", "false", "false", "false", "false", "true", "true", "false"], ghostsHidden: true, trailsHidden: true, inkFilter: null });
+  // (The notes on the figure in the base postures start on, and are not one of the four; nor is the close-up of the hand, which
+  // starts off; the Creator's dots to drag start on, and are not either.)
+  assert.deepEqual(seen.toggledOff, { pressed: ["false", "false", "false", "false", "true", "false", "true", "true", "false"], ghostsHidden: true, trailsHidden: true, inkFilter: null });
   assert.equal(seen.inkFilter, "url(#ink-texture)");
   assert.deepEqual(seen.camera, { shown: "-40°", floorTurned: true });
   assert.deepEqual(seen.speed, ["true", "false", "false"]);
@@ -311,7 +312,7 @@ const described = (bases, inBook) =>
 test("in a browser, the base postures of live knowledge show one fencer, not a pair, and describe each posture", { skip, timeout: 120_000 }, async () => {
   const { seen } = await drive();
   const live = basesOf("live");
-  assert.deepEqual(seen.baseShows, { chosen: ["base"], panels: ["stage", "detail", "bases"], controls: ["[data-toggle=ink]", "[data-toggle=closeUp]", "#camera"] });
+  assert.deepEqual(seen.baseShows, { chosen: ["base"], panels: ["bases", "stage", "detail", "notes"], controls: ["[data-toggle=ink]", "[data-toggle=closeUp]", "#camera"] });
   assert.deepEqual(seen.baseStage, {
     label: "Guard (tierce)",
     count: `01 / ${two(live.length)}`,
@@ -348,7 +349,7 @@ test("in a browser, book knowledge opens on the book's postures with no switch t
   // The book's section has no scenes, so there is nothing to choose between, and the postures are what shows.
   assert.deepEqual(seen.bookShows, {
     chosen: ["base"],
-    panels: ["stage", "detail", "bases", "figures"],
+    panels: ["bases", "stage", "detail", "figures", "notes"],
     controls: ["[data-toggle=ink]", "[data-toggle=closeUp]", "#camera"],
     tabs: ["book"],
     switchShown: false,
@@ -697,7 +698,7 @@ test("in a browser, a posture's numbers stay closed until Edit this posture open
     tag: false,
     marked: [],
     status: "",
-    panels: ["stage", "detail", "posture", "bases"],
+    panels: ["bases", "stage", "detail", "posture", "notes"],
     title: GUARD,
     guardNote: true,
     sliders: POSTURE_JOINTS.map(({ key, min, max, step }) => [`posture-joint-${key}`, String(min), String(max), String(step ?? 1), String(POSES.guard[key])]),
@@ -778,7 +779,7 @@ test("in a browser, a version is used wherever the page uses the posture, and th
     note: NOTE_ONE,
     noteInStage: true,
   });
-  assert.deepEqual(posture.library, { note: NOTE_ONE, showing: ["stage", "detail", "library"] });
+  assert.deepEqual(posture.library, { note: NOTE_ONE, showing: ["library", "stage", "detail", "notes"] });
   assert.deepEqual(posture.libraryScene, { title: PRESETS[0].phrase.name, note: true });
   assert.deepEqual(posture.libraryTwo, { note: NOTE_TWO });
   // Among the postures themselves it is marked on the posture and on its button, not in a note.

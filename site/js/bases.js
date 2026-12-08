@@ -404,3 +404,40 @@ export function basePhrase(section) {
     steps: (section === undefined ? BASES : basesOf(section)).map(({ pose }) => ({ label: POSE_NAMES[pose], hold: 1000, A: { pose, x: BASE_X } })),
   };
 }
+
+// ---------- Where each point is on the figure ----------
+//
+// The points of a posture speak of parts of the fencer, and the stage puts a numbered note on each of those parts: a point of
+// the skeleton (see `skeleton` in figure.js), given as it gives it. A point about how the posture works, what it covers or
+// what the book says, is about no one part, and has no note on the figure.
+
+// A point `share` of the way from `a` to `b`.
+const between = (a, b, share = 0.5) => [0, 1, 2].map((i) => (a[i] ?? 0) + ((b[i] ?? 0) - (a[i] ?? 0)) * share);
+
+const torso = (J) => between(J.hip, J.sh, 0.55);
+const blade = (J) => between(J.hn, J.tip, 0.55);
+
+/** For each name a point of a posture may have that is a part of the fencer, where on the skeleton its note goes. */
+export const MARK_PLACES = {
+  "Sword arm": (J) => J.el,
+  Hand: (J) => J.hn,
+  Blade: blade,
+  Sabre: blade,
+  Point: (J) => J.tip,
+  Legs: (J) => between(J.kB, J.kF),
+  "Front leg": (J) => J.kF,
+  "Back leg": (J) => J.kB,
+  "Front foot": (J) => J.ankF,
+  "Back foot": (J) => J.ankB,
+  Feet: (J) => between(J.ankB, J.ankF),
+  Hips: (J) => J.hip,
+  Body: torso,
+  Torso: torso,
+  "Upper body": (J) => between(J.hip, J.sh, 0.8),
+  "Rear arm": (J) => J.re,
+  "Left hand": (J) => J.rh,
+  "Left hand and right foot": (J) => J.rh,
+};
+
+/** The names of points that are about no one part of the fencer, and so have no note on the figure. */
+export const UNMARKED_POINTS = new Set(["Covers", "Cover", "Book", "Timing"]);

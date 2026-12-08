@@ -7,7 +7,7 @@
 //
 // The page has three tabs. Live knowledge and Book knowledge are sections, each
 // with a practice library and base postures of its own; the Creator is the third.
-import { BASE_BLADE, BASE_SECTIONS, FIGURE_DIR, FIGURE_NOTE, basePhrase, basesOf, postureScene } from "./bases.js";
+import { BASE_BLADE, BASE_SECTIONS, FIGURE_DIR, FIGURE_NOTE, MARK_PLACES, basePhrase, basesOf, postureScene } from "./bases.js";
 import { CAMERA_LIMIT, DEFAULT_FRAME, bladePaths, floorPath, frameFrom, frameOf, groundPath, handFrame, planFigure, planFloorPath, planFrame, stickFigure } from "./figure.js";
 import { HANDLES, jointsOf, placeOf, shareOf, solve, stagePoint } from "./handles.js";
 import { JOINTS, POSE_NAMES, POSES, PRESETS, SECTIONS } from "./library.js";
@@ -52,6 +52,7 @@ import {
   versionedPostures,
   versionsInUse,
 } from "./postures.js";
+import { PRACTICE_KEY, clearTicks, forgetNote, postureNoteKey, readPractice, sceneNoteKey, setNote, setTick } from "./practice.js";
 import { milestoneLabel, moveTime, pauseTime, recordNote } from "./record.js";
 import { STORAGE_KEY, deleteScene, readSaved, referenceUrl, saveScene, sceneSummary } from "./scenes.js";
 
@@ -80,6 +81,8 @@ const stagePanelEl = document.getElementById("stage-panel");
 const stageEl = document.getElementById("stage");
 const frameEl = document.getElementById("stage-frame");
 const handlesEl = document.getElementById("handles");
+// In the base postures, the numbered notes on the parts of the fencer that the posture's points speak of.
+const marksEl = document.getElementById("marks");
 // The plan: the fencers from above, under the stage, with the dots of the parts that turn toward or away from you.
 const planEl = document.getElementById("plan");
 const planFrameEl = document.getElementById("plan-frame");
@@ -141,10 +144,19 @@ const baseNameEl = document.getElementById("base-name");
 const baseGroupEl = document.getElementById("base-group");
 const baseTextEl = document.getElementById("base-text");
 const basePointsEl = document.getElementById("base-points");
+// Check yourself: how many of the posture's points are ticked as right, and the button that takes the ticks away.
+const checkCountEl = document.getElementById("check-count");
+const checkClearButton = document.getElementById("check-clear");
+const checkStatusEl = document.getElementById("check-status");
 const baseKeyEl = document.getElementById("base-key");
 const baseVersionEl = document.getElementById("base-version");
 const figuresPanelEl = document.getElementById("figures-panel");
 const baseFiguresEl = document.getElementById("base-figures");
+
+// The person's own notes on the scene or the posture on show.
+const notesTextEl = document.getElementById("notes-text");
+const notesHintEl = document.getElementById("notes-hint");
+const notesStatusEl = document.getElementById("notes-status");
 
 // A posture's numbers, to change for this device.
 const postureEditButton = document.getElementById("posture-edit");
@@ -212,6 +224,10 @@ const state = {
   ink: true,
   // A close-up of the sword hand, from outside the arm.
   closeUp: false,
+  // In the base postures, the numbered notes on the figure, one on each part the posture's points speak of.
+  marks: true,
+  // The point of the posture on show that is open, by its name, so its words are shown: "" for none. A posture opens on its first.
+  point: "",
   // In the Creator, the dots on the stage that parts of the fencers are dragged by.
   handles: true,
   // In the Creator, the fencers seen from above, under the stage, with dots of their own.
@@ -237,6 +253,9 @@ const state = {
   editPosture: false,
   postureMessage: "",
   postureTone: "",
+  // What keeping a tick or a note last said, when this device would not keep it.
+  checkMessage: "",
+  noteMessage: "",
 };
 // state.phrase laid out in time, and its blade paths for one camera angle.
 let timeline = buildTimeline(null);
@@ -256,6 +275,10 @@ const views = Object.fromEntries(SECTIONS.map(({ id }) => [id, { mode: "library"
 let saved = [];
 let scenes = [];
 let libraryVersion = 0;
+
+// What the person keeps while practising, as this page last read it or changed it: the points of each posture they have
+// ticked as right, and their notes. A change this device would not keep still holds here until the page is left.
+let practice = { ticks: {}, notes: {} };
 
 // The browser's local storage, or null where it will not give the page any.
 function getStorage() {
@@ -654,6 +677,9 @@ function deleteSelectedScene() {
   const result = deleteScene(getStorage(), scene.id);
   if (result.error) return announce(result.error === "newer" ? STORE_ERRORS.newer : "This browser would not keep the change, so the scene was not deleted.");
   setSaved(result.scenes);
+  // The person's note on it goes with it.
+  forgetNote(getStorage(), sceneNoteKey(scene.key));
+  delete practice.notes[sceneNoteKey(scene.key)];
   // The Creator's copy of it is no longer the saved scene.
   if (state.editing === scene.id) state.editing = null;
   showScene(PRESETS[0].id);
@@ -856,13 +882,6 @@ function element(tag, className, text) {
   if (className) el.className = className;
   if (text !== undefined) el.textContent = text;
   return el;
-}
-
-// One row of a facts list: what it is, and what it says.
-function fact(term, detail) {
-  const row = element("div", "fact");
-  row.append(element("dt", "", term), element("dd", "", detail));
-  return row;
 }
 
 function createFencer(id) {
@@ -1184,7 +1203,7 @@ for (const { name: groupName, keys } of poseGroups) {
     poseButtons.push({ key, button });
   }
   const group = element("div", "list-group");
-  group.append(element("h4", "list-group__title", groupName), row);
+  group.append(element("h3", "list-group__title", groupName), row);
   posesEl.append(group);
 }
 
@@ -1206,8 +1225,9 @@ const editors = [
 // buttons are numbered in the order the postures are learned, which is the order of
 // the steps; the list is rebuilt when the section changes.
 let baseButtons = [];
-// Each button says, while it is shown, that the person has made a version of its posture.
+// Each button says, while it is shown, that the person has made a version of its posture, and has a drawing of it.
 let baseMarks = [];
+let baseThumbs = [];
 let baseListShown = "";
 
 function renderBaseList() {
@@ -1216,6 +1236,8 @@ function renderBaseList() {
   const { groups, intro, note } = BASE_SECTIONS[state.section];
   baseButtons = [];
   baseMarks = [];
+  baseThumbs = [];
+  thumbsDrawn.base = null;
   baseListEl.replaceChildren(
     ...groups.map((group) => {
       const row = element("div", "base-buttons");
@@ -1224,14 +1246,18 @@ function renderBaseList() {
         const button = element("button", "base-button");
         button.type = "button";
         const mark = element("span", "base-button__mine hidden", "edited");
-        button.append(element("span", "step-button__number", twoDigits(i + 1)), POSE_NAMES[base.pose] || base.pose, mark);
+        const thumb = createThumb("base-button__thumb");
+        const words = element("span", "base-button__text");
+        words.append(element("span", "step-button__number", twoDigits(i + 1)), element("span", "base-button__name", POSE_NAMES[base.pose] || base.pose), mark);
+        button.append(thumb.svg, words);
         button.addEventListener("click", () => jumpTo(i));
         row.append(button);
         baseButtons[i] = button;
         baseMarks[i] = mark;
+        baseThumbs[i] = thumb;
       });
       const list = element("div", "list-group");
-      list.append(element("h4", "list-group__title", group), row);
+      list.append(element("h3", "list-group__title", group), row);
       return list;
     }),
   );
@@ -1264,7 +1290,8 @@ function renderSceneList() {
   sourceListEl.replaceChildren(...sources.map((source) => Object.assign(document.createElement("option"), { value: source })));
 }
 
-// The step buttons follow the phrase, so they are rebuilt when its steps change.
+// The step buttons follow the phrase, so they are rebuilt when its steps change. Each has a drawing of the fencers in the
+// step, its number, who moves into it, when it is reached, and its label; its words are its number and its label.
 let stepButtons = [];
 let stepsShown = null;
 
@@ -1272,20 +1299,115 @@ function renderSteps(index) {
   const labels = JSON.stringify(timeline.steps.map((step) => step.label));
   if (labels !== stepsShown) {
     stepsShown = labels;
+    thumbsDrawn.steps = null;
     stepButtons = timeline.steps.map((step, i) => {
-      const button = document.createElement("button");
+      const button = element("button", "step-button");
       button.type = "button";
-      button.className = "step-button";
-      const number = document.createElement("span");
-      number.className = "step-button__number";
-      number.textContent = twoDigits(i + 1);
-      button.append(number, step.label);
+      const thumb = createThumb("step-button__thumb");
+      const top = element("span", "step-button__top");
+      const who = element("span", "step-button__who");
+      const time = element("span", "step-button__time");
+      top.append(element("span", "step-button__number", twoDigits(i + 1)), who, time);
+      button.append(thumb.svg, top, element("span", "step-button__label", step.label));
       button.addEventListener("click", () => jumpTo(i));
-      return button;
+      return { button, thumb, who, time };
     });
-    stepsEl.replaceChildren(...stepButtons);
+    stepsEl.replaceChildren(...stepButtons.map(({ button }) => button));
   }
-  stepButtons.forEach((button, i) => setPressed(button, i === index));
+  stepButtons.forEach(({ button }, i) => setPressed(button, i === index));
+  // The drawings, who moves and when follow the steps' poses and times, and the drawings the camera too.
+  // The steps are not on show with the base postures, which have drawings of their own.
+  const camera = thumbCamera();
+  if (state.mode !== "base" && !sameDrawing(thumbsDrawn.steps, camera)) {
+    thumbsDrawn.steps = { timeline, camera };
+    const fencers = timeline.solo ? [["A", 1]] : [["A", 1], ["B", -1]];
+    const frame = boxRound(timeline.steps.flatMap((step) => fencers.map(([who, dir]) => stickFigure(step[who], dir, camera))), 3 / 2);
+    timeline.steps.forEach((step, i) => {
+      const { thumb, who, time } = stepButtons[i];
+      drawThumb(thumb, step, camera, frame);
+      setAttr(who, "data-who", movers(i).join(" "));
+      setAttr(time, "data-time", `${seconds(step.holdStart)} s`);
+    });
+  }
+}
+
+// Who moves into step `index`: whoever is in another pose than in the step before. Both are there at the start, and a scene
+// of one fencer has only A.
+function movers(index) {
+  const steps = timeline.steps;
+  const fencers = timeline.solo ? ["A"] : ["A", "B"];
+  if (index === 0) return fencers;
+  return fencers.filter((who) => !samePose(steps[index - 1][who], steps[index][who]));
+}
+
+// ---------- The small drawings of the fencers ----------
+//
+// The steps and the base postures each have a drawing of the fencers as they are in them: the floor, their shadows and their
+// stick figures, looked at as the stage looks at them when it is not close up, and shown in a mirror as it is.
+
+// What the drawings of the steps and of the postures were last drawn for: the timeline and the camera.
+const thumbsDrawn = { steps: null, base: null };
+
+function sameDrawing(drawn, camera) {
+  return drawn !== null && drawn.timeline === timeline && drawn.camera === camera;
+}
+
+function thumbCamera() {
+  return state.camera + sideOf();
+}
+
+// Room round the figures in a drawing, enough for a head, whose path is drawn from its side.
+const THUMB_ROOM = 14;
+
+// The box round `sticks`, stick figures as `stickFigure` gives them, and the floor under them, with room round them, made
+// `aspect` wide for each high about its middle. A drawing of each step of a scene, or of each posture, in the one box keeps
+// them to one scale, so a lunge is as long as it is beside a guard, and the box holds no more than they need, so they are as
+// large as the drawing allows.
+function boxRound(sticks, aspect) {
+  let [left, top, right, bottom] = [Infinity, Infinity, -Infinity, 0];
+  for (const { body, blade } of sticks) {
+    for (const [, x, y] of `${body}${blade}`.matchAll(/[ML](-?\d+(?:\.\d+)?) (-?\d+(?:\.\d+)?)/g)) {
+      left = Math.min(left, Number(x));
+      right = Math.max(right, Number(x));
+      top = Math.min(top, Number(y));
+      bottom = Math.max(bottom, Number(y));
+    }
+  }
+  if (!Number.isFinite(left)) return DEFAULT_FRAME;
+  let [x, y, w, h] = [left - THUMB_ROOM, top - THUMB_ROOM, right - left + 2 * THUMB_ROOM, bottom - top + 2 * THUMB_ROOM];
+  if (w / h < aspect) {
+    x -= (h * aspect - w) / 2;
+    w = h * aspect;
+  } else {
+    y -= (w / aspect - h) / 2;
+    h = w / aspect;
+  }
+  return [x, y, w, h].map((n) => Math.round(n * 10) / 10);
+}
+
+function createThumb(className) {
+  const svg = document.createElementNS(SVG_NS, "svg");
+  svg.setAttribute("class", className);
+  svg.setAttribute("aria-hidden", "true");
+  svg.setAttribute("focusable", "false");
+  const floor = svgPath(svg, "thumb__floor");
+  const fencersOf = (who) => ({ ground: svgPath(svg, "thumb__ground"), figure: svgPath(svg, `thumb__figure thumb__figure--${who.toLowerCase()}`) });
+  // B is drawn first, so that A, nearer the camera at the start, is over him.
+  const B = fencersOf("B");
+  const A = fencersOf("A");
+  return { svg, floor, A, B };
+}
+
+// Draws `poses`, a step's `{ A, B }`, in `thumb`, from `camera`, in the box `frame`. In a scene of one fencer B is left out.
+function drawThumb(thumb, poses, camera, frame) {
+  setAttr(thumb.svg, "viewBox", frame.join(" "));
+  setAttr(thumb.floor, "d", floorPath(camera));
+  for (const [who, dir] of [["A", 1], ["B", -1]]) {
+    const gone = who === "B" && timeline.solo;
+    const stick = gone ? NO_GHOST : stickFigure(poses[who], dir, camera);
+    setAttr(thumb[who].figure, "d", stick.body + stick.blade);
+    setAttr(thumb[who].ground, "d", gone ? "" : groundPath(poses[who], dir, camera));
+  }
 }
 
 for (const button of tabButtons) button.addEventListener("click", () => pickTab(button.dataset.tab));
@@ -1339,6 +1461,9 @@ postureDoneButton.addEventListener("click", () => openPosture(false));
 postureResetButton.addEventListener("click", putPostureBackToBuiltIn);
 postureCopyButton.addEventListener("click", copyNumbers);
 
+checkClearButton.addEventListener("click", clearTheTicks);
+notesTextEl.addEventListener("input", keepNote);
+
 for (const key of TEXT_KEYS) {
   metaInputs[key].addEventListener("input", () => editScene(setMeta(state.phrase, key, metaInputs[key].value)));
 }
@@ -1368,6 +1493,12 @@ window.addEventListener("beforeunload", (event) => {
 // was deleted there, is a new scene from here on. The versions of the postures that
 // another tab made or took back are drawn here too.
 window.addEventListener("storage", (event) => {
+  // Ticks and notes made in another tab are shown here, except over a note that is being typed here.
+  if (event.key === null || event.key === PRACTICE_KEY) {
+    practice = readPractice(getStorage());
+    if (document.activeElement !== notesTextEl) noteShown = null;
+    if (event.key !== null) return update();
+  }
   const postures = event.key === null || event.key === POSTURES_KEY;
   const scenesToo = event.key === null || event.key === STORAGE_KEY;
   if (!postures && !scenesToo) return;
@@ -1447,10 +1578,16 @@ function frameFor(now) {
     const who = state.mode === "creator" ? editingFencer() : "A";
     return handFrame(now[who], who === "A" ? 1 : -1, viewCamera());
   }
-  if (state.mode === "creator") return frameFrom(DEFAULT_FRAME, viewCamera());
+  return frameFrom(wholeFrame(), viewCamera());
+}
+
+// The box the stage looks at when it is not close up, with the camera at 0: in the Creator, one that stays the same as the
+// scene is reshaped; elsewhere, the one that fits the scene on stage.
+function wholeFrame() {
+  if (state.mode === "creator") return DEFAULT_FRAME;
   const blade = state.mode === "base" ? BASE_BLADE : undefined;
   if (framed.timeline !== timeline || framed.blade !== blade) framed = { timeline, blade, frame: frameOf(timeline, blade) };
-  return frameFrom(framed.frame, viewCamera());
+  return framed.frame;
 }
 
 // Which side of the piste the camera starts on, as how far round it is before the
@@ -1534,6 +1671,7 @@ function drawStage(now) {
     setAttr(trailEls.doneB, "d", polyline(trails.b, done));
   }
   drawDots("side", now, camera, view);
+  drawMarks(now, camera, view);
   drawPlan(now);
 }
 
@@ -1574,6 +1712,8 @@ function renderMode() {
   if (modeShown === shown) return;
   modeShown = shown;
   for (const { el, modes } of modePanels) el.classList.toggle("hidden", !modes.includes(state.mode));
+  // The Creator has nothing to pick from, so its stage and its panels take the whole width.
+  workspaceEl.classList.toggle("is-creating", state.mode === "creator");
   // The library and the postures are a choice only in a section that has both.
   viewSwitchEl.classList.toggle("hidden", state.mode === "creator" || scenesOf(state.section).length === 0);
   // The book's photographs have their panel only where the section's postures are the book's.
@@ -1718,8 +1858,15 @@ function renderBase(index) {
     setPressed(button, i === index);
     baseMarks[i].classList.toggle("hidden", !hasVersion(bases[i].pose));
   });
+  const camera = thumbCamera();
+  if (!sameDrawing(thumbsDrawn.base, camera)) {
+    thumbsDrawn.base = { timeline, camera };
+    const frame = boxRound(timeline.steps.map((step) => stickFigure(step.A, 1, camera)), 58 / 46);
+    baseThumbs.forEach((thumb, i) => drawThumb(thumb, timeline.steps[i], camera, frame));
+  }
   baseVersionEl.classList.toggle("hidden", !hasVersion(base.pose));
   renderPosture(base.pose);
+  renderChecklist(base);
   const shown = `${state.section}:${index}`;
   if (baseShown === shown) return;
   baseShown = shown;
@@ -1727,8 +1874,206 @@ function renderBase(index) {
   setText(baseGroupEl, base.group);
   setText(baseTextEl, base.text);
   setText(baseKeyEl, base.pose);
-  basePointsEl.replaceChildren(...base.points.map(([what, how]) => fact(what, how)));
   renderFigures(base.figures ?? []);
+}
+
+// ---------- Check yourself ----------
+//
+// The points of the posture on show, each with a box to tick when it is right in front of a mirror, and its words, which
+// open under it, one point at a time. The ticks are kept on this device, for each posture. The figure on the stage has a
+// numbered note on each part the points speak of, which opens its point.
+
+// What this page says when a tick or a note could not be kept.
+const PRACTICE_ERRORS = {
+  storage: "This browser would not keep it, so it lasts only until you leave the page.",
+  newer: "What is kept on this device was saved by a newer version of this page, so this one leaves it alone, and this lasts only until you leave the page. Reload the page to update it.",
+};
+
+// The rows of the points of the posture on show, and that posture.
+let pointRows = [];
+let pointsShown = "";
+
+function chevron() {
+  const svg = document.createElementNS(SVG_NS, "svg");
+  svg.setAttribute("class", "point__chevron");
+  svg.setAttribute("width", "16");
+  svg.setAttribute("height", "16");
+  svg.setAttribute("viewBox", "0 0 16 16");
+  svg.setAttribute("aria-hidden", "true");
+  svg.setAttribute("focusable", "false");
+  svgPath(svg, "").setAttribute("d", "M4 6L8 10L12 6");
+  return svg;
+}
+
+function pointRow(what, how, i) {
+  const row = element("li", "point");
+  const tick = element("label", "point__tick");
+  const box = element("input");
+  box.type = "checkbox";
+  box.setAttribute("aria-label", `${what} is right`);
+  box.addEventListener("change", () => tickPoint(what, box.checked));
+  tick.append(box);
+  const body = element("div", "point__body");
+  const toggle = element("button", "point__toggle");
+  toggle.type = "button";
+  const words = element("p", "point__how", how);
+  words.id = `point-how-${i + 1}`;
+  toggle.setAttribute("aria-controls", words.id);
+  toggle.append(element("span", "point__number", String(i + 1)), element("span", "point__what", what), element("span", "point__right", "Right"), chevron());
+  toggle.addEventListener("click", () => openPoint(state.point === what ? "" : what));
+  body.append(toggle, words);
+  row.append(tick, body);
+  return { what, row, box, toggle, words };
+}
+
+function renderChecklist(base) {
+  if (pointsShown !== base.pose) {
+    pointsShown = base.pose;
+    pointRows = base.points.map(([what, how], i) => pointRow(what, how, i));
+    basePointsEl.replaceChildren(...pointRows.map(({ row }) => row));
+  }
+  const ticked = new Set(practice.ticks[base.pose] ?? []);
+  for (const { what, row, box, toggle, words } of pointRows) {
+    const right = ticked.has(what);
+    const open = what === state.point;
+    row.classList.toggle("is-right", right);
+    row.classList.toggle("is-open", open);
+    if (box.checked !== right) box.checked = right;
+    setAttr(toggle, "aria-expanded", open ? "true" : "false");
+    if (words.hidden === open) words.hidden = !open;
+  }
+  const all = pointRows.length;
+  const count = pointRows.filter(({ what }) => ticked.has(what)).length;
+  setText(checkCountEl, count === all ? `All ${all} right` : `${count} of ${all} right`);
+  checkCountEl.classList.toggle("is-all", count === all);
+  checkClearButton.classList.toggle("hidden", count === 0);
+  setText(checkStatusEl, state.checkMessage);
+  checkStatusEl.classList.toggle("hidden", state.checkMessage === "");
+}
+
+// A posture opens on its first point, and with nothing said about keeping its ticks. This is worked out before the stage is
+// drawn, as the notes on the figure show which point is open.
+let pointPose = "";
+
+function followPosture(base) {
+  if (pointPose === base.pose) return;
+  pointPose = base.pose;
+  state.point = base.points[0][0];
+  state.checkMessage = "";
+}
+
+function openPoint(what) {
+  state.point = what;
+  update();
+}
+
+// Ticks a point of the posture on show as right, or takes the tick away, and keeps it on this device.
+function tickPoint(what, right) {
+  const pose = currentPosture();
+  const result = setTick(getStorage(), pose, what, right);
+  if (result.error) {
+    const names = new Set(practice.ticks[pose] ?? []);
+    if (right) names.add(what);
+    else names.delete(what);
+    practice.ticks[pose] = [...names];
+  } else {
+    practice.ticks[pose] = result.ticked;
+  }
+  state.checkMessage = result.error ? PRACTICE_ERRORS[result.error] : "";
+  update();
+}
+
+function clearTheTicks() {
+  const pose = currentPosture();
+  const result = clearTicks(getStorage(), pose);
+  delete practice.ticks[pose];
+  state.checkMessage = result.error ? PRACTICE_ERRORS[result.error] : "";
+  // The button goes with the ticks, so the first box takes the focus.
+  pointRows[0]?.box.focus();
+  update();
+  announce("The ticks are cleared.");
+}
+
+// The numbered notes on the figure, one for each point of the posture on show that is about a part of the fencer, by the
+// number the point has in the list. They are there while the posture is not being edited, which has dots of its own.
+let markEls = [];
+let marksShown = "";
+
+function drawMarks(now, camera, box) {
+  const base = state.mode === "base" ? sectionBases[state.section][currentIndex()] : null;
+  const show = base !== null && state.marks && !state.editPosture;
+  marksEl.classList.toggle("hidden", !show);
+  if (!show) return;
+  if (marksShown !== base.pose) {
+    marksShown = base.pose;
+    markEls = base.points.flatMap(([what], i) => {
+      const at = MARK_PLACES[what];
+      if (!at) return [];
+      const el = element("div", "mark");
+      el.title = `${i + 1}. ${what}`;
+      const face = element("span", "mark__face");
+      face.append(element("span", "mark__number", String(i + 1)), element("span", "mark__tick"));
+      el.append(face);
+      el.addEventListener("click", () => openPoint(what));
+      return [{ what, el, part: { at } }];
+    });
+    marksEl.replaceChildren(...markEls.map(({ el }) => el));
+  }
+  const ticked = new Set(practice.ticks[base.pose] ?? []);
+  for (const { what, el, part } of markEls) {
+    const [across, down] = shareOf(placeOf(now.A, 1, camera, part), box);
+    // A part off the stage, as most are in the close-up of the hand, has no note.
+    const outside = across < 0 || across > 1 || down < 0 || down > 1;
+    el.classList.toggle("hidden", outside);
+    if (outside) continue;
+    el.style.left = `${(across * 100).toFixed(2)}%`;
+    el.style.top = `${(down * 100).toFixed(2)}%`;
+    el.classList.toggle("is-open", what === state.point);
+    el.classList.toggle("is-right", ticked.has(what));
+  }
+}
+
+// ---------- Your notes ----------
+//
+// The person's own notes on the scene on show in the practice library, or on the posture on show, kept on this device with
+// it as they are typed.
+
+const NOTES_HINTS = {
+  library: "What to remember about this scene: a correction from your coach, what to work on next. Kept on this device only.",
+  base: "What to remember about this posture: what your coach corrects, how it feels when it is right. Kept on this device only.",
+};
+
+// The key the note on what is on show is kept under, or null in the Creator, which has no notes.
+function noteKey() {
+  if (state.mode === "library") return sceneNoteKey(state.scene);
+  if (state.mode === "base") return postureNoteKey(currentPosture());
+  return null;
+}
+
+let noteShown = null;
+
+function renderNotes() {
+  const key = noteKey();
+  if (key === null) return;
+  if (noteShown !== key) {
+    noteShown = key;
+    notesTextEl.value = practice.notes[key] ?? "";
+    state.noteMessage = "";
+  }
+  setText(notesHintEl, NOTES_HINTS[state.mode]);
+  setText(notesStatusEl, state.noteMessage);
+  notesStatusEl.classList.toggle("phrase-status--error", state.noteMessage !== "");
+}
+
+function keepNote() {
+  const key = noteKey();
+  if (key === null) return;
+  const result = setNote(getStorage(), key, notesTextEl.value);
+  const note = result.error ? notesTextEl.value : result.note;
+  if (note.trim()) practice.notes[key] = note;
+  else delete practice.notes[key];
+  state.noteMessage = result.error ? PRACTICE_ERRORS[result.error] : "";
+  renderNotes();
 }
 
 function renderCreator(index, step) {
@@ -1820,6 +2165,7 @@ function render() {
   wasRecording = state.record;
   renderVersionsNote();
   renderRecordNote();
+  if (state.mode === "base") followPosture(sectionBases[state.section][index]);
   drawStage(shown);
   setText(stepCountEl, `${twoDigits(index + 1)} / ${twoDigits(steps.length)}`);
   setText(stepLabelEl, step.label);
@@ -1842,6 +2188,7 @@ function render() {
   if (state.mode === "library") renderLibrary();
   else if (state.mode === "base") renderBase(index);
   else renderCreator(index, step);
+  renderNotes();
   keepFocus();
 }
 
@@ -1857,6 +2204,7 @@ start3d();
 
 useVersions(readVersions(getStorage()));
 setSaved(readSaved(getStorage()));
+practice = readPractice(getStorage());
 parked = creatorView(newPhrase());
 state.baseline = parked.phraseText;
 state.baselineCamera = parked.camera;
