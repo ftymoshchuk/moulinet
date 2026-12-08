@@ -22,8 +22,11 @@
         win.addEventListener("unhandledrejection", (event) => results.errors.push(String(event.reason)));
         try {
           // Opened as drive.html?fallback, in a browser that cannot draw in 3D, it only looks at what stands in. Opened as
-          // drive.html?record it only records: that takes real time, since every drag draws the 3D figures again, and a
-          // page of its own keeps the long run of the rest from going on for longer.
+          // drive.html?record it only records, and as drive.html?posture it only puts a posture right by dragging its parts:
+          // both take real time, since every drag draws the 3D figures again, and a page of their own keeps the long run of
+          // the rest from going on for longer (ftymoshchuk/moulinet#47 asks whether they still need one). Opened as
+          // drive.html?backup it only backs up and restores: it waits a minute of the browser's clock to see the download's
+          // address taken back, half the virtual time the long page has for all its drivers (VIRTUAL_TIME in browser.test.js).
           if (location.search === "?fallback") await driveFallback(win, frame.contentDocument, results.seen);
           else if (location.search === "?record") await driveRecord(win, frame.contentDocument, results.seen);
           else if (location.search === "?posture") drivePostureDrag(win, frame.contentDocument, results.seen);
@@ -1038,7 +1041,7 @@
         // Backed up again, the browser is not asked again.
         button("Back up to a file").click();
         out.again = { offered: offered.length, keepAsked };
-        // The link's address is taken back in time.
+        // The link's address is taken back in time: the page waits a minute, which is why this driver has a page of its own.
         out.revoked = await new Promise((resolve) => {
           win.setTimeout(() => fetch(file.href).then(() => resolve(false), () => resolve(true)), 61_000);
         });
