@@ -121,7 +121,7 @@ export const POSE_NAMES = {
   septime: "Septime",
 };
 
-// The drills from a class, as they were taught there: A attacks and B defends.
+// The drills from the classes, as they were taught there. Those of 15 November come first: A attacks and B defends.
 //
 // All three open with the same cut, corrected from what the page had and recorded in
 // the Creator step by step, with the times the steps took: B holds his blade out
@@ -141,7 +141,7 @@ export const POSE_NAMES = {
 // front of A's raised blade, never through it. Every cut lands edge first, on the
 // middle or the foible, clear of A's bell and knuckle bow.
 const LIVE = "Live learning";
-const CLASS = "Warsaw advanced sabre, 15 Nov 2026";
+const NOV_CLASS = "Warsaw advanced sabre, 15 Nov 2026";
 const extendTo = (x, adj) => ({ pose: "extend", x, adj });
 // The cut as it was recorded: each fencer in the guard, with what was moved from it. A's blade is upright and B's out level
 // to begin with, and the steps are named for what they do.
@@ -178,6 +178,61 @@ const bothRecover = () => [
   { label: "B lowers the point to level", ms: 300, hold: 500, B: cutB() },
 ];
 
+// The drills from the class of 6 December. The first is one fencer's: the internal moulinet, the circular cut on the
+// inside of the arm. The point drops forward, the blade goes down inside the arm, across in front of the body and up inside
+// the hand, and comes over the top; when the circle is complete, the hand pushes forward to finish the cut on the head. The
+// master's note was that every circular move is made from the elbow and in front of the body, so through the circle the
+// upper arm stays where the guard holds it, and the elbow with it, the forearm and the hand making the circle in front of
+// the chest; only the push at the end moves the upper arm. The blade goes round on the inside, toward the camera, turned out
+// of the plane of the arm (`yaw`) far enough to pass in front of the body and wide of the head, and the hand is in the
+// third, so the edge leads all the way round and comes down onto the head.
+//
+// The other three are one exercise, each going further than the one before. Both in guard, A turns the palm in, as for a
+// parry on his inside, the hand to the 3/4, which opens the outside of his glove, and B cuts it, level, with the edge. In
+// the second A then draws the arm back to the body, the palm still turned in, and B lunges and cuts it again. In the third A
+// then steps back and pushes the arm up, the forearm upright and the blade across over the head as for quinte, which opens
+// the arm, and B, still in the lunge, makes a circular cut on it, from the elbow and in front of his body as the master
+// asks, and pushes the hand forward when the circle is complete, to land the edge on the outside of A's raised forearm. Then
+// B moves back to guard, and A comes forward to where he began.
+//
+// B stands 10 cm nearer than in the drills of 15 November, so that from his guard, the arm out, his cut reaches A's glove
+// where A's guard holds it, on the middle of the blade. His blade goes out to the outside of A's hand in front of A's
+// blade, and comes back the same way, never through it. Each cut lands edge first, the hand in the second so the edge
+// faces in, on the middle of the blade.
+const DEC_CLASS = "Warsaw advanced sabre, 6 Dec 2026";
+const inGuard = (x, adj) => (adj ? { pose: "guard", x, adj } : { pose: "guard", x });
+// The moulinet's circle, the upper arm where the guard has it and the hand in the third.
+const circleA = (adj) => inGuard(90, { hand: 0, ...adj });
+// A shows the targets: the palm turned in; the arm drawn back to the body; and after the step back, the arm up for quinte.
+const palmIn = () => inGuard(0, { hand: 45 });
+const DRAWN_BACK = { arm: -80, fore: 50, blade: 78, hand: 45 };
+const STEP_BACK = -20;
+// B cuts: standing, the arm out and the blade level, turned out past the outside of A's glove (`yaw`) and back in onto it;
+// and from the lunge, in the hips and feet of the lunge to the head.
+const B_AT = 300;
+const levelCut = (yaw) => ({ pose: "extend", x: B_AT, adj: { lean: 9, turn: 73, arm: -20, fore: -5, blade: -4, yaw, hand: -90 } });
+const lungeB = (adj) => ({ pose: "lungeHead", x: B_AT, adj: { lean: 8, hand: -90, ...adj } });
+const lungeCut = (yaw) => lungeB({ turn: 65, arm: -39, fore: 15, blade: 14, yaw });
+// B's circle: the hand in the third, and the upper arm and the shoulders as they were for the second cut, so that only the
+// forearm and the hand go round.
+const circleB = (adj) => lungeB({ turn: 65, arm: -39, hand: 0, ...adj });
+const armCut = (yaw) => lungeB({ turn: 76, arm: 10, fore: 8, blade: 21, yaw });
+const [OUT, ON_GLOVE, ON_GLOVE_DRAWN, ON_ARM] = [50, 25, 28, 26];
+const palmInCut = () => [
+  { label: "En garde", hold: 600, A: inGuard(0), B: inGuard(B_AT) },
+  { label: "A turns the palm in: the outside of his glove is open", ms: 300, hold: 300, A: palmIn() },
+  { label: "B takes his blade down and out, in front of A's", ms: 220, B: levelCut(OUT) },
+  { label: "B cuts in, level, onto the outside of A's glove", ms: 140, hold: 500, ease: "snap", B: levelCut(ON_GLOVE) },
+  { label: "B's blade comes off, back out in front of A's", ms: 160, B: levelCut(OUT) },
+];
+const cutAgain = () => [
+  { label: "A draws the arm back to the body", ms: 300, hold: 200, A: inGuard(0, DRAWN_BACK) },
+  { label: "B lunges, the blade out", ms: 260, B: lungeCut(OUT - 2) },
+  { label: "B cuts in again, onto the outside of A's glove", ms: 140, hold: 500, ease: "snap", B: lungeCut(ON_GLOVE_DRAWN) },
+  { label: "B's blade comes off", ms: 140, B: lungeCut(OUT - 2) },
+];
+const backInGuard = (ms) => ({ label: "Both back in guard", ms, hold: 500, A: inGuard(0), B: inGuard(B_AT) });
+
 // A phrase is a list of steps. Each step moves into its poses over `ms`, then
 // holds them for `hold`; a fencer a step leaves out keeps the previous spec. A
 // step with no hold is passed through: the body runs on through it without
@@ -197,7 +252,7 @@ export const SECTIONS = [
 ];
 
 // These are the scenes the practice library starts with, each in a `section` of
-// the page. It lists only what was learned live: the drills from a class, each
+// the page. It lists only what was learned live: the drills from the classes, each
 // saying which class, as a scene may with a `source`, the kind of learning it
 // comes from, an `event`, where it was noted, and a `reference` link. No scene is
 // made from the book yet, so the book's section has only its postures.
@@ -208,7 +263,7 @@ export const PRESETS = [
     phrase: {
       name: "Light cut on the blade, riposte to the top of the glove",
       source: LIVE,
-      event: CLASS,
+      event: NOV_CLASS,
       note: "Recorded in the Creator, step by step, as a corrected version of this drill, and the opening of the other two as well. Both in guard: B holds his blade out level toward A, then lowers the point and the hand. A brings his blade down from upright to level and reaches out. B lowers his elbow. The riposte to the top of the glove is still to be recorded.",
       camera: 0,
       steps: correctedCut(),
@@ -220,7 +275,7 @@ export const PRESETS = [
     phrase: {
       name: "Light cut on the blade, riposte to the side of the glove",
       source: LIVE,
-      event: CLASS,
+      event: NOV_CLASS,
       note: "Opens as the first drill does: B holds his blade out level and lowers the point and the hand, A brings his blade down from upright to level and reaches out, and B lowers his elbow. Then A raises the point, so the bell covers the top of the hand and the outside of the glove is open. B goes round to the outside of A's hand and cuts in, level, onto the outside of the glove. Both recover to where they began. The hand close-up looks from that side.",
       camera: 0,
       steps: [
@@ -241,7 +296,7 @@ export const PRESETS = [
     phrase: {
       name: "Light cut on the blade, tierce, Hungarian cut under the glove",
       source: LIVE,
-      event: CLASS,
+      event: NOV_CLASS,
       note: "As the cut to the side of the glove, but as B comes round to the outside, A turns the guard out over it, the hand where it was: tierce. B goes on under the hand and cuts up into the underside of the glove: the Hungarian cut. Then he draws the blade out from under, and both recover.",
       camera: 0,
       steps: [
@@ -253,6 +308,78 @@ export const PRESETS = [
         { label: "Hungarian cut under A's glove", ms: 140, hold: 700, ease: "snap", B: olderTo("extend", { lean: 8, turn: 63, arm: -20, fore: -20, blade: 6, yaw: 19, hand: -135 }) },
         { label: "B draws the blade out from under", ms: 160, B: olderTo("extend", { lean: 6, turn: 62, arm: -25, fore: -15, blade: -20, yaw: 2, hand: -90 }) },
         ...bothRecover(),
+      ],
+    },
+  },
+  {
+    id: "class-internal-moulinet-head-cut",
+    section: "live",
+    phrase: {
+      name: "Internal moulinet, the hand pushed forward to finish the cut on the head",
+      source: LIVE,
+      event: DEC_CLASS,
+      note: "One fencer alone. The circular cut on the inside: the point drops forward, the blade goes down inside the arm, across in front of the body and up inside the hand, and comes over the top. When the circle is complete, the hand pushes forward to finish the cut on the head. The master's note: every circular move is made from the elbow and in front of the body, so through the circle the upper arm stays as the guard holds it and the hand stays in front of the chest; only the push at the end moves the upper arm.",
+      camera: 145,
+      solo: true,
+      steps: [
+        { label: "En garde", hold: 500, A: inGuard(90) },
+        { label: "The point drops forward", ms: 160, A: circleA({ fore: 10, blade: -40, yaw: 20 }) },
+        { label: "Down inside the arm", ms: 140, A: circleA({ fore: -8, blade: -105, yaw: 62 }) },
+        { label: "Across in front of the body", ms: 140, A: circleA({ fore: 8, blade: -172, yaw: 82 }) },
+        { label: "Up inside the hand", ms: 140, A: circleA({ fore: 36, blade: 125, yaw: 70 }) },
+        { label: "Over the top: the circle is complete", ms: 140, A: circleA({ fore: 40, blade: 95, yaw: 20 }) },
+        { label: "The hand pushes forward: the cut lands on the head", ms: 170, hold: 450, ease: "snap", A: { pose: "extend", x: 90, adj: { blade: 10 } } },
+        { label: "Back to guard", ms: 350, hold: 400, A: inGuard(90) },
+      ],
+    },
+  },
+  {
+    id: "class-palm-in-cut-to-glove",
+    section: "live",
+    phrase: {
+      name: "Palm turned in, level cut to the outside of the glove",
+      source: LIVE,
+      event: DEC_CLASS,
+      note: "Both in guard. A turns the palm in, as for a parry on his inside, so that the outside of his glove is open. B takes his blade down and out in front of A's, and cuts in, level, onto the outside of the glove with the edge. Then both are back in guard.",
+      camera: 0,
+      steps: [...palmInCut(), backInGuard(420)],
+    },
+  },
+  {
+    id: "class-palm-in-cut-again",
+    section: "live",
+    phrase: {
+      name: "Palm turned in, cut to the glove, arm drawn back, cut again",
+      source: LIVE,
+      event: DEC_CLASS,
+      note: "As the level cut to the glove; then A takes the arm back to the body, the palm still turned in, and B lunges and cuts in again, level, onto the outside of the glove. Both recover to guard.",
+      camera: 0,
+      steps: [...palmInCut(), ...cutAgain(), backInGuard(500)],
+    },
+  },
+  {
+    id: "class-palm-in-quinte-circular-cut",
+    section: "live",
+    phrase: {
+      name: "Palm turned in, two cuts to the glove, step back to quinte, circular cut to the arm",
+      source: LIVE,
+      event: DEC_CLASS,
+      note: "As the two cuts to the glove; then A steps back and pushes the arm up, the forearm upright and the blade as for quinte, which opens the arm. B, still in the lunge, makes a circular cut on it: from the elbow and in front of his body, as every circular move is, and when the circle is complete the hand pushes forward, so that the edge lands on the outside of A's raised forearm. Then B moves back to guard, and A comes forward to where he began.",
+      camera: 0,
+      steps: [
+        ...palmInCut(),
+        ...cutAgain(),
+        { label: "A steps back", ms: 200, A: inGuard(STEP_BACK, { ...DRAWN_BACK, footF: POSES.guard.footF - STEP_BACK }) },
+        { label: "A's front foot follows; he pushes the arm up, the blade as for quinte", ms: 260, hold: 200, A: inGuard(STEP_BACK, { arm: 5, fore: 92, blade: 10, yaw: 65, hand: -180 }) },
+        { label: "B's point drops forward", ms: 160, B: circleB({ fore: 5, blade: -40, yaw: 30 }) },
+        { label: "Down inside B's arm", ms: 140, B: circleB({ fore: -10, blade: -105, yaw: 62 }) },
+        { label: "Across in front of his body", ms: 140, B: circleB({ fore: 6, blade: -172, yaw: 82 }) },
+        { label: "Up inside the hand", ms: 140, B: circleB({ fore: 34, blade: 125, yaw: 70 }) },
+        { label: "B's hand pushes forward, the blade round outside A's arm", ms: 160, B: armCut(OUT) },
+        { label: "B cuts in onto the outside of A's raised forearm", ms: 120, hold: 500, ease: "snap", B: armCut(ON_ARM) },
+        { label: "B's blade comes off", ms: 140, B: armCut(OUT) },
+        { label: "B moves back to guard; A's front foot comes forward", ms: 500, A: inGuard(STEP_BACK, { footF: POSES.guard.footF - STEP_BACK }), B: inGuard(B_AT) },
+        { label: "Both in guard where they began", ms: 220, hold: 500, A: inGuard(0) },
       ],
     },
   },

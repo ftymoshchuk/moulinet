@@ -25,9 +25,11 @@ tab remembers what it was showing, and comes back to it.
 **Live knowledge: the practice library.** Scenes to practise from, each with the kind of learning
 it comes from, such as a class taken in person, a video or a book, the event it
 was noted at and a link to a reference, such as a video of the bout. The library
-holds only what was learned live: the three built in are drills from a class, as
+holds only what was learned live: the seven built in are drills from two classes, as
 they were taught there. The page opens paused, and so does each scene you pick;
-nothing on it plays until you press Play. All three drills open with the same cut,
+nothing on it plays until you press Play.
+
+The first three are from the class of 15 November 2026. All three open with the same cut,
 a corrected version recorded in the Creator step by step with the times the steps
 took: the defender holds his blade out level and lowers the point and the hand, the
 attacker brings his blade down from upright to level and reaches out, and the
@@ -38,10 +40,30 @@ the outside of it and in onto its outside, level; or, when the attacker turns th
 guard out over that side, which is tierce, round and under the hand and up into the
 underside of the glove, the Hungarian cut. Both then come back to where they began,
 the defender lowering his point to level last, so that his blade does not pass
-through the attacker's glove. The drills say where they
-come from: live learning, at Warsaw advanced sabre on 15 November 2026. A scene's
-source shows as a tag on its card. Scenes you save in the Creator are listed
-below them, with whatever you noted, and a link opens in a new tab. They live in
+through the attacker's glove.
+
+The other four are from the class of 6 December 2026. The first is one fencer's: the
+internal moulinet, the circular cut on the inside of the arm. The point drops forward
+and the blade goes down inside the arm, across in front of the body, up inside the
+hand and over the top, and when the circle is complete the hand pushes forward to
+finish the cut on the head. It keeps the master's note, that every circular move is
+made from the elbow and in front of the body: through the circle the upper arm and
+the elbow stay where the guard holds them, and only the push at the end moves them.
+It is looked at from in front of him, so that the circle shows before his body. The other three are
+one exercise, each going further than the one before, in which A shows the targets
+and B cuts. Both in guard, A turns the palm in, as for a parry on his inside, which
+opens the outside of his glove, and B cuts in onto it, level, with the edge. In the
+second A then draws the arm back to the body and B lunges and cuts it again. In the
+third A then steps back and pushes the arm up, the blade as for quinte, and B, still
+in the lunge, makes a circular cut on the arm, from the elbow and in front of his
+body, and pushes the hand forward when the circle is complete, so that the edge lands
+on the outside of the raised forearm; then he moves back to guard. B stands 10 cm
+nearer than in the drills of November, so that his cut reaches the glove from the
+guard.
+
+The drills say where they come from: live learning, at Warsaw advanced sabre on 15
+November or 6 December 2026. A scene's source shows as a tag on its card. Scenes you
+save in the Creator are listed below them, with whatever you noted, and a link opens in a new tab. They live in
 your browser's storage, so one saved or deleted in another tab of the page
 appears or goes here too.
 
@@ -372,7 +394,7 @@ data** shows the one on stage, a step per line:
 
 - `name`: the scene's title in the library, up to 100 characters.
 - `source`: the kind of learning it comes from, in your own words: a class taken
-  in person (live learning, as the drills from the class say), a video, a book.
+  in person (live learning, as the drills from the classes say), a video, a book.
   It shows as a tag on the scene's card, and the Creator offers the sources the
   library already has as you type. Up to 40 characters.
 - `event`: where it was noted, in your own words: the competition and round,
@@ -509,11 +531,16 @@ says of it, the figures (the bodies read back as they were baked, and posed in
 every scene with the ankles, the rear hand and the blade's point where the
 skeleton has them, from any camera, the sabre in the left hand of both fencers,
 which the stage's mirror makes the right, the wrist bending no further than a wrist
-can and no bone turning over, and the drills from the class landing where the class
+can and no bone turning over, and the drills from the first class landing where the class
 has them: the light cut on the inside of the defender's blade just above his guard,
 and each riposte edge first on the attacker's glove, on the outside or underneath,
-with no blade going into an arm at any moment, and the cut every drill opens with
-held to the recording it was made from), and the published files (only relative links to
+with no blade going into an arm at any moment, and the cut every drill of it opens with
+held to the recording it was made from; and the drills of the second class: the
+internal moulinet going all the way round from the elbow, inside the arm and in front
+of the body, before the hand pushes forward into the cut on the head, B's circular cut
+made the same way, and each cut of the exercise level and edge first on the outside of
+the glove or the raised forearm, with no blade going into an arm and the blades
+passing each other, never through each other), and the published files (only relative links to
 files that exist, no outside requests, every element the scripts need, and the
 licences of what is bundled). Forty-nine more run in a real browser: headless
 Chrome or Chromium loads the page, then a driver page works every control of
@@ -529,7 +556,7 @@ WebGL turned off, where the stick figures stand in and the note says why. They
 need Chrome or Chromium on your `PATH`, or `CHROME_BIN` pointing at one, and are
 skipped without it.
 
-The practice library lists only the drills from the class. The five scenes it used
+The practice library lists only the drills from the classes. The five scenes it used
 to list, an advance, lunge and head cut, a chest cut parried in 3, a head attack
 parried in 5, a cut at the face met with face protection, and the moulinet, stay in
 `tests/retired-scenes.js` as test data: they are the longest runs of poses the
