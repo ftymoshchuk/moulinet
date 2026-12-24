@@ -19,7 +19,7 @@ import { BOOK_SECTIONS, CHAPTERS, FIGURE_DIR, SCENE_FIGURES, sectionPlace } from
 import { DEFAULT_FRAME, floorPath, frameFrom, frameOf, handFrame, planFloorPath, planFrame } from "../site/js/figure.js";
 import { HANDLES, jointsOf, placeOf, shareOf } from "../site/js/handles.js";
 import { JOINTS, POSE_NAMES, POSES, PRESETS } from "../site/js/library.js";
-import { buildTimeline, parsePhrase, resolvePose } from "../site/js/phrase.js";
+import { buildTimeline, parsePhrase, poseAt, resolvePose } from "../site/js/phrase.js";
 import { POSTURE_JOINTS, numbersText } from "../site/js/postures.js";
 import { recordNote } from "../site/js/record.js";
 import { sceneSummary } from "../site/js/scenes.js";
@@ -434,7 +434,10 @@ test("in a browser, the book's postures are behind its switch, with the book's p
   assert.deepEqual(seen.liveLibraryKept, { tabs: ["live"], chosen: ["library"], title: LIVE_SCENES[1].phrase.name });
 });
 
-test("in a browser, the book can be read section by section, with its pictures and what of it is on the stage", { skip, timeout: 120_000 }, async () => {
+/** What a motion in the chapters says it is: a posture's name, or a scene's. */
+const motionTitle = ({ pose, scene }) => (pose ? POSE_NAMES[pose] : BOOK_SCENES.find(({ id }) => id === scene).phrase.name);
+
+test("in a browser, the book can be read section by section, with its pictures and its motions beside the words, which open on the stage", { skip, timeout: 120_000 }, async () => {
   const { seen } = await drive();
   const { parts, ...chapters } = seen.chapters;
   const first = BOOK_SECTIONS[0];
@@ -456,12 +459,15 @@ test("in a browser, the book can be read section by section, with its pictures a
       title: section.title,
       pressed: [section.title],
       hungarian: section.hungarian,
-      blocks: section.body.length,
+      blocks: section.body.filter((block) => !block.motions).length,
       tables: section.body.filter(({ table }) => table).length,
       commands: section.body.flatMap(({ commands }) => commands ?? []).length,
       figures: (section.figures ?? []).map(figureCaption),
       alts: (section.figures ?? []).map(({ kind, caption }) => `${kind} from the book: ${caption}`),
-      see: (section.see ?? []).map(({ pose, scene }) => (pose ? POSE_NAMES[pose] : BOOK_SCENES.find(({ id }) => id === scene).phrase.name)),
+      motions: section.body.filter((block) => block.motions).map(({ motions: targets }) => {
+        const picks = targets.length > 1 ? targets.map(({ pose, name }) => name ?? POSE_NAMES[pose]) : [];
+        return { picks, pressed: picks.slice(0, 1), title: motionTitle(targets[0]), plays: !targets[0].pose };
+      }),
       fits: true,
     })),
   );
@@ -1700,6 +1706,8 @@ test("in a browser, the fencers are 3D figures, one alone and two in a pair, or 
     assert.equal(figures3d.solo, "A");
     // White in live knowledge, and in Book knowledge as the book's photographs have the fencers.
     assert.deepEqual([figures3d.look, figures3d.bookLook], ["class", "book"]);
+    assert.deepEqual(figures3d.motions, [true, true, true, true], "the motions beside the words of a chapter, all of them drawn before any is played");
+    assert.equal(figures3d.stageAfter, true);
   } else {
     // A browser that cannot draw them in 3D, such as one with no graphics at all.
     assert.match(figures3d.loaded.note, /^The fencers are drawn as stick figures, as .+\.$/);
@@ -1718,6 +1726,120 @@ test("in a browser without WebGL, stick figures stand in for the 3D figures, and
   });
   // The stick figures stand in the same frame as the 3D ones, which is shown in a mirror.
   assert.equal(seen.fallbackMirror, MIRRORED);
+});
+
+// ---------- The stage as the steps go by, and turned with the pointer ----------
+
+let staged = null;
+
+/** Runs the page that goes through every scene's steps and turns the stage, once however many tests read it. */
+function driveStage() {
+  staged ??= openInBrowser("/drive.html?stage", ["--disable-3d-apis"]).then(resultsOf);
+  return staged;
+}
+
+test("in a browser, the stage stays where it is and as big as it is at every step of every scene, however long the step's title", { skip, timeout: 120_000 }, async () => {
+  const { errors, consoleLines, seen } = await driveStage();
+  assert.deepEqual(errors, []);
+  assert.deepEqual(consoleLines, []);
+  for (const [width, scenes] of Object.entries(seen.steady)) {
+    assert.deepEqual(scenes.map(({ name }) => name), PRESETS.map(({ phrase }) => phrase.name));
+    for (const { name, places } of scenes) assert.equal(places.length, 1, `${name}, ${width} px wide: its top, its height and its panel's height go through ${places.join(", ")}`);
+    assert.ok(scenes.some(({ titles }) => titles > 1), `${width} px wide: some scene has titles on one line and on more`);
+  }
+});
+
+test("in a browser, the stage is turned by dragging it, all the way round, and goes back to the scene's own view", { skip, timeout: 120_000 }, async () => {
+  const { turn } = (await driveStage()).seen;
+  // The slider is not seen, but is still there for the keyboard and for a screen reader.
+  assert.deepEqual(turn.slider, { seen: false, named: "Turn the view", tabbable: true });
+  assert.equal(turn.hint, "Drag to turn the view");
+  const view = (angle, canReset = angle !== 0) => ({ angle: String(angle), shown: `${angle}°`, said: `${angle}°`, canReset });
+  const looked = ({ held, letGo, floor, focus, ...got }, want, what) => assert.deepEqual(got, want, what);
+  looked(turn.start, view(0), "as the scene opens");
+  // Half a degree a pixel, and what is nearest goes with the pointer: to the right on the page as it is seen, in its mirror.
+  assert.deepEqual(turn.right, { held: true, letGo: true, ...view(-60), floor: floorPath(120) });
+  assert.deepEqual(turn.after, view(-60), "let go, it stays");
+  assert.deepEqual(turn.round, { held: true, letGo: true, ...view(100), floor: floorPath(280) }, "past a half turn it goes on round");
+  assert.deepEqual(turn.reset, { ...view(0), floor: turn.start.floor, focus: "camera" }, "back to the scene's own view");
+  assert.equal(turn.rightButton.held, false);
+  looked(turn.rightButton, view(0), "the other mouse button does not turn it");
+  looked(turn.finger, view(30), "a finger");
+  assert.deepEqual(turn.secondFinger, view(30));
+  assert.deepEqual(turn.cancelled, view(30));
+  assert.deepEqual(turn.playing, { playing: true, angle: "-20" }, "while the scene plays");
+});
+
+test("in a browser, dragging the stage leaves the notes on a posture and the parts of a fencer in the Creator to be taken as they were", { skip, timeout: 120_000 }, async () => {
+  const { turn } = (await driveStage()).seen;
+  const { posture, creator } = turn;
+  assert.deepEqual(posture.start, { angle: String(BOOK_CAMERA), shown: `${BOOK_CAMERA}°`, said: `${BOOK_CAMERA}°`, canReset: false });
+  assert.deepEqual([posture.note.held, posture.note.angle], [false, String(BOOK_CAMERA)], "a note on the figure");
+  assert.deepEqual([posture.dragged.held, posture.dragged.angle, posture.dragged.canReset], [true, String(BOOK_CAMERA - 30), true], "the figure");
+  assert.deepEqual(creator.dot, { angle: "0", shown: "0°", said: "0°", canReset: false, moved: true }, "a dot moves the hand, not the view");
+  assert.deepEqual([creator.dragged.held, creator.dragged.angle], [true, "-30"]);
+  assert.equal(creator.untouched, true, "turning the view changes nothing of the scene");
+});
+
+// ---------- The motions in the chapters ----------
+
+let moved = null;
+
+/** Runs the page that goes through the motions beside the words of the book and uses them, once however many tests read it. */
+function driveMotions() {
+  moved ??= openInBrowser("/drive.html?motions", ["--disable-3d-apis"]).then(resultsOf);
+  return moved;
+}
+
+test("in a browser, every motion in the chapters keeps its place and its size as its steps go by, on a wide page and a narrow one", { skip, timeout: 120_000 }, async () => {
+  const { errors, consoleLines, seen } = await driveMotions();
+  assert.deepEqual(errors, []);
+  assert.deepEqual(consoleLines, []);
+  assert.equal(seen.badPaths, 0);
+  const titles = BOOK_SECTIONS.flatMap(({ body }) => body.flatMap(({ motions = [] }) => motions.map(motionTitle)));
+  for (const [width, all] of Object.entries(seen.steady)) {
+    assert.deepEqual(all.map(({ title }) => title), titles);
+    for (const { title, places, fits } of all) {
+      assert.equal(places.length, 1, `${title}, ${width} px wide: ${places.join(", ")}`);
+      assert.ok(fits, `${title}, ${width} px wide: the page is wider than the window`);
+    }
+  }
+});
+
+test("in a browser, a motion plays beside the words of the book, one at a time, at the page's speed", { skip, timeout: 120_000 }, async () => {
+  const { seen } = await driveMotions();
+  const start = "Fencing stance, the sabre in tierce position";
+  assert.deepEqual(seen.opening, { button: "Play", count: "01 / 11", step: start, time: 0, speeds: ["¼×", "½×", "1×"], speed: "0.5" }, "nothing plays until it is asked to");
+  assert.deepEqual(seen.playing, { button: "Pause", count: "01 / 11", step: start, moved: true });
+  assert.deepEqual(seen.picked, { button: "Pause", title: "Lunge, lunge back and double lunge", soon: true, moved: true }, "one that is picked plays from its start");
+  assert.deepEqual(seen.other, { first: "Play", second: "Pause" }, "another that plays stops the first");
+  assert.equal(seen.paused, "Play");
+  const { phrase } = BOOK_SCENES.find(({ id }) => id === "book-lunges");
+  const timeline = buildTimeline(phrase);
+  const index = poseAt(timeline, seen.scrubbed.time / 2).index;
+  assert.ok(Math.abs(seen.scrubbed.time - timeline.duration) <= 2, "halfway");
+  assert.deepEqual([seen.scrubbed.button, seen.scrubbed.count, seen.scrubbed.step], ["Play", `${two(index + 1)} / ${two(timeline.steps.length)}`, timeline.steps[index].label], "scrubbed, it stands where it is put");
+  assert.ok(seen.scrubbed.said.startsWith(`${timeline.steps[index].label}, `), seen.scrubbed.said);
+  assert.deepEqual(seen.speed, ["1", "1"]);
+});
+
+test("in a browser, a motion is turned by dragging it, a press on it plays it, and it opens on the stage", { skip, timeout: 120_000 }, async () => {
+  const { seen } = await driveMotions();
+  const { turn } = seen;
+  // The scenes are looked at from B's side of the piste, and from there each from its own angle.
+  const angle = (id) => 180 + BOOK_SCENES.find((scene) => scene.id === id).phrase.camera;
+  assert.equal(turn.before, floorPath(angle("book-lunges")), "it opens as the scene does");
+  assert.deepEqual(turn.dragged, { floor: floorPath(angle("book-lunges") - 60), button: "Play" }, "a drag turns it and does not play it");
+  assert.equal(turn.pressed.button, "Pause", "a press that goes nowhere plays it");
+  assert.equal(turn.again.button, "Play");
+  assert.equal(turn.other, floorPath(angle("book-footwork-combined")), "each is turned by itself");
+  // It was playing as it was opened: the stage opens paused, as from the library, and at the speed that was chosen.
+  assert.deepEqual(seen.opened, { title: "Lunge, lunge back and double lunge", play: "Play", focus: "library", speed: "1" });
+  assert.deepEqual(seen.back, { title: "Foot and body movements", button: "Play", count: "01 / 11", step: "Fencing stance, the sabre in tierce position" });
+  assert.deepEqual(seen.posture, { shown: [], stick: true, floor: floorPath(BOOK_CAMERA) }, "a posture stands still, seen from where the book's photographer stood");
+  assert.equal(seen.version.without, "");
+  assert.match(seen.version.note, /^Your own version of At ease is in use here, /);
+  assert.equal(seen.version.changed, true, "a posture made anew is drawn anew");
 });
 
 // ---------- Backing up and restoring ----------

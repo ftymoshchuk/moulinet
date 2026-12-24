@@ -141,6 +141,26 @@ What the app chose, where the book leaves it open:
 - The simple parry swings go the shortest way, which is what §32 (not translated yet) says of the simple parry.
 - The parry swings of the auxiliary positions (low tierce, the low quartes, sixte and septime), which §12 names but does not count among its twenty, are not made yet.
 
+## Air cuts made from it
+
+After the movements come sixteen scenes of the air cuts and of the parry swings with a cut (`site/js/aircuts.js`). `tests/aircuts.test.js` holds them to the translation: the five lists of §15, cut by cut and swing by swing, the tables of §16, and every example command of both sections.
+
+| Scenes | Book | What they show |
+|---|---|---|
+| Air cuts (10) | §15, pp. 17–18 | from tierce, seconde, prime, quarte and quinte, the circular swings and the short swings: the 40 cuts of the lists |
+| Parry swings with cuts (6) | §16, pp. 18–19 | seconde and each of the six cuts, which is the book's example; the simple parry swings; the counter-parry swings (2); the half-counter-parry swings; the closing commands, with the step back |
+
+What the app chose, where the book leaves it open:
+
+- The timing, and the way back from the lunge into the position.
+- From tierce the list gives the head cut the inner swing and the example commands it with the outer one. Both are there, the outer one after the list.
+- §10 describes no swing to the belly: it is the one to the chest, lower. Nor does it describe a short swing to the inner face, the chest or the belly, which §15 lists from quarte: the sabre goes back past the right temple for them, since those cuts land from the right.
+- The columns of §16 A and B are read straight across, a swing and a cut from each position or invitation. The sixth cut of B, to the inner face, has no invitation beside it and is made from tierce. After the half-counters come the first four cuts of the list.
+- §16 says that the kind of swing need not be commanded. The cut after a parry swing is made with one that §15 lists for the position the parry ends in, the short one if it lists both.
+- "Forward" is the step forward of §14, before the swing. "Back" is the step back, the back foot going as the sabre swings into the parry.
+- Each cut lands as the direct cut to the same target does in the pair exercises, on an opponent a lunge away.
+- "At ease" at the end holds the sabre a little further out than the posture does, so that it comes down clear of the leg.
+
 ## Exercises made from it
 
 The same practice library has five exercises in pairs, one for each row of the table in §21, the direct cuts at the five invitations (`book-direct-cuts-…` in `site/js/library.js`). `tests/exercises.test.js` holds the cuts, their order and the figure numbers to the table and the captions of the translation, and measures where each cut lands.
@@ -155,7 +175,7 @@ The same practice library has five exercises in pairs, one for each row of the t
 
 What the app chose, where the book leaves it open or the model cannot follow it:
 
-- The timing. The book gives none.
+- The timing. The book gives none. At half and quarter speed the page slows these exercises further than it does other scenes, so that each step can be read.
 - The start. The book lets the pupil start from any position and cut with a circular swing or a straight cut; here it is always tierce position and the straight cut.
 - The cuts to the arm from above and from below are made with a short lunge, since the master holds the arm out nearest.
 - The cut to the arm at the quarte invitation lands on its outside. The book says only "arm".
@@ -173,5 +193,5 @@ The Book knowledge tab has the book to read, section by section (`site/js/book.j
 
 - Translate Chapters IV–V (§§27–35, book pp. 30–46): the blade attacks, which start from the binds of §22, and the parries proper, which §12 B points to (§33, counter-parry).
 - Go on with the exercises in pairs from Chapter III: the thrusts (§20), and the attacks from the binds (§§22–26).
-- Animate the air cuts (§15) and the parry swings with cuts (§16), which put the swings and the footwork together.
+- Make the parry swings of the auxiliary positions (§12), which are the last of the movements in Chapters I and II not made yet.
 - Derive postures and exercises from the translation by citing sections and figures, for example "Leszák, *Kardvívás* (1906), §11 IV, Fig. 10".

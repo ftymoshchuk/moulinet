@@ -199,6 +199,48 @@ export function poseAt(timeline, t) {
   return { A: step.A, B: step.B, index };
 }
 
+// How long it takes to read a step's title, in milliseconds: to find it, and then each of its letters.
+const READ_MS = 300;
+const READ_LETTER_MS = 45;
+// The speed a scene has to be readable at: half its own.
+const READ_SPEED = 0.5;
+
+/**
+ * How a scene is slowed so that each step's title can be read while it is on show at half speed: the scene's time in
+ * stretches, in order, each up to `until` and played `slower` times slower than the speed asked for. A step that is long
+ * enough as it is stays as it is. A movement that runs on through its steps is slowed as one, all of it as much as its
+ * shortest step needs, so it goes as smoothly as at full speed; the stop it ends in is not, unless its own title needs it.
+ */
+export function readingPace({ steps }) {
+  const needs = ({ label }) => (READ_MS + READ_LETTER_MS * label.length) * READ_SPEED;
+  const pace = [];
+  let run = [];
+  for (const step of steps) {
+    run.push(step);
+    if (step.through) continue;
+    const [move, hold] = [step.holdStart - step.start, step.end - step.holdStart];
+    const passing = run.slice(0, -1).map((one) => needs(one) / (one.holdStart - one.start));
+    const slower = Math.max(1, ...passing, move + hold > 0 ? needs(step) / (move + hold) : 1);
+    pace.push({ until: step.holdStart, slower });
+    if (hold > 0) pace.push({ until: step.end, slower: Math.max(1, (needs(step) - slower * move) / hold) });
+    run = [];
+  }
+  return pace;
+}
+
+/** The moment a scene gets to from `time` when it plays on for `ms`, slowed as `pace` says; without a pace, `ms` later. */
+export function playOn(pace, time, ms) {
+  let left = ms;
+  for (const { until, slower } of pace) {
+    if (until <= time) continue;
+    const takes = (until - time) * slower;
+    if (left < takes) return time + left / slower;
+    left -= takes;
+    time = until;
+  }
+  return time + left;
+}
+
 // How fast each ease leaves the step before and comes into the next, for a change of 1 over the whole move.
 function easeSpeeds(kind) {
   if (kind === "snap") return [3, 0];

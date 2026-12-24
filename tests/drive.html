@@ -27,10 +27,15 @@
           // the rest from going on for longer (ftymoshchuk/moulinet#47 asks whether they still need one). Opened as
           // drive.html?backup it only backs up and restores: it waits a minute of the browser's clock to see the download's
           // address taken back, half the virtual time the long page has for all its drivers (VIRTUAL_TIME in browser.test.js).
+          // Opened as drive.html?stage, again in a browser that cannot draw in 3D, since it is not the figures it looks at, it
+          // goes through every step of every scene at two widths of the page, and turns the stage by dragging it. Opened as
+          // drive.html?motions, in the same browser, it does so with the motions in the chapters of the book, and plays them.
           if (location.search === "?fallback") await driveFallback(win, frame.contentDocument, results.seen);
           else if (location.search === "?record") await driveRecord(win, frame.contentDocument, results.seen);
           else if (location.search === "?posture") drivePostureDrag(win, frame.contentDocument, results.seen);
           else if (location.search === "?backup") await driveBackup(win, frame.contentDocument, results.seen);
+          else if (location.search === "?stage") driveStage(win, frame.contentDocument, results.seen);
+          else if (location.search === "?motions") await driveMotions(win, frame.contentDocument, results.seen);
           else {
             drive(win, frame.contentDocument, results.seen);
             await drivePostures(win, frame.contentDocument, results.seen);
@@ -76,6 +81,232 @@
             ),
           );
         [seen.figuresLoaded, seen.chapterFiguresLoaded] = await Promise.all([allLoaded(asked), allLoaded(inChapters)]);
+      }
+
+      // The stage as the steps go by, and turned with the pointer.
+      function driveStage(win, doc, seen) {
+        const $ = (selector) => doc.querySelector(selector);
+        const $$ = (selector) => [...doc.querySelectorAll(selector)];
+        const button = (name) => $$("button").find((b) => (b.getAttribute("aria-label") ?? b.textContent).trim() === name);
+        const library = (section) => {
+          button(section).click();
+          button("Practice library").click();
+        };
+
+        // Where the stage is on the page, and how tall it and its panel are, at each step of each scene.
+        const words = doc.createRange();
+        seen.steady = {};
+        for (const width of [1280, 390]) {
+          frame.width = width;
+          const scenes = [];
+          for (const section of ["Live knowledge", "Book knowledge"]) {
+            library(section);
+            for (let i = 0; i < $$(".scene-button").length; i++) {
+              $$(".scene-button")[i].click();
+              const places = new Set();
+              const titles = new Set();
+              for (const step of $$(".step-button")) {
+                step.click();
+                const stage = $("#stage-frame").getBoundingClientRect();
+                places.add([stage.top + win.scrollY, stage.height, $("#stage-panel").getBoundingClientRect().height].map((n) => n.toFixed(1)).join(" "));
+                // The title's own lines, not the room it is given.
+                words.selectNodeContents($("#step-label"));
+                titles.add(words.getBoundingClientRect().height);
+              }
+              scenes.push({ name: $("#scene-title").textContent, places: [...places], titles: titles.size });
+            }
+          }
+          seen.steady[width] = scenes;
+        }
+        frame.width = 1280;
+
+        // A mouse, until it is said to be a finger, that goes down on `target`, moves across by `by` in a few steps, and comes up.
+        const fire = (target, type, x, y, more) =>
+          target.dispatchEvent(new win.PointerEvent(type, { bubbles: true, cancelable: true, pointerId: 5, pointerType: "mouse", isPrimary: true, button: 0, buttons: type === "pointerup" ? 0 : 1, clientX: x, clientY: y, ...more }));
+        const dragAcross = (target, by, more = {}) => {
+          const r = target.getBoundingClientRect();
+          const [x, y] = [r.left + r.width / 2, r.top + r.height / 2];
+          fire(target, "pointerdown", x, y, more);
+          const held = $("#stage-frame").classList.contains("is-turning");
+          for (let i = 1; i <= 5; i++) fire(win, "pointermove", x + (by * i) / 5, y, more);
+          fire(win, "pointerup", x + by, y, more);
+          return held;
+        };
+        const camera = () => ({ angle: $("#camera").value, shown: $("#camera-value").textContent, said: $("#camera").getAttribute("aria-valuetext"), canReset: !$("#camera-reset").disabled });
+        const looks = () => ({ ...camera(), floor: $("#floor").getAttribute("d") });
+        const drag = (...args) => ({ held: dragAcross(...args), ...looks(), letGo: !$("#stage-frame").classList.contains("is-turning") });
+
+        library("Book knowledge");
+        $$(".scene-button").find((card) => card.textContent.includes("Direct cuts at the tierce")).click();
+        const slider = $("#camera").getBoundingClientRect();
+        const turn = {
+          slider: { seen: slider.width > 1 || slider.height > 1, named: $('label[for="camera"]').textContent, tabbable: $("#camera").tabIndex === 0 && !$("#camera").disabled },
+          hint: $("#camera-hint").textContent,
+          start: looks(),
+        };
+        turn.right = drag($("#stage"), 120);
+        // Once it is let go, the pointer goes where it likes.
+        fire(win, "pointermove", 40, 40, { buttons: 0 });
+        turn.after = camera();
+        // On from there, past a half turn, which is the same view as from the other way round.
+        turn.round = drag($("#stage"), 400);
+        $("#camera-reset").focus();
+        button("Reset view").click();
+        turn.reset = { ...looks(), focus: doc.activeElement?.id };
+        turn.rightButton = drag($("#stage"), 120, { button: 2, buttons: 2 });
+        turn.finger = drag($("#stage"), -60, { pointerType: "touch", pointerId: 9 });
+        // A second finger is not heard while the first turns it, and a finger that the browser takes for a scroll lets go.
+        fire($("#stage"), "pointerdown", 300, 300, { pointerType: "touch", pointerId: 9 });
+        fire($("#stage"), "pointerdown", 400, 300, { pointerType: "touch", pointerId: 10 });
+        fire(win, "pointermove", 500, 300, { pointerType: "touch", pointerId: 10 });
+        turn.secondFinger = camera();
+        fire(win, "pointercancel", 300, 300, { pointerType: "touch", pointerId: 9 });
+        fire(win, "pointermove", 360, 300, { pointerType: "touch", pointerId: 9 });
+        turn.cancelled = camera();
+        button("Reset view").click();
+        // While it plays: the view turns and the playing goes on.
+        button("Play").click();
+        dragAcross($("#stage"), 40);
+        turn.playing = { playing: $("#play-button").getAttribute("aria-label") === "Pause" };
+        button("Pause").click();
+        turn.playing.angle = camera().angle;
+
+        // In the base postures the notes on the figure are buttons, and are not what the stage is turned by.
+        button("Base postures").click();
+        turn.posture = { start: camera(), note: drag($(".mark"), 60), dragged: drag($("#stage"), 60) };
+        // In the Creator a dot moves a part of a fencer and leaves the view alone; beside it, the stage turns.
+        button("Creator").click();
+        button("New scene").click();
+        const text = () => $("#phrase-text").value;
+        const was = text();
+        const dot = $$(".handle").find((d) => d.title === "Drag to move A's sword hand");
+        const r = dot.getBoundingClientRect();
+        fire(dot, "pointerdown", r.left + 15, r.top + 15);
+        fire(win, "pointermove", r.left + 45, r.top - 15);
+        fire(win, "pointerup", r.left + 45, r.top - 15);
+        const moved = text();
+        turn.creator = { dot: { ...camera(), moved: moved !== was }, dragged: drag($("#stage"), 60), untouched: text() === moved };
+        seen.turn = turn;
+      }
+
+      // The motions in the chapters of the book.
+      async function driveMotions(win, doc, seen) {
+        const $ = (selector) => doc.querySelector(selector);
+        const $$ = (selector) => [...doc.querySelectorAll(selector)];
+        const button = (name) => $$("button").find((b) => (b.getAttribute("aria-label") ?? b.textContent).trim() === name);
+        const part = (title) => $$(".chapter-button").find((b) => b.querySelector(".chapter-button__title").textContent === title).click();
+        const input = (el, value, type = "input") => {
+          el.value = String(value);
+          el.dispatchEvent(new win.Event(type, { bubbles: true }));
+        };
+        const until = async (done) => {
+          for (let wait = 0; wait < 400 && !done(); wait++) await new Promise((resolve) => win.setTimeout(resolve, 20));
+          return done();
+        };
+        // A motion, by its place in the part: its elements, and what it says it is doing.
+        const motion = (i) => {
+          const el = $$(".motion")[i];
+          const find = (name) => el.querySelector(`.motion__${name}`);
+          return {
+            el,
+            find,
+            says: () => ({ button: find("play").getAttribute("aria-label"), count: find("count").textContent, step: find("label").textContent }),
+            time: () => Number(find("time").value),
+            floor: () => el.querySelector(".floor").getAttribute("d"),
+          };
+        };
+        button("Book knowledge").click();
+        button("Chapters").click();
+
+        // Each of them, at every one of its steps, at two widths: how tall it is, and where its picture stands in it.
+        seen.steady = {};
+        let bad = 0;
+        for (const width of [1280, 390]) {
+          frame.width = width;
+          const all = [];
+          for (const chapter of $$(".chapter-button")) {
+            chapter.click();
+            for (const el of $$(".motion")) {
+              const picks = [...el.querySelectorAll(".motion__pick")];
+              for (const pick of picks.length ? picks : [null]) {
+                pick?.click();
+                const places = new Set();
+                const time = el.querySelector(".motion__time");
+                for (let k = 0; k <= 12; k++) {
+                  input(time, (Number(time.max) * k) / 12);
+                  const [box, stage] = [el, el.querySelector(".motion__frame")].map((one) => one.getBoundingClientRect());
+                  places.add([stage.top - box.top, stage.height, box.height].map((n) => n.toFixed(1)).join(" "));
+                  bad += [...el.querySelectorAll("path")].filter((path) => /NaN|Infinity|undefined/.test(path.getAttribute("d") ?? "")).length;
+                }
+                all.push({ title: el.querySelector(".motion__title").textContent, places: [...places], fits: doc.documentElement.scrollWidth <= doc.documentElement.clientWidth });
+              }
+            }
+          }
+          seen.steady[width] = all;
+        }
+        seen.badPaths = bad;
+        frame.width = 1280;
+
+        // ---------- Playing ----------
+
+        // A browser that only dumps the page draws a frame or two and no more, however long it is given, so the frames are
+        // counted here by the page's clock.
+        win.requestAnimationFrame = (step) => win.setTimeout(() => step(win.performance.now()), 16);
+        win.cancelAnimationFrame = (id) => win.clearTimeout(id);
+        part("Foot and body movements");
+        const [first, second] = [motion(0), motion(1)];
+        first.el.scrollIntoView();
+        seen.opening = { ...first.says(), time: first.time(), speeds: [...first.find("speed").options].map((o) => o.textContent), speed: first.find("speed").value };
+        first.find("play").click();
+        seen.playing = { ...first.says(), moved: await until(() => first.time() > 300) };
+        // Another that is picked plays from its start; one that is played in another place stops the first.
+        first.find("picks").children[1].click();
+        seen.picked = { button: first.says().button, title: first.find("title").textContent, soon: first.time() < 300, moved: await until(() => first.time() > 200) };
+        second.find("play").click();
+        seen.other = { first: first.says().button, second: second.says().button };
+        second.find("play").click();
+        seen.paused = second.says().button;
+        // Scrubbed, it stands where it is put.
+        first.find("play").click();
+        input(first.find("time"), Math.round(Number(first.find("time").max) / 2));
+        seen.scrubbed = { ...first.says(), said: first.find("time").getAttribute("aria-valuetext"), time: first.time() * 2 };
+        // The speed is one for all of them, and the stage's.
+        input(second.find("speed"), 1, "change");
+        seen.speed = [first.find("speed").value, second.find("speed").value];
+
+        // ---------- Turned with the pointer ----------
+
+        const fire = (target, type, x, y) =>
+          target.dispatchEvent(new win.PointerEvent(type, { bubbles: true, cancelable: true, pointerId: 5, pointerType: "mouse", isPrimary: true, button: 0, buttons: type === "pointerup" ? 0 : 1, clientX: x, clientY: y }));
+        const press = (across) => {
+          const view = first.el.querySelector("svg.stage__view");
+          fire(view, "pointerdown", 300, 300);
+          if (across) fire(win, "pointermove", 300 + across, 300);
+          fire(win, "pointerup", 300 + across, 300);
+          return { floor: first.floor(), button: first.says().button };
+        };
+        seen.turn = { before: first.floor(), dragged: press(120), pressed: press(0), again: press(0), other: second.floor() };
+
+        // ---------- To the stage and back ----------
+
+        first.find("play").click();
+        first.find("open").focus();
+        first.find("open").click();
+        seen.opened = { title: $("#scene-title").textContent, play: $("#play-button").getAttribute("aria-label"), focus: doc.activeElement?.dataset.mode ?? "", speed: $("[data-speed][aria-pressed=true]").dataset.speed };
+        button("Chapters").click();
+        seen.back = { title: $("#read-title").textContent, ...motion(0).says() };
+        // A posture has nothing to play, and can be turned and opened as the others are.
+        part("At ease");
+        const posture = motion(0);
+        seen.posture = { shown: ["play", "time", "speed", "label"].filter((name) => posture.find(name).getClientRects().length > 0), stick: posture.el.querySelector(".stick:nth-of-type(4)")?.getAttribute("d") !== "", floor: posture.floor() };
+        // A posture the person has a version of is theirs here too, and the page says so, whichever tab it was made in.
+        const drawn = () => [...posture.el.ownerDocument.querySelectorAll(".motion .stick")].map((path) => path.getAttribute("d")).join("");
+        const builtIn = drawn();
+        const note = () => ($("#read-versions-note").classList.contains("hidden") ? "" : $("#read-versions-note").textContent);
+        const without = note();
+        win.localStorage.setItem("moulinet.postures", JSON.stringify({ version: 1, postures: { atEase: { arm: -20 } } }));
+        win.dispatchEvent(new win.StorageEvent("storage", { key: "moulinet.postures" }));
+        seen.version = { without, note: note(), changed: drawn() !== builtIn };
       }
 
       // What the stage shows of the fencers: the 3D figures' canvas, the stick figures that stand in without them,
@@ -129,6 +360,18 @@
         // The book's fencers are dressed as its photographs have them, and drawn so as soon as its tab is open.
         $("[data-tab=book]").click();
         seen.figures3d.bookLook = $("#stage-3d").dataset.look ?? "";
+        // The motions in the chapters have them too, on canvases of their own, and the stage has its own back after them.
+        const drawnOn = (canvas) => {
+          const page = canvas.getContext("2d").getImageData(0, 0, canvas.width, canvas.height).data;
+          let painted = 0;
+          for (let i = 3; i < page.length; i += 4) if (page[i] > 0) painted++;
+          return !canvas.classList.contains("hidden") && painted > 0.02 * (page.length / 4);
+        };
+        button("Chapters").click();
+        $$(".chapter-button").find((b) => b.textContent.includes("Parry swings")).click();
+        seen.figures3d.motions = $$(".motion canvas").map(drawnOn);
+        button("Base postures").click();
+        seen.figures3d.stageAfter = $("#stage-3d").width >= $("#stage-3d").clientWidth && $("#stage-3d").clientWidth > 0;
         $("[data-tab=live]").click();
         button("Practice library").click();
       }
@@ -1553,12 +1796,18 @@
             return {
               ...reading(),
               hungarian: text("#read-hungarian"),
-              blocks: $("#read-body").children.length,
+              blocks: $$("#read-body .passage > :not(.passage__side)").length,
               tables: $$("#read-body table").length,
               commands: $$("#read-body .command").length,
               figures: visible($("#read-figures")) ? $$("#read-figures figcaption").map((caption) => caption.textContent) : [],
               alts: $$("#read-figures img").map((image) => image.alt),
-              see: visible($("#read-see")) ? $$("#read-see-buttons button").map((b) => b.textContent) : [],
+              // What each motion shows, or can be made to show, and whether it is something that plays.
+              motions: $$("#read-body .motion").map((motion) => ({
+                picks: [...motion.querySelectorAll(".motion__pick")].map((b) => b.textContent),
+                pressed: [...motion.querySelectorAll(".motion__pick[aria-pressed=true]")].map((b) => b.textContent),
+                title: motion.querySelector(".motion__title").textContent,
+                plays: visible(motion.querySelector(".motion__play")),
+              })),
               // Nothing of a part is wider than the page but a table, which scrolls in its own box.
               fits: doc.documentElement.scrollWidth <= doc.documentElement.clientWidth,
             };
@@ -1571,12 +1820,13 @@
         // A posture and an exercise the book speaks of open on the stage, and the chapters keep their place meanwhile.
         const partCalled = (title) => $$(".chapter-button").find((b) => b.querySelector(".chapter-button__title").textContent === title);
         partCalled("The fencing stance").click();
-        $$("#read-see-buttons button")[0].click();
+        button("Open on the stage").click();
         seen.chapterToPosture = { chosen: showing().chosen, name: text("#base-name"), announced: text("#announcer"), skipTo: $("#skip-link").getAttribute("href") };
         button("Chapters").click();
         const kept = reading().title;
         partCalled("Cuts, and the direct cut").click();
-        $$("#read-see-buttons button")[3].click();
+        button("At quarte").click();
+        button("Open on the stage").click();
         seen.chapterToScene = { kept, chosen: showing().chosen, title: text("#scene-title"), play: $("#play-button").getAttribute("aria-label") };
         // The tab comes back to the chapters if it was left there. Live knowledge has no book, and no button for one.
         button("Chapters").click();

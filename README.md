@@ -131,14 +131,22 @@ stockings with a pale glove on the sword hand.
 translated: the foreword, the introduction and the first three of its thirteen
 chapters, §§1–26. The list on the left has every section under its chapter; the
 section you pick takes the place of the stage, with the book's pictures of it
-beside the words, all twenty-three figures in all. It is told in this page's own
+beside the words, all twenty-three figures in all, and what the page has of it in
+motion: the swings beside the words that teach them, the positions, the footwork, the
+air cuts and the direct cuts in pairs. Each is a small stage of its own. **Play**, or a
+press on the picture, plays it round and round, with the name of each step under it;
+where a passage has several, the buttons over the picture choose one; dragging across
+it turns the view; and it has the timeline and the speeds of the big stage. One plays
+at a time, and it stops when it is scrolled out of sight. On a wide screen it stands
+beside its passage and stays in view as you read it; on a phone it comes after the
+passage's first lines. **Open on the stage** opens the same with everything the stage
+has: the ghosts, the steps, the close-up. The book is told in this page's own
 words, shorter than the book's, but with every table and every command as the
 book has it, and with what the book leaves open or prints by mistake in notes
-apart. **On the stage** opens the postures, the movements and the exercises a section speaks of,
-and two buttons at the end go to the section before and the one after. The text is
-in `site/js/book.js`.
+apart. Two buttons at the end go to the section before and the one after. The text is
+in `site/js/book.js`, which also says which motion goes with which passage.
 
-**Book knowledge: the practice library.** Twenty scenes made from the book, in its
+**Book knowledge: the practice library.** Thirty-six scenes made from the book, in its
 order and under a heading for each kind.
 
 The movements one fencer practises alone come first, fifteen scenes. The sabre swings
@@ -152,7 +160,18 @@ bending of the knees and the leaning in the lunge. The book gives the way each m
 goes and where it ends, and no times or measures, so the timing, the size of the circles
 and how far the body leans are this page's choices, and each scene's note says so.
 
-Then the first exercises in pairs: the direct cuts at the five invitations (§21), one scene for each invitation,
+Then the air cuts, sixteen scenes of one fencer against an opponent who is not there. The
+forty cuts the book lists (§15), each a sabre swing made with a lunge: from each of the five
+positions one scene of the circular swings and one of the short ones, in the book's order,
+every cut on its command, and at the end the one the book commands with a step forward. And
+the parry swings with a cut after them (§16): the book's example from tierce word for word,
+the simple, the counter- and the half-counter-parry swings with the cuts it lists, and the
+commands it closes with, a step back under the parry and at the end “Basic stance!” and “At
+ease!”. Each cut lands where the same cut lands in the pair exercises. The book describes no
+swing to the belly, nor short ones to the inner face and the chest, and leaves open which swing
+follows a parry; what this page made of that is in the scenes' notes.
+
+Last the first exercises in pairs: the direct cuts at the five invitations (§21), one scene for each invitation,
 in tierce, seconde, prime, quarte and quinte, with the twenty cuts of the book's
 table in its order. B is the master and gives the invitation, the position of the
 same name with the point outside the line; A is the pupil, a lunge away in tierce
@@ -195,7 +214,7 @@ opens the posture on show there as a scene of its own: one fencer,
 one step named for the posture, in the pose by name, so it is drawn with your own
 version of it if you have one. It is looked at from the angle the postures were,
 whatever the camera was turned to, so the figure is as you saw it; the Creator's
-camera counts from the other side of the piste, so its slider says another number
+camera counts from the other side of the piste, so its angle is another number
 for the same view. There the parts of the fencer are dragged, on the stage and
 from above, as well as recorded step by step, and the phrase data says the numbers
 that made it, to copy and send on. It asks before it replaces a scene in the
@@ -236,10 +255,14 @@ the camera angle counts, since a saved scene keeps it. If you save a scene that
 another tab changed or deleted after you opened it, yours is kept as a new scene
 beside theirs, and the Creator says so, so neither is lost.
 
-All three share the stage, and its **camera**, which turns the view all the way
-round the piste, up to a half turn either way: to see a blade come toward you or
-swing away, end on, or from the other side of the piste, where the fencers change
-places, so how you view them is up to you. The library looks as close as keeps
+All three share the stage, and its **camera**, which you turn by dragging across the
+stage with the mouse, a finger or a pen, while a scene plays too. It goes all the way
+round the piste: to see a blade come toward you or swing away, end on, or from the
+other side of the piste, where the fencers change places, so how you view them is up
+to you. The angle is under the stage, with **Reset view** to go back to the view the
+scene or the posture opened with. From the keyboard, Tab to the angle, where a slider
+shows, and use the arrow keys. The stage stays where it is on the page as the steps go
+by, however long their titles are. The library looks as close as keeps
 everyone and their whole blades in view; the base postures, as close as keeps the
 fencer and most of the blade in view, so the point of the blade held up in Blade
 up runs off the top. Turning the camera never zooms, and the view slides to keep
@@ -257,7 +280,10 @@ camera turns it from there.
 
 The library and the Creator, which play scenes, add:
 - **Playback** at ¼, ½ or full speed, a step at a time, or scrubbed along the
-  timeline, looped or once through.
+  timeline, looped or once through. The pair exercises of the 1906 book go through
+  short steps at a cut's own speed, so at ½ and ¼ speed they are slowed further, each
+  movement evenly from start to end, until every step is on show long enough for its
+  title to be read; at full speed they keep their own time.
 - **Motion ghosts and blade paths** show how each moment was reached: four
   fading stick figures trail each fencer who is moving, and dotted lines trace
   both blade tips through the whole scene.
@@ -628,10 +654,13 @@ fencer in it at every camera angle all the way round, and every phrase and postu
 at every moment from eight camera angles, checked for broken path data), the
 postures of the 1906 book, each checked against what the book
 says of it, the chapters of that book (every section in its place and on its pages, and
-the tables, the commands and the pictures held to the translation), the movements made
+the tables, the commands and the pictures held to the translation, and every posture, movement
+and exercise made from it beside some passage), the movements made
 from that book (where each swing passes and how it ends, the twenty parry swings, which way
 each counter-parry's circle starts, which foot goes first and how the lunge stands, all held to the
-book's words, and the blade clear of the fencer's own body at every moment), the figures (the bodies read back as they were baked, and posed in
+book's words, and the blade clear of the fencer's own body at every moment), its air cuts (the
+forty cuts and the parry swings before them held to the book's lists and commands, the way each
+swing goes round, the edge leading, and the cut landing where the pair exercises have it), the figures (the bodies read back as they were baked, and posed in
 every scene with the ankles, the rear hand and the blade's point where the
 skeleton has them, from any camera, the sabre in the left hand of both fencers,
 which the stage's mirror makes the right, the wrist bending no further than a wrist
@@ -650,11 +679,13 @@ ones to the captions, each invitation outside the line, and every cut edge first
 the part it is named for, with no blade going into a body or through the other blade
 at any moment), and the published files (only relative links to
 files that exist, no outside requests, every element the scripts need, and the
-licences of what is bundled). Fifty-five more run in a real browser: headless
+licences of what is bundled). Sixty-one more run in a real browser: headless
 Chrome or Chromium loads the page, then a driver page works every control of
 every tab and mode, with hostile input among it, and checks the result, down to
 the page opening paused, the stage turned in its mirror, the camera on the side
-of the piste it should be and turning all the way round, two browser tabs saving
+of the piste it should be and turning all the way round, the stage staying where it is
+through every step of every scene, wide and narrow, and turned by dragging it, the
+motions in the chapters played, turned and opened on the stage, two browser tabs saving
 the same scene, a posture's numbers changed, kept, copied and put back, the
 parts of a fencer taken hold of and dragged with the pointer, on the stage and on
 the plan from above, and a recording of them, a posture put right by dragging its
@@ -697,8 +728,11 @@ Project layout:
 - `site/js/figure.js`: a pose's skeleton, the hand on the blade, the camera, where the stage looks, the motion ghosts, the blade paths and the marks on the floor
 - `site/js/library.js`: the poses, the sections of the page, the built-in scenes and the sliders
 - `site/js/movements.js`: the movements of the 1906 book that one fencer practises alone, as scenes for the library
+- `site/js/aircuts.js`: its air cuts, and the parry swings with a cut after them, as scenes for the library, and where each cut lands
 - `site/js/bases.js`: the base postures, in words, which section each belongs to, and where on the figure each point's note goes
 - `site/js/book.js`: the 1906 book: its pictures, and its chapters in this page's words
+- `site/js/motion.js`: the motions in those chapters, each a small stage beside the words
+- `site/js/turn.js`: turning a view by dragging across it, the stage and the motions alike
 - `site/js/scenes.js`: reference links, and the scenes saved on this device
 - `site/js/postures.js`: the postures people make their own versions of, laid over the library's numbers and kept on this device
 - `site/js/backup.js`: the file that backs up the saved scenes and the versions of the postures, and reading it back
@@ -711,7 +745,7 @@ Project layout:
 - `site/models/`: the bodies, with their licence; `site/vendor/`: three.js, with its licence
 - `site/fonts/`: Inter and JetBrains Mono, with their licences
 - `scripts/serve.js`: the local server; `scripts/bake-fencers.js`: the bodies from MakeHuman's files; `scripts/protect-repo.sh`: repository settings
-- `sources/kardvivas-1906/`: the translation of the first three chapters of a Hungarian sabre book of 1906, with its glossary and figures; the last twelve base postures and the movements for one fencer are taken from the first two, and the pair exercises from the third (not part of the published site, except for its twenty-three figures, copied into `site/img/kardvivas-1906/`; the chapters on the page are told from it in other words)
+- `sources/kardvivas-1906/`: the translation of the first three chapters of a Hungarian sabre book of 1906, with its glossary and figures; the last twelve base postures, the movements for one fencer and the air cuts are taken from the first two, and the pair exercises from the third (not part of the published site, except for its twenty-three figures, copied into `site/img/kardvivas-1906/`; the chapters on the page are told from it in other words)
 - `tests/`
 
 ## Publishing
