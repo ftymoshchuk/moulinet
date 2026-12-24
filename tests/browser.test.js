@@ -1720,6 +1720,59 @@ test("in a browser without WebGL, stick figures stand in for the 3D figures, and
   assert.equal(seen.fallbackMirror, MIRRORED);
 });
 
+// ---------- The stage as the steps go by, and turned with the pointer ----------
+
+let staged = null;
+
+/** Runs the page that goes through every scene's steps and turns the stage, once however many tests read it. */
+function driveStage() {
+  staged ??= openInBrowser("/drive.html?stage", ["--disable-3d-apis"]).then(resultsOf);
+  return staged;
+}
+
+test("in a browser, the stage stays where it is and as big as it is at every step of every scene, however long the step's title", { skip, timeout: 120_000 }, async () => {
+  const { errors, consoleLines, seen } = await driveStage();
+  assert.deepEqual(errors, []);
+  assert.deepEqual(consoleLines, []);
+  for (const [width, scenes] of Object.entries(seen.steady)) {
+    assert.deepEqual(scenes.map(({ name }) => name), PRESETS.map(({ phrase }) => phrase.name));
+    for (const { name, places } of scenes) assert.equal(places.length, 1, `${name}, ${width} px wide: its top, its height and its panel's height go through ${places.join(", ")}`);
+    assert.ok(scenes.some(({ titles }) => titles > 1), `${width} px wide: some scene has titles on one line and on more`);
+  }
+});
+
+test("in a browser, the stage is turned by dragging it, all the way round, and goes back to the scene's own view", { skip, timeout: 120_000 }, async () => {
+  const { turn } = (await driveStage()).seen;
+  // The slider is not seen, but is still there for the keyboard and for a screen reader.
+  assert.deepEqual(turn.slider, { seen: false, named: "Turn the view", tabbable: true });
+  assert.equal(turn.hint, "Drag to turn the view");
+  const view = (angle, canReset = angle !== 0) => ({ angle: String(angle), shown: `${angle}°`, said: `${angle}°`, canReset });
+  const looked = ({ held, letGo, floor, focus, ...got }, want, what) => assert.deepEqual(got, want, what);
+  looked(turn.start, view(0), "as the scene opens");
+  // Half a degree a pixel, and what is nearest goes with the pointer: to the right on the page as it is seen, in its mirror.
+  assert.deepEqual(turn.right, { held: true, letGo: true, ...view(-60), floor: floorPath(120) });
+  assert.deepEqual(turn.after, view(-60), "let go, it stays");
+  assert.deepEqual(turn.round, { held: true, letGo: true, ...view(100), floor: floorPath(280) }, "past a half turn it goes on round");
+  assert.deepEqual(turn.reset, { ...view(0), floor: turn.start.floor, focus: "camera" }, "back to the scene's own view");
+  assert.equal(turn.rightButton.held, false);
+  looked(turn.rightButton, view(0), "the other mouse button does not turn it");
+  looked(turn.finger, view(30), "a finger");
+  assert.deepEqual(turn.secondFinger, view(30));
+  assert.deepEqual(turn.cancelled, view(30));
+  assert.deepEqual(turn.playing, { playing: true, angle: "-20" }, "while the scene plays");
+});
+
+test("in a browser, dragging the stage leaves the notes on a posture and the parts of a fencer in the Creator to be taken as they were", { skip, timeout: 120_000 }, async () => {
+  const { turn } = (await driveStage()).seen;
+  const { posture, creator } = turn;
+  assert.deepEqual(posture.start, { angle: String(BOOK_CAMERA), shown: `${BOOK_CAMERA}°`, said: `${BOOK_CAMERA}°`, canReset: false });
+  assert.deepEqual([posture.note.held, posture.note.angle], [false, String(BOOK_CAMERA)], "a note on the figure");
+  assert.deepEqual([posture.dragged.held, posture.dragged.angle, posture.dragged.canReset], [true, String(BOOK_CAMERA - 30), true], "the figure");
+  assert.deepEqual(creator.dot, { angle: "0", shown: "0°", said: "0°", canReset: false, moved: true }, "a dot moves the hand, not the view");
+  assert.deepEqual([creator.dragged.held, creator.dragged.angle], [true, "-30"]);
+  assert.equal(creator.untouched, true, "turning the view changes nothing of the scene");
+});
+
 // ---------- Backing up and restoring ----------
 
 let backedUp = null;

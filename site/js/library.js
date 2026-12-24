@@ -332,12 +332,12 @@ const besideCut = (cut, [up, aside]) => ({ ...cut, blade: cut.blade + up, yaw: c
 const directCut = ([name, figure]) => {
   const { at, bend, from, cut, off, low } = DIRECT_CUTS[name];
   const steps = [
-    { label: "A bends the arm a little, the point just out of the line", ms: 180, A: pupil(bend) },
-    { label: `The arm goes out toward ${at}, and the body after it`, ms: 170, A: pupil({ ...besideCut(cut, from), ...REACHING, lean: Math.round(cut.lean / 2) }) },
+    { label: "A bends the arm a little", ms: 180, A: pupil(bend) },
+    { label: `The arm goes out toward ${at}`, ms: 170, A: pupil({ ...besideCut(cut, from), ...REACHING, lean: Math.round(cut.lean / 2) }) },
     { label: `A lunges: cut to ${at}${figure ? ` (the book's Fig. ${figure})` : ""}`, ms: 200, hold: 600, ease: "snap", A: pupil(cut) },
   ];
   if (off) steps.push({ label: "A takes the blade off", ms: 130, A: pupil(besideCut(cut, off)) });
-  if (low) steps.push({ label: "A draws back low, the blade out from under the arm", ms: 240, A: pupil(low) });
+  if (low) steps.push({ label: "A draws back low, under the arm", ms: 240, A: pupil(low) });
   return [...steps, { label: "“Position!” A is back in tierce position", ms: low ? 330 : 450, hold: 250, A: pupil() }];
 };
 const atInvitation = (invitation, pages, cuts, note) => {
@@ -348,11 +348,12 @@ const atInvitation = (invitation, pages, cuts, note) => {
     id: `book-direct-cuts-${invitation}`,
     section: "book",
     group: "Pair exercises",
+    readable: true,
     phrase: {
       name: `Direct cuts at the ${invitation} invitation`,
       source: BOOK,
       event: inTheBook(21, pages),
-      note,
+      note: `${note} At ½× and ¼× it is slowed further, so that each step can be read.`,
       camera: 0,
       steps: [
         { label: `A in tierce position, B in ${invitation} position, a lunge apart`, hold: 500, A: pupil(), B: master(invitation) },
@@ -391,6 +392,8 @@ export const SECTIONS = [
 // has the movements of the book for one fencer (movements.js, and aircuts.js for the
 // air cuts) and then the pair exercises made from it, each saying which section and
 // pages, in the book's order and each in a `group`, the heading it has in the list.
+// A `readable` one is slowed further at the slow speeds, until each step is on show
+// long enough for its title to be read (`readingPace` in phrase.js).
 // The page opens on the first.
 export const PRESETS = [
   {

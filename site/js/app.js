@@ -29,7 +29,9 @@ import {
   newPhrase,
   parsePhrase,
   phraseToText,
+  playOn,
   poseAt,
+  readingPace,
   removeStep,
   resolvePose,
   samePose,
@@ -108,6 +110,7 @@ const versionsNoteEl = document.getElementById("versions-note");
 const recordNoteEl = document.getElementById("record-note");
 const stepCountEl = document.getElementById("step-count");
 const stepLabelEl = document.getElementById("step-label");
+const stepLabelRoomEl = document.getElementById("step-label-room");
 const timecodeEl = document.getElementById("timecode");
 const floorEl = document.getElementById("floor");
 const ghostsEl = document.getElementById("ghosts");
@@ -128,6 +131,7 @@ const speedButtons = document.querySelectorAll("[data-speed]");
 const toggleButtons = document.querySelectorAll("[data-toggle]");
 const cameraEl = document.getElementById("camera");
 const cameraValueEl = document.getElementById("camera-value");
+const cameraResetEl = document.getElementById("camera-reset");
 const timelineEl = document.getElementById("timeline");
 const stepsEl = document.getElementById("steps");
 const announcerEl = document.getElementById("announcer");
@@ -324,7 +328,7 @@ function getStorage() {
 function setSaved(list) {
   saved = list;
   scenes = [
-    ...PRESETS.map(({ id, section, group, phrase }) => ({ key: id, builtin: true, section, group, phrase })),
+    ...PRESETS.map(({ id, section, group, readable, phrase }) => ({ key: id, builtin: true, section, group, readable, phrase })),
     // A saved scene has no section of its own yet, so it stays in the practice library of live knowledge, where it always was.
     ...saved.map(({ id, phrase }) => ({ key: `saved:${id}`, id, builtin: false, section: "live", phrase })),
   ];
@@ -362,7 +366,7 @@ function editingFencer() {
   return state.fencer === "B" && !timeline.solo ? "B" : "A";
 }
 
-// A camera angle held to the camera slider's range, which a pasted phrase is held to as well.
+// A camera angle held to the camera's range, a half turn either way, which a pasted phrase is held to as well.
 function clampCamera(value) {
   return typeof value === "number" && Number.isFinite(value) ? Math.max(-CAMERA_LIMIT, Math.min(CAMERA_LIMIT, value)) : 0;
 }
@@ -1011,11 +1015,20 @@ function update() {
   }
 }
 
+// How the scene on stage is slowed below full speed: a readable one from the library, until its steps' titles can be read;
+// any other, and every scene in the Creator, where times are being set, not at all.
+let paced = { timeline: null, pace: [] };
+function paceNow() {
+  if (state.speed >= 1 || state.mode !== "library" || !scenes.find(({ key }) => key === state.scene)?.readable) return [];
+  if (paced.timeline !== timeline) paced = { timeline, pace: readingPace(timeline) };
+  return paced.pace;
+}
+
 function tick(now) {
   frame = 0;
   if (!state.playing) return;
   if (lastTick !== null) {
-    const time = state.time + Math.min(MAX_FRAME_MS, now - lastTick) * state.speed;
+    const time = playOn(paceNow(), state.time, Math.min(MAX_FRAME_MS, now - lastTick) * state.speed);
     if (time < timeline.duration) {
       state.time = time;
     } else if (state.loop) {
@@ -1342,6 +1355,59 @@ function endDrag(event) {
   if (drag && event.pointerId === drag.pointer) stopDrag();
 }
 
+// ---------- Turning the stage ----------
+//
+// The stage is turned by dragging it across, anywhere but on a dot or a note, as far round as one likes: what is nearest goes
+// with the pointer. A finger that goes up or down is scrolling the page, which the browser sees to (`touch-action` in styles.css).
+
+const TURN_PER_PIXEL = 0.5;
+// The turn in progress: the pointer that makes it, where it took hold, and the angle the camera had then.
+let turning = null;
+
+// An angle of the camera within its range: past either end is the same view from the other way round.
+function wrapCamera(angle) {
+  return ((((angle + 180) % 360) + 360) % 360) - 180;
+}
+
+// The angle the camera goes back to: the one the scene or the posture on stage opens with.
+function homeCamera() {
+  return state.mode === "creator" ? state.baselineCamera : clampCamera(state.phrase?.camera);
+}
+
+function startTurn(event) {
+  if (event.pointerType === "mouse" && event.button !== 0) return;
+  if (drag || event.target.closest("#handles, #marks")) return;
+  if (turning) {
+    // As with a part: another finger is not heard, and the same pointer again means that the last turn is over.
+    if (turning.pointer !== event.pointerId) return;
+    endTurn(event);
+  }
+  turning = { pointer: event.pointerId, from: event.clientX, camera: state.camera };
+  frameEl.classList.add("is-turning");
+  window.addEventListener("pointermove", turnStage);
+  window.addEventListener("pointerup", endTurn);
+  window.addEventListener("pointercancel", endTurn);
+}
+
+function turnStage(event) {
+  if (!turning || event.pointerId !== turning.pointer) return;
+  if (event.pointerType === "mouse" && event.buttons === 0) return endTurn(event);
+  const camera = wrapCamera(Math.round(turning.camera - (event.clientX - turning.from) * TURN_PER_PIXEL));
+  if (camera === state.camera) return;
+  state.camera = camera;
+  // A scene that plays is drawn at the next frame anyway.
+  if (!state.playing) update();
+}
+
+function endTurn(event) {
+  if (!turning || event.pointerId !== turning.pointer) return;
+  turning = null;
+  frameEl.classList.remove("is-turning");
+  window.removeEventListener("pointermove", turnStage);
+  window.removeEventListener("pointerup", endTurn);
+  window.removeEventListener("pointercancel", endTurn);
+}
+
 // The poses, in groups as the sections of the page keep their base postures: each section's postures are its own poses.
 const poseGroups = SECTIONS.map(({ id, name }) => ({ name, keys: sectionBases[id].map(({ pose }) => pose) }));
 const grouped = new Set(poseGroups.flatMap(({ keys }) => keys));
@@ -1459,6 +1525,14 @@ function renderSceneList() {
   setText(scenesEmptyEl, state.section === "live" ? NOTHING_SAVED : `The scenes you save are in the practice library of ${SECTION_NAMES.live}.`);
   const sources = [...new Set(scenes.map((scene) => sceneText(scene.phrase, "source")).filter(Boolean))].sort();
   sourceListEl.replaceChildren(...sources.map((source) => Object.assign(document.createElement("option"), { value: source })));
+}
+
+// The titles of all the steps, unseen under the one on show, which keep its place as tall as the tallest of them needs.
+let roomFor = null;
+function renderLabelRoom() {
+  if (roomFor === timeline) return;
+  roomFor = timeline;
+  stepLabelRoomEl.replaceChildren(...[...new Set(timeline.steps.map(({ label }) => label))].map((label) => element("span", "", label)));
 }
 
 // The step buttons follow the phrase, so they are rebuilt when its steps change. Each has a drawing of the fencers in the
@@ -1616,6 +1690,12 @@ for (const button of toggleButtons) {
 
 cameraEl.addEventListener("input", () => {
   state.camera = Number(cameraEl.value);
+  update();
+});
+
+frameEl.addEventListener("pointerdown", startTurn);
+cameraResetEl.addEventListener("click", () => {
+  state.camera = homeCamera();
   update();
 });
 
@@ -1793,11 +1873,10 @@ function wholeFrame() {
 // left with his chest toward you, as the book's fencer does in its photographs.
 const SCENE_SIDE = 180;
 const POSTURE_SIDE = 0;
-// The camera angle for a scene in the Creator that looks from where the postures' camera slider, at `postureCamera`, looks from.
-// A scene's own is counted from the side the scenes are looked at from, and is held to the slider's range, so past either end is
-// the same view from the other way round.
+// The camera angle for a scene in the Creator that looks from where the postures' camera, at `postureCamera`, looks from. A
+// scene's own is counted from the side the scenes are looked at from.
 function sceneCamera(postureCamera) {
-  return ((((postureCamera + POSTURE_SIDE - SCENE_SIDE + 180) % 360) + 360) % 360) - 180;
+  return wrapCamera(postureCamera + POSTURE_SIDE - SCENE_SIDE);
 }
 function sideOf() {
   return state.mode === "base" ? POSTURE_SIDE : SCENE_SIDE;
@@ -2524,7 +2603,11 @@ function render() {
   drawStage(shown);
   setText(stepCountEl, `${twoDigits(index + 1)} / ${twoDigits(steps.length)}`);
   setText(stepLabelEl, step.label);
-  setText(timecodeEl, `${seconds(time)} / ${seconds(timeline.duration)} s`);
+  renderLabelRoom();
+  const length = `${seconds(timeline.duration)} s`;
+  setText(timecodeEl, `${seconds(time)} / ${length}`);
+  // As wide for the first second as for the last, so that what stands beside it stays where it is.
+  timecodeEl.style.minWidth = `${2 * length.length + 1}ch`;
 
   setAttr(playButton, "aria-label", state.playing ? "Pause" : "Play");
   pauseIconEl.classList.toggle("hidden", !state.playing);
@@ -2534,6 +2617,7 @@ function render() {
   setValue(cameraEl, state.camera);
   setText(cameraValueEl, `${state.camera}°`);
   setAttr(cameraEl, "aria-valuetext", `${state.camera}°`);
+  setDisabled(cameraResetEl, state.camera === homeCamera(), cameraEl);
   // The maximum first, or the browser would clamp the new value to the old one.
   setAttr(timelineEl, "max", Math.round(timeline.duration));
   setValue(timelineEl, Math.round(time));

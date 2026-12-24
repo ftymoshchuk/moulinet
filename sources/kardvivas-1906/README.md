@@ -175,7 +175,7 @@ The same practice library has five exercises in pairs, one for each row of the t
 
 What the app chose, where the book leaves it open or the model cannot follow it:
 
-- The timing. The book gives none.
+- The timing. The book gives none. At half and quarter speed the page slows these exercises further than it does other scenes, so that each step can be read.
 - The start. The book lets the pupil start from any position and cut with a circular swing or a straight cut; here it is always tierce position and the straight cut.
 - The cuts to the arm from above and from below are made with a short lunge, since the master holds the arm out nearest.
 - The cut to the arm at the quarte invitation lands on its outside. The book says only "arm".

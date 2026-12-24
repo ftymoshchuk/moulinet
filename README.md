@@ -206,7 +206,7 @@ opens the posture on show there as a scene of its own: one fencer,
 one step named for the posture, in the pose by name, so it is drawn with your own
 version of it if you have one. It is looked at from the angle the postures were,
 whatever the camera was turned to, so the figure is as you saw it; the Creator's
-camera counts from the other side of the piste, so its slider says another number
+camera counts from the other side of the piste, so its angle is another number
 for the same view. There the parts of the fencer are dragged, on the stage and
 from above, as well as recorded step by step, and the phrase data says the numbers
 that made it, to copy and send on. It asks before it replaces a scene in the
@@ -247,10 +247,14 @@ the camera angle counts, since a saved scene keeps it. If you save a scene that
 another tab changed or deleted after you opened it, yours is kept as a new scene
 beside theirs, and the Creator says so, so neither is lost.
 
-All three share the stage, and its **camera**, which turns the view all the way
-round the piste, up to a half turn either way: to see a blade come toward you or
-swing away, end on, or from the other side of the piste, where the fencers change
-places, so how you view them is up to you. The library looks as close as keeps
+All three share the stage, and its **camera**, which you turn by dragging across the
+stage with the mouse, a finger or a pen, while a scene plays too. It goes all the way
+round the piste: to see a blade come toward you or swing away, end on, or from the
+other side of the piste, where the fencers change places, so how you view them is up
+to you. The angle is under the stage, with **Reset view** to go back to the view the
+scene or the posture opened with. From the keyboard, Tab to the angle, where a slider
+shows, and use the arrow keys. The stage stays where it is on the page as the steps go
+by, however long their titles are. The library looks as close as keeps
 everyone and their whole blades in view; the base postures, as close as keeps the
 fencer and most of the blade in view, so the point of the blade held up in Blade
 up runs off the top. Turning the camera never zooms, and the view slides to keep
@@ -268,7 +272,10 @@ camera turns it from there.
 
 The library and the Creator, which play scenes, add:
 - **Playback** at ¼, ½ or full speed, a step at a time, or scrubbed along the
-  timeline, looped or once through.
+  timeline, looped or once through. The pair exercises of the 1906 book go through
+  short steps at a cut's own speed, so at ½ and ¼ speed they are slowed further, each
+  movement evenly from start to end, until every step is on show long enough for its
+  title to be read; at full speed they keep their own time.
 - **Motion ghosts and blade paths** show how each moment was reached: four
   fading stick figures trail each fencer who is moving, and dotted lines trace
   both blade tips through the whole scene.
@@ -663,11 +670,13 @@ ones to the captions, each invitation outside the line, and every cut edge first
 the part it is named for, with no blade going into a body or through the other blade
 at any moment), and the published files (only relative links to
 files that exist, no outside requests, every element the scripts need, and the
-licences of what is bundled). Fifty-five more run in a real browser: headless
+licences of what is bundled). Fifty-eight more run in a real browser: headless
 Chrome or Chromium loads the page, then a driver page works every control of
 every tab and mode, with hostile input among it, and checks the result, down to
 the page opening paused, the stage turned in its mirror, the camera on the side
-of the piste it should be and turning all the way round, two browser tabs saving
+of the piste it should be and turning all the way round, the stage staying where it is
+through every step of every scene, wide and narrow, and turned by dragging it, two
+browser tabs saving
 the same scene, a posture's numbers changed, kept, copied and put back, the
 parts of a fencer taken hold of and dragged with the pointer, on the stage and on
 the plan from above, and a recording of them, a posture put right by dragging its

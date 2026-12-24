@@ -659,19 +659,27 @@ code {
 
 /* ---------- Stage ---------- */
 
+/* Nothing over the stage changes its height as the steps go by, or the stage would jump: the counts are on a line of their
+   own, and the title has the room that the longest of the scene's titles takes at this width. */
 .stage__head {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: baseline;
-  justify-content: space-between;
-  gap: 8px 20px;
+  display: grid;
+  gap: 6px;
 }
 
-.stage__step {
-  display: flex;
-  align-items: baseline;
-  gap: 12px;
+.stage__title {
+  display: grid;
+}
+
+.stage__title > *,
+.stage__room > * {
+  grid-area: 1 / 1;
   min-width: 0;
+}
+
+.stage__room {
+  display: grid;
+  visibility: hidden;
+  pointer-events: none;
 }
 
 .stage__count,
@@ -680,7 +688,12 @@ code {
   white-space: nowrap;
 }
 
+.stage__time {
+  text-align: right;
+}
+
 .stage__count {
+  margin-right: auto;
   color: var(--muted);
 }
 
@@ -749,6 +762,19 @@ code {
 .stage__frame {
   position: relative;
   transform: scaleX(-1);
+}
+
+/* A drag across the stage turns it. A finger that goes up or down still scrolls the page. */
+.stage__frame--turns {
+  cursor: grab;
+  touch-action: pan-y;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+.stage__frame--turns.is-turning,
+.stage__frame--turns.is-turning * {
+  cursor: grabbing;
 }
 
 .stage__3d {
@@ -1197,16 +1223,39 @@ code {
 }
 
 .camera {
+  position: relative;
   display: flex;
   align-items: center;
-  gap: 12px;
-  flex: 1 1 220px;
-  min-width: 200px;
+  gap: 8px;
 }
 
-.camera input {
+.camera__hint {
+  flex: 1 1 auto;
+  font-size: 14px;
+  color: var(--text-quiet);
+}
+
+/* The slider is there for the keyboard, and takes the place of the hint while the keyboard is on it. */
+.camera__keys {
   flex: 1 1 auto;
   min-width: 0;
+}
+
+.camera__keys:not(:focus-visible) {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+}
+
+.camera:has(.camera__keys:focus-visible) .camera__hint {
+  display: none;
+}
+
+/* It is there once the stage has been turned, and keeps its place when it is not. */
+.camera__reset:disabled {
+  visibility: hidden;
 }
 
 .camera__value {
@@ -1257,7 +1306,8 @@ code {
 .step-button__top {
   display: flex;
   align-items: center;
-  gap: 4px;
+  white-space: nowrap;
+  gap: 3px;
   padding: 0 3px;
 }
 
@@ -1266,10 +1316,6 @@ code {
   font-size: 13px;
   line-height: 1.35;
   text-wrap: pretty;
-}
-
-.step-button[aria-pressed="true"] .step-button__label {
-  font-weight: 600;
 }
 
 .step-button__number {
@@ -1282,8 +1328,7 @@ code {
    the button's data, so that the button's words stay its number and its name. */
 .step-button__who {
   display: flex;
-  gap: 3px;
-  margin-left: 2px;
+  gap: 2px;
 }
 
 .step-button__who[data-who~="A"]::before,
@@ -2328,6 +2373,10 @@ code {
 
   .panel--stage {
     padding: 12px;
+  }
+
+  .stage__label {
+    font-size: 19px;
   }
 
   .panel--reading {

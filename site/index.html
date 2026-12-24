@@ -100,18 +100,21 @@
         <div class="workspace__main">
           <section id="stage-panel" class="panel panel--stage" aria-label="Stage" data-modes="library base creator">
             <div class="stage__head">
-              <div class="stage__step">
-                <span id="step-count" class="mono stage__count"></span>
-                <h2 id="step-label" class="stage__label"></h2>
-              </div>
               <div class="stage__meta">
+                <span id="step-count" class="mono stage__count"></span>
                 <span class="legend"><span class="legend__dot legend__dot--a" aria-hidden="true"></span>A</span>
                 <span id="legend-b" class="legend fencer-b"><span class="legend__dot legend__dot--b" aria-hidden="true"></span>B</span>
                 <span id="timecode" class="mono stage__time" data-modes="library creator"></span>
               </div>
+              <!-- Under the step's title lie the titles of all the steps, unseen, one over the other: they keep the place as tall as the tallest needs, so the stage stays where it is as the steps go by. -->
+              <div class="stage__title">
+                <h2 id="step-label" class="stage__label"></h2>
+                <div id="step-label-room" class="stage__label stage__room" aria-hidden="true"></div>
+              </div>
             </div>
 
-            <div id="stage-frame" class="stage__frame">
+            <!-- Dragged, with a mouse, a finger or a pen, the stage turns. -->
+            <div id="stage-frame" class="stage__frame stage__frame--turns">
               <svg id="stage" class="stage__view" viewBox="-80 -236 420 254" role="img" aria-label="Side view of the fencing phrase, the fencers drawn in ink, animated">
                 <defs>
                   <filter id="ink-texture" x="-10%" y="-10%" width="120%" height="120%">
@@ -143,6 +146,14 @@
               <div id="handles" class="stage__handles hidden" aria-hidden="true"></div>
               <!-- In the base postures, a numbered note on each part of the fencer that the posture's points speak of. They repeat the points beside the stage, which is where a keyboard or a screen reader finds them. -->
               <div id="marks" class="stage__marks hidden" aria-hidden="true"></div>
+            </div>
+            <!-- The stage is turned by dragging it. The slider is for the keyboard and for screen readers, and is seen while the keyboard is on it. -->
+            <div class="camera">
+              <span id="camera-hint" class="camera__hint">Drag to turn the view</span>
+              <label class="visually-hidden" for="camera">Turn the view</label>
+              <input id="camera" class="camera__keys" type="range" min="-180" max="180" step="1" value="0" />
+              <span id="camera-value" class="mono camera__value"></span>
+              <button id="camera-reset" class="text-button camera__reset" type="button">Reset view</button>
             </div>
             <!-- In the Creator, the fencers from above, for what the stage cannot show: how far each part is toward or away from you. It is the stage's floor seen from over it, the piste across the page and you at the bottom, shown in a mirror as the stage is, with a dot on each part that turns that way. -->
             <div id="plan" class="plan hidden">
@@ -201,12 +212,6 @@
                 <button class="toggle hidden" type="button" data-toggle="handles" aria-pressed="true" data-modes="creator"><span class="toggle__dot" aria-hidden="true"></span>Drag dots</button>
                 <button class="toggle hidden" type="button" data-toggle="plan" aria-pressed="true" data-modes="creator"><span class="toggle__dot" aria-hidden="true"></span>From above</button>
                 <button class="toggle toggle--record hidden" type="button" data-toggle="record" aria-pressed="false" data-modes="creator"><span class="toggle__dot" aria-hidden="true"></span>Record</button>
-              </div>
-
-              <div class="camera">
-                <label class="control-label" for="camera">Camera</label>
-                <input id="camera" type="range" min="-180" max="180" step="1" value="0" />
-                <span id="camera-value" class="mono camera__value"></span>
               </div>
             </div>
 

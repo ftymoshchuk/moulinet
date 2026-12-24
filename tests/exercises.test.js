@@ -8,7 +8,7 @@ import { test } from "node:test";
 
 import { skeleton } from "../site/js/figure.js";
 import { POSES, PRESETS } from "../site/js/library.js";
-import { buildTimeline, poseAt, resolvePose, samePose } from "../site/js/phrase.js";
+import { buildTimeline, playOn, poseAt, readingPace, resolvePose, samePose } from "../site/js/phrase.js";
 import { bladeOf, bodySurface, touch } from "./contact.js";
 
 const INVITATIONS = ["tierce", "seconde", "prime", "quarte", "quinte"];
@@ -53,6 +53,21 @@ test("the exercises are the book's table, row by row: at each invitation its cut
     assert.equal(phrase.name, `Direct cuts at the ${invitation} invitation`);
   }
   assert.equal(EXERCISES.flatMap(({ landing }) => landing).length, 20);
+});
+
+test("at half speed every step of the exercises is on show long enough for its title to be read, and at a quarter for twice that", () => {
+  assert.deepEqual(PRESETS.filter(({ readable }) => readable).map(({ phrase }) => phrase), EXERCISES.map(({ phrase }) => phrase), "the pair exercises, and no other scene");
+  const FRAME = 1000 / 60;
+  for (const { invitation, timeline } of EXERCISES) {
+    const pace = readingPace(timeline);
+    // Played as the page plays it, a frame at a time.
+    const shown = timeline.steps.map(() => 0);
+    for (let time = 0; time < timeline.duration; time = playOn(pace, time, FRAME * 0.5)) shown[poseAt(timeline, time).index] += FRAME;
+    for (const [i, { label }] of timeline.steps.entries()) {
+      assert.ok(shown[i] >= 1000, `${invitation}, "${label}": ${Math.round(shown[i])} ms`);
+      assert.ok(shown[i] >= 300 + 45 * label.length - 2 * FRAME, `${invitation}, "${label}": ${Math.round(shown[i])} ms for ${label.length} letters`);
+    }
+  }
 });
 
 test("an invitation is the position of the same name with the point outside the line (§19): further to the side than the shoulders, and no part of the stance changed", () => {

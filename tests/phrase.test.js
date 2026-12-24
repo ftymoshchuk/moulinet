@@ -20,7 +20,9 @@ import {
   newPhrase,
   parsePhrase,
   phraseToText,
+  playOn,
   poseAt,
+  readingPace,
   removeStep,
   resolvePose,
   samePose,
@@ -290,6 +292,35 @@ test("a step with no hold is passed through: the body runs on through it, and co
     const step = scene.steps.find((s) => s.label === label);
     assert.ok(speedAt(scene, step.holdStart, "A", hips) > 0.02, `${label}: the hips go on through it`);
   }
+});
+
+test("at a slow speed a scene can be slowed until each step's title can be read: a movement as one, and a step that is long enough not at all", () => {
+  const arm = (value) => ({ pose: "tierce", adj: { arm: value } });
+  // Two letters take 390 ms to read, which at half speed is 195 ms of the scene's own time; twenty-two take 1290, which is 645.
+  const [short, long] = ["AB", "A title of 22 letters."];
+  const scene = buildTimeline({
+    steps: [
+      { label: short, hold: 400, A: arm(0) },
+      { label: short, ms: 100, A: arm(30) },
+      { label: long, ms: 215, A: arm(60) },
+      { label: short, ms: 100, hold: 50, A: arm(90) },
+      { label: long, ms: 300, hold: 69, A: arm(0) },
+    ],
+  });
+  const pace = readingPace(scene);
+  assert.deepEqual(pace.map(({ until }) => until), [0, 400, 815, 865, 1165, 1234], "a movement through its steps is one stretch, and so is each stop");
+  near(pace[1].slower, 1, 1e-9, "a step that is long enough");
+  near(pace[2].slower, 3, 1e-9, "the movement, as much as its shortest step needs, 645 ms in 215");
+  near(pace[3].slower, 1, 1e-9, "the stop it ends in, which is on show for long enough as it moves in");
+  near(pace[4].slower, 645 / 369, 1e-9, "a move and its stop alike");
+  near(pace[5].slower, 645 / 369, 1e-9);
+  // Played at that pace, the time each step is on show at half speed is at least what its title takes to read.
+  near(playOn(pace, 0, 400), 400, 1e-9);
+  near(playOn(pace, 400, 300), 500, 1e-9, "the first step passed through is on show for 300");
+  near(playOn(pace, 350, 350), 500, 1e-9, "and a frame that crosses into it is slowed only from there");
+  near(playOn(pace, 1200, 10_000), 1234 + 10_000 - 34 * (645 / 369), 1e-9, "past the end it runs on, for the loop to take up");
+  assert.equal(playOn([], 350, 350), 700, "with no pace it plays as it is");
+  assert.deepEqual(readingPace(buildTimeline({ steps: [] })).filter(({ slower }) => !Number.isFinite(slower)), [], "an empty scene");
 });
 
 test("a joint that turns back at a step it passes through stops there, and nothing goes past the steps either side of a move", () => {

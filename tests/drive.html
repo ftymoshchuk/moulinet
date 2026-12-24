@@ -27,10 +27,13 @@
           // the rest from going on for longer (ftymoshchuk/moulinet#47 asks whether they still need one). Opened as
           // drive.html?backup it only backs up and restores: it waits a minute of the browser's clock to see the download's
           // address taken back, half the virtual time the long page has for all its drivers (VIRTUAL_TIME in browser.test.js).
+          // Opened as drive.html?stage, again in a browser that cannot draw in 3D, since it is not the figures it looks at, it
+          // goes through every step of every scene at two widths of the page, and turns the stage by dragging it.
           if (location.search === "?fallback") await driveFallback(win, frame.contentDocument, results.seen);
           else if (location.search === "?record") await driveRecord(win, frame.contentDocument, results.seen);
           else if (location.search === "?posture") drivePostureDrag(win, frame.contentDocument, results.seen);
           else if (location.search === "?backup") await driveBackup(win, frame.contentDocument, results.seen);
+          else if (location.search === "?stage") driveStage(win, frame.contentDocument, results.seen);
           else {
             drive(win, frame.contentDocument, results.seen);
             await drivePostures(win, frame.contentDocument, results.seen);
@@ -76,6 +79,112 @@
             ),
           );
         [seen.figuresLoaded, seen.chapterFiguresLoaded] = await Promise.all([allLoaded(asked), allLoaded(inChapters)]);
+      }
+
+      // The stage as the steps go by, and turned with the pointer.
+      function driveStage(win, doc, seen) {
+        const $ = (selector) => doc.querySelector(selector);
+        const $$ = (selector) => [...doc.querySelectorAll(selector)];
+        const button = (name) => $$("button").find((b) => (b.getAttribute("aria-label") ?? b.textContent).trim() === name);
+        const library = (section) => {
+          button(section).click();
+          button("Practice library").click();
+        };
+
+        // Where the stage is on the page, and how tall it and its panel are, at each step of each scene.
+        const words = doc.createRange();
+        seen.steady = {};
+        for (const width of [1280, 390]) {
+          frame.width = width;
+          const scenes = [];
+          for (const section of ["Live knowledge", "Book knowledge"]) {
+            library(section);
+            for (let i = 0; i < $$(".scene-button").length; i++) {
+              $$(".scene-button")[i].click();
+              const places = new Set();
+              const titles = new Set();
+              for (const step of $$(".step-button")) {
+                step.click();
+                const stage = $("#stage-frame").getBoundingClientRect();
+                places.add([stage.top + win.scrollY, stage.height, $("#stage-panel").getBoundingClientRect().height].map((n) => n.toFixed(1)).join(" "));
+                // The title's own lines, not the room it is given.
+                words.selectNodeContents($("#step-label"));
+                titles.add(words.getBoundingClientRect().height);
+              }
+              scenes.push({ name: $("#scene-title").textContent, places: [...places], titles: titles.size });
+            }
+          }
+          seen.steady[width] = scenes;
+        }
+        frame.width = 1280;
+
+        // A mouse, until it is said to be a finger, that goes down on `target`, moves across by `by` in a few steps, and comes up.
+        const fire = (target, type, x, y, more) =>
+          target.dispatchEvent(new win.PointerEvent(type, { bubbles: true, cancelable: true, pointerId: 5, pointerType: "mouse", isPrimary: true, button: 0, buttons: type === "pointerup" ? 0 : 1, clientX: x, clientY: y, ...more }));
+        const dragAcross = (target, by, more = {}) => {
+          const r = target.getBoundingClientRect();
+          const [x, y] = [r.left + r.width / 2, r.top + r.height / 2];
+          fire(target, "pointerdown", x, y, more);
+          const held = $("#stage-frame").classList.contains("is-turning");
+          for (let i = 1; i <= 5; i++) fire(win, "pointermove", x + (by * i) / 5, y, more);
+          fire(win, "pointerup", x + by, y, more);
+          return held;
+        };
+        const camera = () => ({ angle: $("#camera").value, shown: $("#camera-value").textContent, said: $("#camera").getAttribute("aria-valuetext"), canReset: !$("#camera-reset").disabled });
+        const looks = () => ({ ...camera(), floor: $("#floor").getAttribute("d") });
+        const drag = (...args) => ({ held: dragAcross(...args), ...looks(), letGo: !$("#stage-frame").classList.contains("is-turning") });
+
+        library("Book knowledge");
+        $$(".scene-button").find((card) => card.textContent.includes("Direct cuts at the tierce")).click();
+        const slider = $("#camera").getBoundingClientRect();
+        const turn = {
+          slider: { seen: slider.width > 1 || slider.height > 1, named: $('label[for="camera"]').textContent, tabbable: $("#camera").tabIndex === 0 && !$("#camera").disabled },
+          hint: $("#camera-hint").textContent,
+          start: looks(),
+        };
+        turn.right = drag($("#stage"), 120);
+        // Once it is let go, the pointer goes where it likes.
+        fire(win, "pointermove", 40, 40, { buttons: 0 });
+        turn.after = camera();
+        // On from there, past a half turn, which is the same view as from the other way round.
+        turn.round = drag($("#stage"), 400);
+        $("#camera-reset").focus();
+        button("Reset view").click();
+        turn.reset = { ...looks(), focus: doc.activeElement?.id };
+        turn.rightButton = drag($("#stage"), 120, { button: 2, buttons: 2 });
+        turn.finger = drag($("#stage"), -60, { pointerType: "touch", pointerId: 9 });
+        // A second finger is not heard while the first turns it, and a finger that the browser takes for a scroll lets go.
+        fire($("#stage"), "pointerdown", 300, 300, { pointerType: "touch", pointerId: 9 });
+        fire($("#stage"), "pointerdown", 400, 300, { pointerType: "touch", pointerId: 10 });
+        fire(win, "pointermove", 500, 300, { pointerType: "touch", pointerId: 10 });
+        turn.secondFinger = camera();
+        fire(win, "pointercancel", 300, 300, { pointerType: "touch", pointerId: 9 });
+        fire(win, "pointermove", 360, 300, { pointerType: "touch", pointerId: 9 });
+        turn.cancelled = camera();
+        button("Reset view").click();
+        // While it plays: the view turns and the playing goes on.
+        button("Play").click();
+        dragAcross($("#stage"), 40);
+        turn.playing = { playing: $("#play-button").getAttribute("aria-label") === "Pause" };
+        button("Pause").click();
+        turn.playing.angle = camera().angle;
+
+        // In the base postures the notes on the figure are buttons, and are not what the stage is turned by.
+        button("Base postures").click();
+        turn.posture = { start: camera(), note: drag($(".mark"), 60), dragged: drag($("#stage"), 60) };
+        // In the Creator a dot moves a part of a fencer and leaves the view alone; beside it, the stage turns.
+        button("Creator").click();
+        button("New scene").click();
+        const text = () => $("#phrase-text").value;
+        const was = text();
+        const dot = $$(".handle").find((d) => d.title === "Drag to move A's sword hand");
+        const r = dot.getBoundingClientRect();
+        fire(dot, "pointerdown", r.left + 15, r.top + 15);
+        fire(win, "pointermove", r.left + 45, r.top - 15);
+        fire(win, "pointerup", r.left + 45, r.top - 15);
+        const moved = text();
+        turn.creator = { dot: { ...camera(), moved: moved !== was }, dragged: drag($("#stage"), 60), untouched: text() === moved };
+        seen.turn = turn;
       }
 
       // What the stage shows of the fencers: the 3D figures' canvas, the stick figures that stand in without them,
