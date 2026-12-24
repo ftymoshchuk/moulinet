@@ -17,10 +17,9 @@ forward past the arm, swings up behind and comes down over the top.
 One stage, three tabs. Choose the tab at the top of the page: **Live knowledge**,
 **Book knowledge** or the **Creator**. The first two are sections, and each has
 base postures of its own, since what a class teaches and what a book teaches are
-not the same postures. Where a section has both scenes and postures, as live
-knowledge does, a switch above its list chooses between its **practice library**
-and its **base postures**; the book has postures only, so it opens on them. Each
-tab remembers what it was showing, and comes back to it.
+not the same postures. A switch above a section's list chooses between its
+**practice library** and its **base postures**. Each tab remembers what it was
+showing, the scene and the posture, and comes back to it.
 
 **Live knowledge: the practice library.** Scenes to practise from, each with the kind of learning
 it comes from, such as a class taken in person, a video or a book, the event it
@@ -121,8 +120,20 @@ prime, quinte, quarte, low tierce, low quarte in its two forms, sixte and
 septime. Each says where in the book it is, and what the book leaves open, and
 beside the stage, under the posture's words, the page shows the book's photograph
 of it, as printed, with its figure number and page: twelve figures in all, for
-every posture but the stance at ease, which the book does not picture. No scenes
-are made from the book yet, so this section has no practice library.
+every posture but the stance at ease, which the book does not picture.
+
+**Book knowledge: the practice library.** The first exercises in pairs made from the
+book: the direct cuts at the five invitations (§21), one scene for each invitation,
+in tierce, seconde, prime, quarte and quinte, with the twenty cuts of the book's
+table in its order. B is the master and gives the invitation, the position of the
+same name with the point outside the line; A is the pupil, a lunge away in tierce
+position, and makes each cut the short way: the arm bends a little, goes out, the
+body follows and the foot lunges. “Position!” brings A back to tierce. A cut the
+book photographs says which figure it is (Figs. 18–23). The book gives no timings
+and leaves a few things open, so the timing, the short lunge for the cuts to the arm
+from above and below, the outside of the arm at the quarte invitation, and the hand
+turned a step further for the inner face are this page's choices. The scenes you save
+yourself are listed in live knowledge.
 
 **Check yourself.** Each posture's points are a checklist to go through in front
 of a mirror: tick a point when it is right, and the count says how many are. Open
@@ -590,9 +601,13 @@ internal moulinet going all the way round from the elbow, inside the arm and in 
 of the body, before the hand pushes forward into the cut on the head, B's circular cut
 made the same way, and each cut of the exercise level and edge first on the outside of
 the glove or the raised forearm, with no blade going into an arm and the blades
-passing each other, never through each other), and the published files (only relative links to
+passing each other, never through each other), the pair exercises made from the 1906
+book (the cuts and their order held to the table in the translation, the photographed
+ones to the captions, each invitation outside the line, and every cut edge first on
+the part it is named for, with no blade going into a body or through the other blade
+at any moment), and the published files (only relative links to
 files that exist, no outside requests, every element the scripts need, and the
-licences of what is bundled). Fifty-three more run in a real browser: headless
+licences of what is bundled). Fifty-four more run in a real browser: headless
 Chrome or Chromium loads the page, then a driver page works every control of
 every tab and mode, with hostile input among it, and checks the result, down to
 the page opening paused, the stage turned in its mirror, the camera on the side
@@ -607,7 +622,7 @@ WebGL turned off, where the stick figures stand in and the note says why. They
 need Chrome or Chromium on your `PATH`, or `CHROME_BIN` pointing at one, and are
 skipped without it.
 
-The practice library lists only the drills from the classes. The five scenes it used
+Live knowledge's practice library lists only the drills from the classes. The five scenes it used
 to list, an advance, lunge and head cut, a chest cut parried in 3, a head attack
 parried in 5, a cut at the face met with face protection, and the moulinet, stay in
 `tests/retired-scenes.js` as test data: they are the longest runs of poses the
@@ -650,7 +665,7 @@ Project layout:
 - `site/models/`: the bodies, with their licence; `site/vendor/`: three.js, with its licence
 - `site/fonts/`: Inter and JetBrains Mono, with their licences
 - `scripts/serve.js`: the local server; `scripts/bake-fencers.js`: the bodies from MakeHuman's files; `scripts/protect-repo.sh`: repository settings
-- `sources/kardvivas-1906/`: the translation of the base chapters of a Hungarian sabre book of 1906, with its glossary and figures, which the last twelve base postures are taken from (not part of the published site, except for the twelve photographs the page shows, copied into `site/img/kardvivas-1906/`)
+- `sources/kardvivas-1906/`: the translation of the first three chapters of a Hungarian sabre book of 1906, with its glossary and figures; the last twelve base postures are taken from the first two, and the pair exercises from the third (not part of the published site, except for the twelve photographs the page shows, copied into `site/img/kardvivas-1906/`)
 - `tests/`
 
 ## Publishing

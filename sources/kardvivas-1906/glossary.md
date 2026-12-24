@@ -1,6 +1,6 @@
 # Glossary — *Kardvívás* (Leszák Károly, 1906)
 
-Hungarian terms of the book and the English used in the translation, for the part translated so far (Foreword to §16). The translation is the authority; this page is an index and quick reference. Where a table restates the text, the § reference says where to check it.
+Hungarian terms of the book and the English used in the translation, for the part translated so far (Foreword to §26). The translation is the authority; this page is an index and quick reference. Where a table restates the text, the § reference says where to check it.
 
 **How the English words were chosen**
 
@@ -48,6 +48,22 @@ Tierce is in the 6th attitude and quarte in the 5th (§11).
 
 ---
 
+## The pair exercises of Chapter III at a glance
+
+The master gives an invitation (§19) or binds the pupil's blade (§22); the pupil answers. The table restates the examples of §§20–26, in the order of the print. In the columns of cuts each entry is a cut at that target.
+
+| Position | Protects (§12) | At the invitation: simple thrust (§20) | At the invitation: direct cut (§21) | From the bind: disengage thrust (§23) | From the bind: disengage cut (§24) | From the bind: swung cut (§25) | From the bind: angle cut, coupé (§26) |
+|---|---|---|---|---|---|---|---|
+| **Tierce** | outer upper openings | inside | side, head, inner face, chest, belly | inside | arm (inside), outer face †, arm (below), side | inner face, chest, belly, side | head, outer face †, arm (inside) |
+| **Seconde** | outer lower openings | above | arm (above), outer face, head, chest | above | arm above, outer face, head | head, inner face, chest | side †, thrust below †† |
+| **Prime** | inner lower openings | below | side, arm (below), outer face, inner face | below | arm (below), side | side, outer face, arm | belly †, chest |
+| **Quarte** | inner upper openings | outside | arm, outer face, head | outside | arm (outside), outer face | outer face | head, inner face †, outer face, arm (above) |
+| **Quinte** | the head | below | side, belly, chest, inner face | below | arm (below), side | side, inner face, chest, belly | — |
+
+† As printed, though the target lies wholly among the openings that §12 says the position protects. †† As printed, though the other thrusts at seconde go above. See the notes in §§24 and 26.
+
+---
+
 ## Terms
 
 ### The sabre
@@ -62,6 +78,7 @@ Tierce is in the 6th attitude and quarte in the 5th (§11).
 | a penge erőse | the strong of the blade | nearest the basket; parries only |
 | a penge közepe | the middle of the blade | cut and parry |
 | a penge gyengéje | the weak of the blade | with the point: cut and thrust |
+| kardkosár | basket | the same as *kosár* (§§17, 24, 26) |
 | hegy | point | |
 | él | edge | |
 | fokél | back edge | the back of the weak of the blade; used for blade attacks (*pengetámadás*) |
@@ -79,6 +96,14 @@ Tierce is in the 6th attitude and quarte in the 5th (§11).
 | középvonal / alsó vonal / felső vonal | middle / low / high line | point at shoulder height inside the fencing line / below / above |
 | a vonalon kívül; a vonalból kijebb | outside the line; farther out of the line | §11; §12 |
 | képzelt ellenfél | imaginary opponent | |
+| vívótávolság | fencing distance | between the toes of the two right feet, in the fencing stance (§17) |
+| közép vívótávolság | middle fencing distance | the opponent is reached with a lunge |
+| nagy vívótávolság | long fencing distance | literally "large"; reached only with a step forward and a lunge |
+| kis vívótávolság | short fencing distance | literally "small"; reached without a lunge |
+| zárt vívótávolság | closed fencing distance | the baskets touch |
+| vívótávolságon kívül | outside fencing distance | farther apart than the long distance |
+| belül / kívül | inside / outside | where a thrust arrives, or the side of the arm a cut lands on (§§20–26) |
+| fölül / alul | above / below | the same |
 | tompaszög / hegyesszög | obtuse angle / acute angle | |
 | homorítás | arching (the back) | §10 |
 | lábhossz | foot-length | two foot-lengths for the right foot's place (§13) |
@@ -116,7 +141,7 @@ The parts of the opponent's body above the hip that may be attacked (§9).
 
 In the first and second lists, "arm" translates *kar* qualified by a region word; it is not necessarily the anatomical upper arm or forearm (see the note in §9).
 
-### Swings, cuts and parries
+### Swings, cuts, thrusts, parries and binds
 
 | Hungarian | English | Note |
 |---|---|---|
@@ -140,7 +165,25 @@ In the first and second lists, "arm" translates *kar* qualified by a region word
 | hárítás; védés | parry; defence | *védés* appears as a synonym in a chapter title |
 | engedő hárítás | yielding parry | septime (§11) |
 | kisegítő hárítás | auxiliary parry | low tierce, low quarte, sixte, septime (§11) |
-| meghívás (invito) | invitation | the same hold as a sabre position but with the point outside the line, giving the opponent an opening on purpose (§19, p. 21) |
+| meghívás (invito) | invitation | the same hold as a sabre position but with the point outside the line, giving the opponent an opening on purpose (§19) |
+| egyszerű szúrás | simple thrust | arm extended, 2nd attitude, fist at shoulder height, point between armpit and hip; then lean, then lunge (§20) |
+| közvetlen vágás | direct cut | at an invitation, with a circular swing or "by the short way" (§21) |
+| egyenes vágás | straight cut | the direct cut "by the short way": the arm bends slightly, the point describes a very small arc (§21); not the short swing of §10 |
+| kar vágás: fölül, alul, belül, kívül | cut at the arm: above, below, inside, outside | §§21–26 |
+| kötés | bind | pushing the opponent's blade out of the line with ours, which comes into an invitation; strong against weak (§22) |
+| saját kötés / ellenfél kötése | our own bind / the opponent's bind | who does the pushing (§22) |
+| egyszerű kötés, ellenkötés, félellenkötés | simple bind, counter-bind, half-counter-bind | by the path of the arm and sabre; described in §27 |
+| váltókötés ‡ | disengage bind | described in §27 |
+| visszakötés ‡ | return bind | described in §27 |
+| váltószúrás (cavazione) | disengage thrust | only from the opponent's bind: the point passes in a spiral to the other side of the opponent's arm (§23) |
+| váltóvágás | disengage cut | only from the opponent's bind: round the basket to the other side of the blade (§24) |
+| lendített vágás | swung cut | like the disengage cut, in a larger arc (§25) |
+| szögvágás (kupé) | angle cut (coupé) | the short-swung cut, but from the opponent's bind: across the blade at an acute angle (§26) |
+| kötött szúrás ‡ | bound thrust | §28 |
+| kitérő szúrás / kitérő vágás (cavazione in's tempó) ‡ | evading thrust / evading cut | §50 d) |
+| visszavágás | riposte | named in §17; §§44–45 |
+
+‡ Provisional: the section that describes it is not yet translated.
 
 ### Foot and body movements (§14)
 
@@ -165,8 +208,9 @@ In the first and second lists, "arm" translates *kar* qualified by a region word
 | oktató | instructor | |
 | csapattiszt | troop officer | officer serving with the troops |
 | iskolavívás | school fencing | set exercises, as in a lesson |
+| tisztelgés | salute | §18 |
 | szabad vívás | free fencing | |
-| mester–tanítvány módszer | master–pupil method | Chapter III |
+| mester–tanítvány módszer | master–pupil method | one of the pair acts as master and stands comfortably, with extended knees; the other fences (Chapter III) |
 | vezényszó | command | |
 | pont | section | cited as § |
 
@@ -182,7 +226,7 @@ Executive words are in italics, as in the print.
 | Pihenj! | *At ease!* | §7, §12, §15 |
 | Vívni állás! | Fencing *stance!* | §13 |
 | Terc-állás! (Szekond-, Prím-, Kvárt-, Kvint-) | Tierce *position!* (Seconde, Prime, Quarte, Quinte) | §15 |
-| Állás! | *Position!* — return to the stance or position the exercise started from | §14.4, §15, §16 |
+| Állás! | *Position!* — return to the stance or position the exercise started from; from Chapter III on always the tierce position (§20) | §14.4, §15, §16, §18, §§20–21 |
 | Terc-egy! (Szekond-, Prím-, Kvárt-, Kvint-) | Tierce – *one!* — parry swing into the named position | §12 A |
 | Ellenterc-egy! (…szekond, …prím, …kvárt, …kvint) | Counter-tierce – *one!* | §12 B |
 | Fél-ellenkvint-egy! (…prím, …szekond, …kvárt) | Half-counter-quinte – *one!* — the name is the position the sabre ends in | §12 C |
@@ -205,6 +249,11 @@ Executive words are in italics, as in the print.
 | Hátra-, szekond- és fejvágás-egy! | Back, seconde and head cut – *one!* | §16 |
 | Ellenkvint- és oldalvágás-egy! | Counter-quinte and side cut – *one!* | §16 |
 | Félellen-kvárt-, hátra- és fejvágás-egy! | Half-counter-quarte, back and head cut – *one!* | §16 |
+| Előre és szúrás! / Hátra és szúrás! | Forward and thrust! / Back and thrust! | §20 |
+| Szekond, hátra és szúrás! / Kvint, előre és szúrás! | Seconde, back and thrust! / Quinte, forward and thrust! | §20 |
+| Előre és hasvágás-egy! (fejvágás-, oldalvágás-) | Forward and belly cut – *one!* (head cut, side cut) | §21 |
+| Alapállás-pihenj! | Basic stance – *at ease!* | §21 |
+| kupé | coupé — commanded instead of "angle cut" | §26 |
 
 ---
 
@@ -214,12 +263,14 @@ The book keeps several Italian, French and German words in brackets. They are qu
 
 | As printed | Standard form | In the text |
 |---|---|---|
-| kupé | *coupé* (French) | the short swing (§10); also the title of §26 (angle cut) |
+| kupé | *coupé* (French) | the short swing (§10); the angle cut, which is the same movement from a bind (§26) |
 | invito | *invito* (Italian) | invitation (§12, §19) |
+| cavazione | *cavazione* (Italian) | the disengage thrust (§§20, 23) |
+| cavazione in's tempó (tempo) | *cavazione in tempo* (Italian), with the German *ins* | the evading thrust and cut (§§20, 21) |
 | contro | *contro* (Italian) | "counter-" (§12 B) |
 | patinando | *pattinando* (Italian) | forward and lunge (§14.9) |
 | ballestra | *balestra* (Italian) | jump forward and lunge (§14.12) |
 | radoppió | *raddoppio* (Italian) | the double lunge (§14.8) |
 | passatto sotto | *passata sotto* (Italian) | named, with the stop thrust, as an action for which the backward lunge serves (§14.5) |
 
-The foreign terms in the titles of §§23–61 (*cavazione, filo, deviamento, battuta, sforzo, appuntata, contratempó, Rimessen, riposten, assaut, ambó*) are listed in the [contents](en/00-front-matter.md).
+The foreign terms in the titles of §§28–61 (*filo, deviamento, battuta, sforzo, appuntata, contratempó, Rimessen, riposten, assaut, ambó*) are listed in the [contents](en/00-front-matter.md).

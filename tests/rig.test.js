@@ -1,24 +1,19 @@
 // The 3D figures: the bodies baked from MakeHuman, and the rig that poses them
 // from a pose's numbers so that they stand where the skeleton does.
 import assert from "node:assert/strict";
-import { readFileSync } from "node:fs";
 import { test } from "node:test";
-import { gunzipSync } from "node:zlib";
 
 import { BONES, GARMENTS, SOURCE, pack } from "../scripts/bake-fencers.js";
 import { Vector3 } from "../site/vendor/three.module.min.js";
 import { readBodies } from "../site/js/bodies.js";
-import { gripFrame, projector, skeleton } from "../site/js/figure.js";
+import { projector, skeleton } from "../site/js/figure.js";
 import { POSES, PRESETS } from "../site/js/library.js";
 import { buildTimeline, poseAt, resolvePose } from "../site/js/phrase.js";
-import { bladeSection, createFigure, poseRig } from "../site/js/rig.js";
+import { poseRig } from "../site/js/rig.js";
+import { DIR, armSurface, bladeOf, bodies, bufferOf, figures, touch } from "./contact.js";
 import { RECORDED_FIRST_DRILL } from "./recorded-drill.js";
 import { RETIRED } from "./retired-scenes.js";
 
-const bufferOf = (bytes) => bytes.buffer.slice(bytes.byteOffset, bytes.byteOffset + bytes.byteLength);
-const bodies = readBodies(bufferOf(gunzipSync(readFileSync(new URL("../site/models/fencers.bin", import.meta.url)))));
-const figures = { A: createFigure(bodies, "A"), B: createFigure(bodies, "B") };
-const DIR = { A: 1, B: -1 };
 const near = (a, b, tolerance, message) => assert.ok(a.distanceTo(b) <= tolerance, `${message}: ${a.distanceTo(b)} cm off`);
 
 // Every scene at 30 moments, and every pose on its own, for both fencers: the scenes the library lists, and the ones it
@@ -200,77 +195,8 @@ test("the body moves smoothly: through every scene, no bone turns more than 25 d
 // The class's drills are kept as they were taught, so where each riposte lands is held here: edge first on A's glove, on
 // the outside or underneath, with no blade going into an arm on the way. All three open with the cut as it was recorded in
 // the Creator, as a corrected version of what the page had, and that is held to the recording, with no blade going into an
-// arm in it either. The blades are measured as they are drawn: the edge and the back of each as far either side of its
-// middle as the blade is wide there, and the glove and sleeve as the body is skinned.
-
-// The sword arm's glove and sleeve below the elbow, skinned as the page draws them, on the piste, each point with the
-// way the surface faces there.
-const SWORD_ARM = /^(lowerarm|wrist|finger).*\.L$/;
-function armSurface(who, p) {
-  const { q, at } = poseRig(figures[who].rig, p);
-  const { heads, position, garment } = bodies.figures[who];
-  const normal = figures[who].mesh.geometry.getAttribute("normal").array;
-  const worn = new Set(["glove", "jacket"].map((g) => bodies.garments.indexOf(g)));
-  const out = [];
-  for (let v = 0; v < bodies.vertices; v++) {
-    if (!worn.has(garment[v]) || !SWORD_ARM.test(bodies.bones[bodies.skinIndex[4 * v]].name)) continue;
-    const P = new Vector3();
-    const N = new Vector3();
-    for (let j = 0; j < 4; j++) {
-      const w = bodies.skinWeight[4 * v + j] / 255;
-      if (!w) continue;
-      const b = bodies.skinIndex[4 * v + j];
-      P.add(new Vector3(position[3 * v] - heads[b][0], position[3 * v + 1] - heads[b][1], position[3 * v + 2] - heads[b][2]).applyQuaternion(q[b]).add(at[b]).multiplyScalar(w));
-      N.add(new Vector3(normal[3 * v], normal[3 * v + 1], normal[3 * v + 2]).applyQuaternion(q[b]).multiplyScalar(w));
-    }
-    const d = DIR[who];
-    out.push({ p: new Vector3(p.x + d * P.x, P.y, d * P.z), n: new Vector3(d * N.x, N.y, d * N.z).normalize(), glove: bodies.garments[garment[v]] === "glove" });
-  }
-  return out;
-}
-
-// A blade as the page draws it, on the piste: its middle k cm out from the hand, its edge and its back, and the way the
-// edge faces; moved with a hand that falls short.
-function bladeOf(who, p) {
-  const J = skeleton(p);
-  const { short } = poseRig(figures[who].rig, p);
-  const d = DIR[who];
-  const G = gripFrame(J);
-  const middle = (k) => {
-    const q = J.at(k);
-    return new Vector3(p.x + d * (q[0] + short.x), q[1] + short.y, d * (q[2] + short.z));
-  };
-  const edge = new Vector3(d * G.e[0], G.e[1], d * G.e[2]);
-  const along = (k, y) => middle(k).addScaledVector(edge, y);
-  return { middle, edge, edgeAt: (k) => along(k, bladeSection(k).edge), backAt: (k) => along(k, bladeSection(k).back) };
-}
-
-// Where a blade comes nearest a sword arm: how far its edge is from the surface (negative inside it), which way the
-// surface faces there, how far out along the blade, and whether that is the glove; and the deepest any part goes.
-function touch(blade, arm) {
-  const lo = new Vector3(Infinity, Infinity, Infinity);
-  const hi = new Vector3(-Infinity, -Infinity, -Infinity);
-  for (const s of arm) [lo.min(s.p), hi.max(s.p)];
-  lo.subScalar(4);
-  hi.addScalar(4);
-  let edge = null;
-  let deepest = Infinity;
-  for (let k = 3; k <= 88; k += 1) {
-    for (const [line, x] of [["edge", blade.edgeAt(k)], ["middle", blade.middle(k)], ["back", blade.backAt(k)]]) {
-      if (x.x < lo.x || x.y < lo.y || x.z < lo.z || x.x > hi.x || x.y > hi.y || x.z > hi.z) continue;
-      let near = null;
-      let nd = Infinity;
-      for (const s of arm) {
-        const d = x.distanceToSquared(s.p);
-        if (d < nd) [nd, near] = [d, s];
-      }
-      const signed = x.clone().sub(near.p).dot(near.n);
-      if (nd < 16) deepest = Math.min(deepest, signed);
-      if (line === "edge" && (!edge || nd < edge.nd)) edge = { nd, k, signed, n: near.n, glove: near.glove };
-    }
-  }
-  return { edge, deepest };
-}
+// arm in it either. The blades are measured as they are drawn (contact.js): the edge and the back of each as far either side
+// of its middle as the blade is wide there, and the glove and sleeve as the body is skinned.
 
 // The drills that go on from the cut to a riposte; the first stops with the cut, which is held below.
 const CLASS_DRILLS = {

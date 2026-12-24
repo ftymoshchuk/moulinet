@@ -21,11 +21,14 @@ import { JOINTS, POSE_NAMES, POSES, PRESETS } from "../site/js/library.js";
 import { buildTimeline, parsePhrase, resolvePose } from "../site/js/phrase.js";
 import { POSTURE_JOINTS, numbersText } from "../site/js/postures.js";
 import { recordNote } from "../site/js/record.js";
+import { sceneSummary } from "../site/js/scenes.js";
 import { siteHandler } from "../scripts/serve.js";
 
 const run = promisify(execFile);
 const BROWSERS = ["google-chrome", "google-chrome-stable", "chromium", "chromium-browser"];
 const DRIVER = readFileSync(new URL("./drive.html", import.meta.url));
+// The scenes of each section's practice library. The page opens on live knowledge's, which are the first.
+const [LIVE_SCENES, BOOK_SCENES] = ["live", "book"].map((id) => PRESETS.filter(({ section }) => section === id));
 
 function findBrowser() {
   if (process.env.CHROME_BIN) return process.env.CHROME_BIN;
@@ -122,7 +125,7 @@ test("in a browser, the page opens on the practice library and builds its contro
   assert.equal(count(/class="mode-button"/g), 3, "tabs");
   assert.match(dom, /<button[^>]*data-tab="live"[^>]*aria-pressed="true"[^>]*>Live knowledge</);
   assert.match(dom, /<button[^>]*data-mode="library"[^>]*aria-pressed="true"[^>]*>Practice library</);
-  assert.equal(count(/class="scene-button"/g), PRESETS.length, "scenes in the library");
+  assert.equal(count(/class="scene-button"/g), LIVE_SCENES.length, "scenes in the library");
   assert.match(dom, /id="scene-title"[^>]*>Light cut on the blade, riposte to the top of the glove</);
   assert.equal(count(/class="step-button"/g), 8, "step buttons");
   assert.equal(count(/class="pose-button"/g), Object.keys(POSE_NAMES).length, "pose buttons");
@@ -260,8 +263,10 @@ test("in a browser, a scene is looked at with its whole blades in view, and the 
   // The box is worked out for the camera at 0 and goes round with it. The scenes start on the other side of the piste, facing
   // B, at 180 from the angle each one gives, so their box is across the page; the postures start at 0 and are turned a little,
   // as they always were.
-  assert.equal(seen.sceneViews.length, PRESETS.length);
-  PRESETS.forEach(({ phrase }, i) => lookedAt(seen.sceneViews[i], frameFrom(frameOf(buildTimeline(phrase)), phrase.camera + 180), phrase.name));
+  assert.equal(seen.sceneViews.length, LIVE_SCENES.length);
+  LIVE_SCENES.forEach(({ phrase }, i) => lookedAt(seen.sceneViews[i], frameFrom(frameOf(buildTimeline(phrase)), phrase.camera + 180), phrase.name));
+  assert.equal(seen.bookScenes.length, BOOK_SCENES.length);
+  BOOK_SCENES.forEach(({ phrase }, i) => lookedAt(seen.bookScenes[i].view, frameFrom(frameOf(buildTimeline(phrase)), phrase.camera + 180), phrase.name));
   lookedAt(seen.baseView, frameFrom(frameOf(buildTimeline(basePhrase("live")), BASE_BLADE), BASE_CAMERA), "the postures");
   lookedAt(seen.creatorView, frameFrom(DEFAULT_FRAME, 180), "the Creator");
 
@@ -343,17 +348,35 @@ test("in a browser, the base postures of live knowledge show one fencer, not a p
   assert.deepEqual(seen.baseKept, { count: `05 / ${two(live.length)}`, label: "Blade up" });
 });
 
-test("in a browser, book knowledge opens on the book's postures with no switch to scenes, and each tab keeps its place", { skip, timeout: 120_000 }, async () => {
+test("in a browser, book knowledge opens on the pair exercises made from the book, each saying where in the book it is, and has no saved scenes", { skip, timeout: 120_000 }, async () => {
+  const { seen } = await drive();
+  assert.deepEqual(seen.bookLibrary, {
+    chosen: ["library"],
+    panels: ["library", "stage", "detail", "notes"],
+    controls: CONTROLS,
+    tabs: ["book"],
+    switchShown: true,
+    title: BOOK_SCENES[0].phrase.name,
+    saved: 0,
+    savedSays: "The scenes you save are in the practice library of Live knowledge.",
+  });
+  assert.deepEqual(
+    seen.bookScenes.map(({ view, ...scene }) => scene),
+    BOOK_SCENES.map(({ phrase }) => ({ title: phrase.name, card: sceneSummary(phrase), source: "Book", event: phrase.event, note: phrase.note, play: "Play", count: `01 / ${two(phrase.steps.length)}` })),
+  );
+});
+
+test("in a browser, the book's postures are behind its switch, with the book's photographs, and each tab keeps its place", { skip, timeout: 120_000 }, async () => {
   const { seen } = await drive();
   const book = basesOf("book");
   const live = basesOf("live");
-  // The book's section has no scenes, so there is nothing to choose between, and the postures are what shows.
+  // The postures are one side of the switch, and the exercises the other.
   assert.deepEqual(seen.bookShows, {
     chosen: ["base"],
     panels: ["bases", "stage", "detail", "figures", "notes"],
     controls: ["[data-toggle=ink]", "[data-toggle=closeUp]", "#camera"],
     tabs: ["book"],
-    switchShown: false,
+    switchShown: true,
   });
   assert.deepEqual(seen.bookStage, {
     label: POSE_NAMES[book[0].pose],
@@ -377,8 +400,10 @@ test("in a browser, book knowledge opens on the book's postures with no switch t
   assert.deepEqual(seen.bookKept, { count: `04 / ${two(book.length)}`, label: POSE_NAMES[book[3].pose], tabs: ["book"] });
   assert.deepEqual(seen.liveKept, { count: `05 / ${two(live.length)}`, label: "Blade up", tabs: ["live"], switchShown: true, chosen: ["base"] });
   // The switch brings live knowledge's scenes back, all of them and only its own.
-  assert.deepEqual(seen.liveLibrary, { tabs: ["live"], cards: PRESETS.filter(({ section }) => section === "live").length, chosen: ["library"] });
-  assert.deepEqual(seen.liveLibraryKept, { tabs: ["live"], chosen: ["library"], title: PRESETS[0].phrase.name });
+  assert.deepEqual(seen.liveLibrary, { tabs: ["live"], cards: LIVE_SCENES.length, chosen: ["library"] });
+  // And each section goes back to the scene it had on stage: the book to its third, live knowledge to its second.
+  assert.deepEqual(seen.bookLibraryKept, { tabs: ["book"], chosen: ["library"], title: BOOK_SCENES[2].phrase.name });
+  assert.deepEqual(seen.liveLibraryKept, { tabs: ["live"], chosen: ["library"], title: LIVE_SCENES[1].phrase.name });
 });
 
 test("in a browser, the Creator edits a copy of a scene the way the page always has", { skip, timeout: 120_000 }, async () => {
@@ -546,7 +571,7 @@ test("in a browser, scenes are saved on this device, listed in the library with 
   assert.deepEqual(seen.kept, { event: "Kept while away", count: "02 / 02", showing: ["stage", "scene", "phrase", "step", "adjust", "poses"] }, "the Creator is as it was left");
 
   const card = "Lunge to the headPair · 2 steps · 0.8 sClub night, October";
-  assert.deepEqual(seen.listed, { saved: [card, card], builtIn: PRESETS.length, emptyHidden: true, pressed: 1 });
+  assert.deepEqual(seen.listed, { saved: [card, card], builtIn: LIVE_SCENES.length, emptyHidden: true, pressed: 1 });
   assert.deepEqual(seen.savedDetail, {
     title: "Lunge to the head",
     kind: "Saved on this device",
@@ -563,7 +588,7 @@ test("in a browser, scenes are saved on this device, listed in the library with 
     count: "01 / 02",
     camera: "33",
     // The first saved card comes after the built-in scenes.
-    saved: PRESETS.length,
+    saved: LIVE_SCENES.length,
   });
 
   // What is stored is not to be trusted: the link that is a script is no link, and markup is only words.
@@ -589,7 +614,7 @@ test("in a browser, scenes are saved on this device, listed in the library with 
 
   assert.deepEqual(seen.deleteDeclined, { cards: 3, asked: 'Delete "<b>Evil</b>" from this device?' });
   assert.deepEqual(seen.deleted, { cards: 2, stored: 3, title: PRESETS[0].phrase.name, focus: "library" });
-  assert.deepEqual(seen.allDeleted, { cards: 0, stored: 1, emptyShown: true, builtIn: PRESETS.length }, "all that is left is the entry it cannot show");
+  assert.deepEqual(seen.allDeleted, { cards: 0, stored: 1, emptyShown: true, builtIn: LIVE_SCENES.length }, "all that is left is the entry it cannot show");
   assert.deepEqual(seen.elsewhere, { cards: 0, title: PRESETS[0].phrase.name }, "a scene deleted in another tab leaves this one's list");
   const replace = "The scene in the Creator has changes that are not saved. Replace it?";
   assert.deepEqual(seen.asked, [replace, replace, replace, replace, replace, 'Delete "<b>Evil</b>" from this device?', 'Delete "<b>Evil</b>" from this device?', 'Delete "Lunge to the head" from this device?', 'Delete "Lunge to the head" from this device?']);

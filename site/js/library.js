@@ -233,6 +233,146 @@ const cutAgain = () => [
 ];
 const backInGuard = (ms) => ({ label: "Both back in guard", ms, hold: 500, A: inGuard(0), B: inGuard(B_AT) });
 
+// The pair exercises from the book: the direct cuts at the five invitations, §21 of Leszák Károly's Kardvívás (1906), in
+// the translation in sources/kardvivas-1906. The book's table gives an invitation to the master and a row of cuts to the
+// pupil, and each scene here is one row, with its cuts in the order the book lists them. A is the pupil and B the master.
+//
+// An invitation is the sabre position of the same name with the point outside the line (§19), so it is set over the
+// position's pose. The arm is held as the book's photographs of the invitations have it (Figs. 18 to 23): further out than
+// in the position for seconde, prime and quinte.
+//
+// The pupil starts in tierce position, at the distance from which the lunge reaches, and makes each cut the short way, the
+// book's "straight cut": the arm bends a little and the point goes a little out of the line, away from the side it will
+// cut from; the arm goes out, and the body after it; and the lunge lands the cut. "Position!" brings the pupil back to
+// tierce. `bend` is the first of these, `cut` the last, and `from` how far the blade is off it, up and to the side, as the
+// arm goes out. A cut that lands from the outside is taken off the way it came (`off`), or the blade would drag through the
+// body on the way back; from under an arm the pupil draws back low first (`low`).
+//
+// The hand is as the book has it at the end of the swing to each target (§10): the edge down for the head, out to the right
+// for the outer face, up and to the right for the side, down and to the left for the chest, and for the belly, which the
+// book gives no swing of its own, as for the chest. To the inner face it is turned a step further than the book's, to the
+// fourth, so that the edge lands flat on the cheek. The arm is a target the book names without saying how the hand is: from
+// above the edge is down and out, from below up and out, and at quarte, where the book gives no side, the cut lands on the outside.
+// The arm below and the arm above are nearer than the body, so the lunge for them is a short one.
+//
+// The master's body stands the same at every invitation, so each cut is the same wherever it is made. Every one lands
+// edge first on what it is named for, and no blade goes through an arm, a body or the other blade on the way there or back.
+const BOOK = "Book";
+const MASTER_AT = 300;
+const LUNGE = { hipX: 83.1, hipY: 54.6, footF: 133 };
+const SHORT_LUNGE = { hipX: 60, hipY: 67, footF: 106 };
+// The arm goes out first: the hips follow it forward, and the front foot has not left yet.
+const REACHING = { hipX: 50, hipY: 73, footF: POSES.guard.footF };
+const pupil = (adj) => (adj ? { pose: "tierce", x: 0, adj } : { pose: "tierce", x: 0 });
+const INVITATIONS = {
+  tierce: { arm: -32, fore: 6, blade: 40, yaw: -24 },
+  seconde: { arm: -30, fore: 12, blade: -14, yaw: -26 },
+  prime: { arm: -30, armYaw: 20, fore: 14, foreYaw: 26, blade: -55, yaw: 40 },
+  quarte: { yaw: 50 },
+  quinte: { arm: -20, fore: 66, blade: 20, yaw: 66 },
+};
+// From prime position the forearm, upright in front of the chest, comes down as the hand goes forward, and the blade hangs
+// all the while: the hand goes round by the left on the way, there and back, or the wrist would have to bend too far.
+const PRIME_ON_THE_WAY = { arm: -70, armYaw: 16, fore: 58, foreYaw: 68, blade: -37, yaw: 40 };
+const master = (invitation, adj) => (adj ? { pose: invitation, x: MASTER_AT, adj } : { pose: invitation, x: MASTER_AT });
+const DIRECT_CUTS = {
+  head: {
+    at: "the head",
+    bend: { arm: -46, fore: 16, blade: 50, hand: 0 },
+    from: [26, 0],
+    cut: { ...LUNGE, lean: 12, turn: 77, arm: 20, armYaw: 1, fore: 20, foreYaw: 2, blade: 28, yaw: 3, hand: 0 },
+  },
+  outerFace: {
+    at: "the outer face",
+    bend: { arm: -46, fore: 16, blade: 38, yaw: 14, hand: -90 },
+    from: [6, 16],
+    cut: { ...LUNGE, lean: 5, turn: 72, arm: 15, fore: 15, blade: 15, yaw: 8, hand: -90 },
+    off: [6, 16],
+  },
+  innerFace: {
+    at: "the inner face",
+    bend: { arm: -40, fore: 5, blade: 23, yaw: -4, hand: 45 },
+    from: [-10, -6],
+    cut: { ...LUNGE, lean: 10, turn: 69, arm: 12, armYaw: 2, fore: 16, foreYaw: 3, blade: 25, yaw: -3, hand: 90 },
+  },
+  chest: {
+    at: "the chest",
+    bend: { arm: -46, fore: 14, blade: 32, yaw: -14, hand: 45 },
+    from: [10, -14],
+    cut: { ...LUNGE, lean: 14, turn: 65, arm: 2, fore: 6, foreYaw: 1, blade: 17, yaw: -4, hand: 45 },
+  },
+  belly: {
+    at: "the belly",
+    bend: { arm: -46, fore: 16, blade: 30, yaw: -14, hand: 45 },
+    from: [8, -14],
+    cut: { ...LUNGE, lean: 12, turn: 63, arm: 0, fore: 1, foreYaw: -5, blade: -7, yaw: -4, hand: 45 },
+  },
+  side: {
+    at: "the side",
+    bend: { arm: -50, fore: 20, blade: 7, yaw: 1, hand: -90 },
+    from: [-22, 9],
+    cut: { ...LUNGE, lean: 9, turn: 72, arm: -2, armYaw: 3, fore: 4, foreYaw: 5, blade: -2, yaw: 11, hand: -135 },
+    low: { hipX: 46, hipY: 74, footF: 100, lean: 2, turn: 72, arm: -46, armYaw: 3, fore: -5, foreYaw: 5, blade: -10, yaw: 9, hand: -90 },
+  },
+  armAbove: {
+    at: "the arm, from above",
+    bend: { arm: -46, fore: 16, blade: 50, yaw: 6, hand: -45 },
+    from: [22, 0],
+    cut: { ...SHORT_LUNGE, lean: 14, turn: 69, arm: 8, armYaw: 2, fore: 9, foreYaw: 2, blade: 6, yaw: 16, hand: -45 },
+  },
+  armBelow: {
+    at: "the arm, from below",
+    bend: { arm: -62, fore: 17, blade: 24, yaw: 12, hand: -90 },
+    from: [-4, 15],
+    cut: { ...SHORT_LUNGE, lean: 9, turn: 71, arm: -15, armYaw: 4, fore: -14, foreYaw: 5, blade: 11, yaw: 2, hand: -135 },
+    off: [0, 15],
+  },
+  armOutside: {
+    at: "the arm, on the outside",
+    bend: { arm: -46, fore: 16, blade: 30, yaw: 14, hand: -90 },
+    from: [4, 16],
+    cut: { ...LUNGE, lean: 11, turn: 65, arm: -7, armYaw: 3, fore: -6, foreYaw: 3, blade: 2, yaw: 21, hand: -90 },
+    off: [4, 16],
+  },
+};
+const besideCut = (cut, [up, aside]) => ({ ...cut, blade: cut.blade + up, yaw: cut.yaw + aside });
+// One cut of a row, `[name, figure]` with the number of the book's photograph of it, if it has one.
+const directCut = ([name, figure]) => {
+  const { at, bend, from, cut, off, low } = DIRECT_CUTS[name];
+  const steps = [
+    { label: "A bends the arm a little, the point just out of the line", ms: 180, A: pupil(bend) },
+    { label: `The arm goes out toward ${at}, and the body after it`, ms: 170, A: pupil({ ...besideCut(cut, from), ...REACHING, lean: Math.round(cut.lean / 2) }) },
+    { label: `A lunges: cut to ${at}${figure ? ` (the book's Fig. ${figure})` : ""}`, ms: 200, hold: 600, ease: "snap", A: pupil(cut) },
+  ];
+  if (off) steps.push({ label: "A takes the blade off", ms: 130, A: pupil(besideCut(cut, off)) });
+  if (low) steps.push({ label: "A draws back low, the blade out from under the arm", ms: 240, A: pupil(low) });
+  return [...steps, { label: "“Position!” A is back in tierce position", ms: low ? 330 : 450, hold: 250, A: pupil() }];
+};
+const atInvitation = (invitation, pages, cuts, note) => {
+  // How long the move into the invitation and back out of it takes, and the step it goes through where it has one.
+  const ms = invitation === "prime" ? 220 : 380;
+  const onTheWay = (label) => (invitation === "prime" ? [{ label, ms, B: master("prime", PRIME_ON_THE_WAY) }] : []);
+  return {
+    id: `book-direct-cuts-${invitation}`,
+    section: "book",
+    phrase: {
+      name: `Direct cuts at the ${invitation} invitation`,
+      source: BOOK,
+      event: `Leszák Károly, Kardvívás (1906), §21, ${pages}`,
+      note,
+      camera: 0,
+      steps: [
+        { label: `A in tierce position, B in ${invitation} position, a lunge apart`, hold: 500, A: pupil(), B: master(invitation) },
+        ...onTheWay("B takes the hand out in front"),
+        { label: "B gives the invitation: the point goes outside the line", ms, hold: 400, B: master(invitation, INVITATIONS[invitation]) },
+        ...cuts.flatMap(directCut),
+        ...onTheWay("B takes the hand back"),
+        { label: `B is back in ${invitation} position`, ms, hold: 400, B: master(invitation) },
+      ],
+    },
+  };
+};
+
 // A phrase is a list of steps. Each step moves into its poses over `ms`, then
 // holds them for `hold`; a fencer a step leaves out keeps the previous spec. A
 // step with no hold is passed through: the body runs on through it without
@@ -252,10 +392,11 @@ export const SECTIONS = [
 ];
 
 // These are the scenes the practice library starts with, each in a `section` of
-// the page. It lists only what was learned live: the drills from the classes, each
-// saying which class, as a scene may with a `source`, the kind of learning it
-// comes from, an `event`, where it was noted, and a `reference` link. No scene is
-// made from the book yet, so the book's section has only its postures.
+// the page. Live knowledge has what was learned live: the drills from the classes,
+// each saying which class, as a scene may with a `source`, the kind of learning it
+// comes from, an `event`, where it was noted, and a `reference` link. Book knowledge
+// has the pair exercises made from the book, each saying which section and pages.
+// The page opens on the first.
 export const PRESETS = [
   {
     id: "class-light-cut-top-of-glove",
@@ -383,6 +524,36 @@ export const PRESETS = [
       ],
     },
   },
+  atInvitation(
+    "tierce",
+    "p. 23",
+    [["side"], ["head"], ["innerFace"], ["chest", 18], ["belly"]],
+    "A is the pupil and B the master. B holds the sabre as in tierce position but with the point out to the side, outside the line: the invitation. A makes the book's five cuts at it in turn, each the short way (the “straight cut”): the arm bends a little, the point leaves the line by a small arc, and the cut goes straight into the opening with the lunge. On “Position!” A is back in tierce position. The book photographs the cut to the chest. It lets the pupil start from any sabre position, and make the cut with a circular swing as well; here A always starts from tierce. How far the arm bends, and the timing, are this page's choice.",
+  ),
+  atInvitation(
+    "seconde",
+    "pp. 23–24",
+    [["armAbove"], ["outerFace"], ["head", 19], ["chest"]],
+    "A is the pupil and B the master. B holds the sabre as in seconde position but with the point out to the side, outside the line, and the arm further out, as in the book's photograph: everything above the arm is open. A makes the book's four cuts at it in turn, each the short way and with the lunge, and is back in tierce position on “Position!”. The cut to the arm comes from above, and the arm is near, so the lunge is a short one; that is this page's choice, and so is the timing. The book photographs the cut to the head.",
+  ),
+  atInvitation(
+    "prime",
+    "p. 24",
+    [["side"], ["armBelow"], ["outerFace"], ["innerFace", 20]],
+    "A is the pupil and B the master. B holds the sabre as in prime position, the point hanging and out to the side, outside the line, with the arm out in front as in the book's photograph: the outside is open, and the face over the hand. A makes the book's four cuts at it in turn, each the short way and with the lunge, and is back in tierce position on “Position!”. The cut to the arm comes from below, and the arm is near, so the lunge is a short one; that is this page's choice, and so is the timing. The book photographs the cut to the inner face.",
+  ),
+  atInvitation(
+    "quarte",
+    "p. 25",
+    [["armOutside"], ["outerFace", 21], ["head"]],
+    "A is the pupil and B the master. B holds the sabre as in quarte position, the point further to the side, outside the line: the outside is open, and the head. A makes the book's three cuts at it in turn, each the short way and with the lunge, and is back in tierce position on “Position!”. The book says only “arm” for the first, not on which side; here it lands on the outside, which quarte leaves open. The timing is this page's choice too. The book photographs the cut to the outer face.",
+  ),
+  atInvitation(
+    "quinte",
+    "pp. 25–26",
+    [["side", 22], ["belly", 23], ["chest"], ["innerFace"]],
+    "A is the pupil and B the master. B holds the sabre as in quinte position, with the hand further forward, as in the book's photographs, and the point outside the line: everything below the arm is open. A makes the book's four cuts at it in turn, each the short way and with the lunge, and is back in tierce position on “Position!”. The book photographs the first two, to the side and to the belly. In the commands it gives for these exercises, a step forward comes before the cut (“Forward and belly cut – one!”); here the two already stand a lunge apart. The timing is this page's choice.",
+  ),
 ];
 
 // The hand positions the books name, by how far the hand is turned (see `hand`
