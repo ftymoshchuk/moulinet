@@ -105,11 +105,13 @@ Points the page does not settle. Keep them open when turning the text into postu
 
 The book dates from 1906, but I have not confirmed the author's dates or the reuse terms of the book, of the OSZK scan or of the figures cropped from it. The scan itself is not kept in the repository; the translation and the figures cropped from it are, so the question is open for them too.
 
-The site publishes twelve of the figures, the photographs of the postures, beside those postures in Book knowledge. They are copies of the files here, kept in `site/img/kardvivas-1906/` (with a note of where they come from), because the Pages workflow deploys only `site/`; `tests/book.test.js` holds each copy to be the same file as the original. The translation, the glossary and the other eleven figures (1, 3 to 6 and 18 to 23) are not published on the site. Settle this before anything more is published: see issue 33 of the repository.
+The site shows all twenty-three figures: in the chapters of Book knowledge, and beside the postures and the pair exercises they are photographs of. They are copies of the files here, kept in `site/img/kardvivas-1906/` (with a note of where they come from), because the Pages workflow deploys only `site/`; `tests/chapters.test.js` holds each copy to be the same file as the original. The owner of the repository asked for them, and for the text of the chapters, with this question still open.
+
+The chapters on the site (`site/js/book.js`) are not the translation. They tell what the book says in the page's own words, with its tables and its words of command. The translation itself and the glossary are not published on the site. The question of the rights is issue 33 of the repository.
 
 ## Figures
 
-[`figures/manifest.json`](figures/manifest.json) lists each figure with its file, section, book and PDF page, printed caption (Hungarian) and English caption, and the crop box. Twelve of them, the photographs of the postures (Fig. 2 and 7 to 17), are copied to `site/img/kardvivas-1906/` for the page to show. Each figure is cut from the single embedded 300 dpi JPEG of its PDF page. To re-create one from a copy of the scan (the file is not in the repository; put it in the folder you run this in), for example Fig. 1, on PDF p. 14:
+[`figures/manifest.json`](figures/manifest.json) lists each figure with its file, section, book and PDF page, printed caption (Hungarian) and English caption, and the crop box. All of them are copied to `site/img/kardvivas-1906/` for the page to show. Each figure is cut from the single embedded 300 dpi JPEG of its PDF page. To re-create one from a copy of the scan (the file is not in the repository; put it in the folder you run this in), for example Fig. 1, on PDF p. 14:
 
 ```bash
 pdfimages -j -f 14 -l 14 17152.pdf pdf14
@@ -140,7 +142,11 @@ What the app chose, where the book leaves it open or the model cannot follow it:
 - For the inner face the hand turns a step beyond the 4th position, so that the edge lands flat on the face.
 - The commands "Forward and …" are not made yet.
 
-The figures are cited by number only. The photographs of this chapter are not copied into the site.
+The steps cite the figures by number, and the page shows the photographs beside each exercise, as printed. In Figs. 19, 21 and 22 the master stands on the left; on the stage the master is always B, on the right.
+
+## The chapters on the page
+
+The Book knowledge tab has the book to read, section by section (`site/js/book.js`): §§1–26, the foreword and the words that open Chapter III. The text is the page's own, short and plain, and tells everything the translation has. What the book leaves open, and the misprints listed above, are in notes of their own, apart from what the book says. `tests/chapters.test.js` holds the sections, their pages, the tables, the words of command and the figures to the translation. A section translated from now on is added there, and the test says so if it is not.
 
 ## Suggested next steps
 

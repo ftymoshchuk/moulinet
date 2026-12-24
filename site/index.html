@@ -16,7 +16,7 @@
     <script type="module" src="js/app.js"></script>
   </head>
   <body>
-    <a class="skip-link" href="#stage-panel">Skip to the stage</a>
+    <a id="skip-link" class="skip-link" href="#stage-panel">Skip to the stage</a>
 
     <header class="masthead">
       <div class="masthead__inner">
@@ -41,20 +41,22 @@
       </noscript>
 
       <!--
-        One stage, three modes, in three tabs. Live knowledge and Book knowledge
-        each have a practice library and base postures of their own, and the
-        Creator is the third tab. A panel with data-modes is shown only in the
-        modes it lists; one without is shown in every mode.
+        One stage, in three tabs. Live knowledge and Book knowledge each have a
+        practice library and base postures of their own, Book knowledge has the
+        book's chapters to read as well, in the stage's place, and the Creator is
+        the third tab. A panel with data-modes is shown only in the modes it
+        lists; the script shows and hides one without.
 
         Three columns: what to pick from, the stage, and what is on it in words.
         The Creator has nothing to pick from, so its stage takes the first two.
       -->
       <main id="main" class="workspace">
         <div class="workspace__list">
-          <!-- Where a section has both scenes and base postures, which of the two to show. -->
-          <div id="view-switch" class="view-switch" role="group" aria-label="What this section shows" data-modes="library base">
+          <!-- Which of its views a section shows: its scenes, its base postures or, where it has a book, the book's chapters. -->
+          <div id="view-switch" class="view-switch" role="group" aria-label="What this section shows" data-modes="library base read">
             <button class="switch-button" type="button" data-mode="library" aria-pressed="true">Practice library</button>
             <button class="switch-button" type="button" data-mode="base" aria-pressed="false">Base postures</button>
+            <button class="switch-button hidden" type="button" data-mode="read" aria-pressed="false">Chapters</button>
           </div>
 
           <section class="panel panel--library" data-modes="library" aria-labelledby="library-title">
@@ -87,10 +89,16 @@
             <div id="base-list" class="base-list"></div>
             <p id="bases-note" class="panel__intro hidden"></p>
           </section>
+
+          <section class="panel panel--chapters hidden" data-modes="read" aria-labelledby="chapters-title">
+            <h2 id="chapters-title" class="panel__title">Chapters</h2>
+            <p class="panel__intro">Leszák Károly's Kardvívás (1906), section by section, in this page's own words. The first three of its thirteen chapters are here.</p>
+            <div id="chapter-list" class="base-list"></div>
+          </section>
         </div>
 
         <div class="workspace__main">
-          <section id="stage-panel" class="panel panel--stage" aria-label="Stage">
+          <section id="stage-panel" class="panel panel--stage" aria-label="Stage" data-modes="library base creator">
             <div class="stage__head">
               <div class="stage__step">
                 <span id="step-count" class="mono stage__count"></span>
@@ -205,7 +213,29 @@
             <input id="timeline" class="timeline" type="range" aria-label="Timeline" min="0" max="1" step="1" value="0" data-modes="library creator" />
 
             <div id="steps" class="steps" role="group" aria-label="Steps" data-modes="library creator"></div>
-            <p id="announcer" class="visually-hidden" role="status"></p>
+          </section>
+
+          <!-- Chapters: one section of the book, with its pictures, and what of it can be seen on the stage. -->
+          <section id="read-panel" class="panel panel--reading hidden" data-modes="read" aria-labelledby="read-title">
+            <div class="reading__head">
+              <p id="read-place" class="mono reading__place"></p>
+              <h2 id="read-title" class="reading__title" tabindex="-1"></h2>
+              <p id="read-hungarian" class="reading__hungarian" lang="hu"></p>
+            </div>
+            <div class="reading">
+              <div class="reading__words">
+                <div id="read-body" class="reading__body"></div>
+                <div id="read-see" class="reading__see">
+                  <h3 class="reading__subtitle">On the stage</h3>
+                  <div id="read-see-buttons" class="actions"></div>
+                </div>
+              </div>
+              <div id="read-figures" class="book-figures reading__figures"></div>
+            </div>
+            <div class="reading__turn">
+              <button id="read-prev" class="outline-button" type="button"></button>
+              <button id="read-next" class="outline-button" type="button"></button>
+            </div>
           </section>
 
           <!-- Creator: the scene as a whole, then its data. -->
@@ -345,8 +375,8 @@
             </details>
           </section>
 
-          <!-- Base postures: the book's photographs of the posture on stage, in the sections whose postures the book pictures. -->
-          <section id="figures-panel" class="panel panel--figures hidden" data-modes="base" aria-labelledby="figures-title">
+          <!-- The book's photographs of the posture or the exercise on stage, where the book has them. -->
+          <section id="figures-panel" class="panel panel--figures hidden" aria-labelledby="figures-title">
             <h2 id="figures-title" class="panel__title">In the book</h2>
             <div id="base-figures" class="book-figures"></div>
           </section>
@@ -415,6 +445,7 @@
           </section>
         </aside>
       </main>
+      <p id="announcer" class="visually-hidden" role="status"></p>
 
       <footer class="site-footer">
         <p>Sabre Motion Lab is open source: <a href="https://github.com/ftymoshchuk/moulinet">read the code on GitHub</a>.</p>

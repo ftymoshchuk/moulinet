@@ -7,8 +7,10 @@
 //
 // The page has three tabs. Live knowledge and Book knowledge are sections, each
 // with a practice library and base postures of its own; the Creator is the third.
+// Book knowledge has the chapters of its book as well, to read in the stage's place.
 import { MAX_BACKUP, backupName, makeBackup, readBackup } from "./backup.js";
-import { BASE_BLADE, BASE_SECTIONS, FIGURE_DIR, FIGURE_NOTE, MARK_PLACES, basePhrase, basesOf, postureScene } from "./bases.js";
+import { BASE_BLADE, BASE_SECTIONS, FIGURE_NOTE, MARK_PLACES, basePhrase, basesOf, postureScene } from "./bases.js";
+import { CHAPTERS, FIGURE_DIR, SCENE_FIGURES, sectionNumber, sectionPlace } from "./book.js";
 import { CAMERA_LIMIT, DEFAULT_FRAME, bladePaths, floorPath, frameFrom, frameOf, groundPath, handFrame, planFigure, planFloorPath, planFrame, stickFigure } from "./figure.js";
 import { HANDLES, jointsOf, placeOf, shareOf, solve, stagePoint } from "./handles.js";
 import { JOINTS, POSE_NAMES, POSES, PRESETS, SECTIONS } from "./library.js";
@@ -67,10 +69,10 @@ const GHOST_GAP_MS = 45;
 const NO_GHOST = { body: "", blade: "" };
 // The most one frame may advance, so a tab coming back does not leap ahead.
 const MAX_FRAME_MS = 64;
-const MODE_NAMES = { library: "Practice library", base: "Base postures", creator: "Creator" };
+const MODE_NAMES = { library: "Practice library", base: "Base postures", read: "Chapters", creator: "Creator" };
 const SECTION_NAMES = Object.fromEntries(SECTIONS.map(({ id, name }) => [id, name]));
 
-// The tabs, and the pair of buttons that choose between a section's practice library and its base postures.
+// The tabs, and the buttons that choose between a section's practice library, its base postures and its chapters.
 const tabButtons = document.querySelectorAll("[data-tab]");
 const modeButtons = document.querySelectorAll("[data-mode]");
 const viewSwitchEl = document.getElementById("view-switch");
@@ -78,6 +80,9 @@ const viewSwitchEl = document.getElementById("view-switch");
 const modePanels = [...document.querySelectorAll("[data-modes]")].map((el) => ({ el, modes: el.dataset.modes.split(" ") }));
 // The base postures of each section, in the order they are shown.
 const sectionBases = Object.fromEntries(SECTIONS.map(({ id }) => [id, basesOf(id)]));
+// The chapters of each section's book, if it has one, and their parts one after another, in the book's order.
+const sectionChapters = { book: CHAPTERS };
+const partsOf = (section) => (sectionChapters[section] ?? []).flatMap(({ sections }) => sections);
 
 const workspaceEl = document.getElementById("main");
 const stagePanelEl = document.getElementById("stage-panel");
@@ -160,6 +165,20 @@ const baseVersionEl = document.getElementById("base-version");
 const figuresPanelEl = document.getElementById("figures-panel");
 const baseFiguresEl = document.getElementById("base-figures");
 
+// The chapters of the book.
+const skipLinkEl = document.getElementById("skip-link");
+const chapterListEl = document.getElementById("chapter-list");
+const readPanelEl = document.getElementById("read-panel");
+const readPlaceEl = document.getElementById("read-place");
+const readTitleEl = document.getElementById("read-title");
+const readHungarianEl = document.getElementById("read-hungarian");
+const readBodyEl = document.getElementById("read-body");
+const readSeeEl = document.getElementById("read-see");
+const readSeeButtonsEl = document.getElementById("read-see-buttons");
+const readFiguresEl = document.getElementById("read-figures");
+const readPrevButton = document.getElementById("read-prev");
+const readNextButton = document.getElementById("read-next");
+
 // The person's own notes on the scene or the posture on show.
 const notesTextEl = document.getElementById("notes-text");
 const notesHintEl = document.getElementById("notes-hint");
@@ -221,6 +240,8 @@ const state = {
   // stage in the base postures, by number within its section.
   scene: PRESETS[0].id,
   base: 0,
+  // The part of the book on show in the chapters, by its id.
+  read: "",
   phrase: null,
   time: 0,
   playing: false,
@@ -275,10 +296,10 @@ let framed = { timeline: null, frame: DEFAULT_FRAME };
 // What the Creator had on stage while another mode has the stage.
 let parked = null;
 
-// What each section last had on stage, for when its tab is opened again: its
-// practice library or its base postures, and the scene and the posture it was on.
-// A section with no scenes of its own opens on its postures.
-const views = Object.fromEntries(SECTIONS.map(({ id }) => [id, { mode: "library", base: 0, scene: null }]));
+// What each section last showed, for when its tab is opened again: its practice
+// library, its base postures or its chapters, and the scene, the posture and the
+// part of the book it was on. A section with no scenes of its own opens on its postures.
+const views = Object.fromEntries(SECTIONS.map(({ id }) => [id, { mode: "library", base: 0, scene: null, read: partsOf(id)[0]?.id ?? "" }]));
 
 // The scenes saved on this device, and every scene the library shows: the
 // built-in ones, then the saved ones. `libraryVersion` says when to redraw its list.
@@ -412,6 +433,12 @@ function showBase(index) {
   update();
 }
 
+// The chapters of the open section's book, at the part `id`. They take the stage's place, so nothing plays behind them.
+function showChapter(id) {
+  Object.assign(state, { mode: "read", read: id, playing: false });
+  update();
+}
+
 // The Creator, with the scene it had when another mode took the stage.
 function showCreator() {
   const view = parked;
@@ -438,6 +465,8 @@ function leaveMode() {
     state.editPosture = false;
   } else if (state.mode === "library") {
     views[state.section] = { ...views[state.section], mode: "library", scene: state.scene };
+  } else if (state.mode === "read") {
+    views[state.section] = { ...views[state.section], mode: "read", read: state.read };
   } else if (state.mode === "creator") {
     parked = {
       phrase: state.phrase,
@@ -450,13 +479,14 @@ function leaveMode() {
   }
 }
 
-// Chooses what the open section shows, its practice library or its base postures, or opens the Creator.
+// Chooses what the open section shows, its practice library, its base postures or its chapters, or opens the Creator.
 function pickMode(mode) {
   if (mode === state.mode) return;
   leaveMode();
   // A section with no scenes has no library to show, so the library is the first section's that has one.
   if (mode === "library") showScene((sceneFor(state.section) ?? scenes[0]).key);
   else if (mode === "base") showBase(views[state.section].base);
+  else if (mode === "read") showChapter(views[state.section].read);
   else showCreator();
   announce(MODE_NAMES[mode]);
 }
@@ -469,8 +499,31 @@ function pickTab(tab) {
   state.section = tab;
   const scene = views[tab].mode === "library" ? sceneFor(tab) : null;
   if (scene) showScene(scene.key);
+  else if (views[tab].mode === "read") showChapter(views[tab].read);
   else showBase(views[tab].base);
   announce(SECTION_NAMES[tab]);
+}
+
+// Turns to a part of the book, and says which. One long part may leave the page scrolled past the start of the next.
+function turnTo(id) {
+  showChapter(id);
+  bringBack(readPanelEl);
+  announce(readTitleEl.textContent);
+}
+
+// From the book to the stage: a posture or an exercise that a part of the book speaks of.
+function openFromBook({ pose, scene }) {
+  leaveMode();
+  if (pose) showBase(sectionBases[state.section].findIndex((base) => base.pose === pose));
+  else showScene(scene);
+  bringBack(stagePanelEl);
+  announce(pose ? POSE_NAMES[pose] : sceneTitleEl.textContent);
+}
+
+// Scrolls back to the start of a panel that begins above the window, or far down it.
+function bringBack(panel) {
+  const { top } = panel.getBoundingClientRect();
+  if (top < 0 || top > window.innerHeight / 2) panel.scrollIntoView({ block: "start" });
 }
 
 // The Creator's scene has changes that are not saved: in its text, or in the
@@ -1526,6 +1579,17 @@ function drawThumb(thumb, poses, camera, frame) {
 for (const button of tabButtons) button.addEventListener("click", () => pickTab(button.dataset.tab));
 for (const button of modeButtons) button.addEventListener("click", () => pickMode(button.dataset.mode));
 
+// The part before and the one after. The heading takes the focus, so that a reader starts at the top of the part.
+for (const [button, by] of [[readPrevButton, -1], [readNextButton, 1]]) {
+  button.addEventListener("click", () => {
+    const parts = partsOf(state.section);
+    const part = parts[parts.findIndex(({ id }) => id === state.read) + by];
+    if (!part) return;
+    turnTo(part.id);
+    readTitleEl.focus({ preventScroll: true });
+  });
+}
+
 prevButton.addEventListener("click", () => stepBy(-1));
 nextButton.addEventListener("click", () => stepBy(1));
 playButton.addEventListener("click", togglePlay);
@@ -1837,10 +1901,14 @@ function renderMode() {
   for (const { el, modes } of modePanels) el.classList.toggle("hidden", !modes.includes(state.mode));
   // The Creator has nothing to pick from, so its stage and its panels take the whole width.
   workspaceEl.classList.toggle("is-creating", state.mode === "creator");
-  // The library and the postures are a choice only in a section that has both.
+  // A part of the book takes the stage's room and that of the words beside it.
+  const reading = state.mode === "read";
+  workspaceEl.classList.toggle("is-reading", reading);
+  setAttr(skipLinkEl, "href", reading ? "#read-panel" : "#stage-panel");
+  setText(skipLinkEl, reading ? "Skip to the text" : "Skip to the stage");
+  // The library and the postures are a choice only in a section that has both, and the chapters only in one with a book.
   viewSwitchEl.classList.toggle("hidden", state.mode === "creator" || scenesOf(state.section).length === 0);
-  // The book's photographs have their panel only where the section's postures are the book's.
-  figuresPanelEl.classList.toggle("hidden", state.mode !== "base" || !sectionBases[state.section].some((base) => base.figures?.length));
+  for (const button of modeButtons) if (button.dataset.mode === "read") button.classList.toggle("hidden", partsOf(state.section).length === 0);
   for (const button of tabButtons) setPressed(button, button.dataset.tab === openTab());
   for (const button of modeButtons) setPressed(button, button.dataset.mode === state.mode);
   const unit = state.mode === "base" ? "posture" : "step";
@@ -1883,22 +1951,158 @@ function renderLibrary() {
 
 let baseShown = "";
 
-// The book's photographs of a posture, beside the stage: each with the number and caption it was printed
-// with, and the page, and one line under them all about how they differ from the stage. A posture the book
-// has no photograph of says so.
-function renderFigures(figures) {
-  const cards = figures.map(({ n, file, caption, page, width, height }) => {
-    const card = element("figure", "book-figure");
-    const image = element("img", "book-figure__image");
-    image.src = `${FIGURE_DIR}${file}`;
-    image.alt = `Photograph from the book: ${caption}`;
-    image.width = width;
-    image.height = height;
-    image.decoding = "async";
-    card.append(image, element("figcaption", "book-figure__caption", `Fig. ${n}. ${caption} Book p. ${page}.`));
-    return card;
-  });
-  baseFiguresEl.replaceChildren(...(cards.length ? [...cards, element("p", "book-figures__note", FIGURE_NOTE)] : [element("p", "panel__intro", "The book has no photograph of this posture.")]));
+// A picture from the book, with the number and caption it was printed with, and the page.
+function figureCard({ n, file, caption, page, width, height, kind }) {
+  const card = element("figure", "book-figure");
+  const image = element("img", "book-figure__image");
+  image.src = `${FIGURE_DIR}${file}`;
+  image.alt = `${kind} from the book: ${caption}`;
+  image.width = width;
+  image.height = height;
+  image.decoding = "async";
+  card.append(image, element("figcaption", "book-figure__caption", `Fig. ${n}. ${caption} Book p. ${page}.`));
+  return card;
+}
+
+// Said under the photographs of an exercise: who is who in them, as they do not all stand as the stage has them.
+const EXERCISE_FIGURE_NOTE = "As printed in the book. The master, who gives the invitation, wears the mask, and is B on the stage, on the right. In some of the photographs the master is on the left.";
+
+// The book's photographs of the posture or the exercise on stage, beside it, and one line under them all about how they
+// differ from the stage. A posture of the book's that it has no photograph of says so.
+let figuresShown = "";
+
+function renderFigures(index) {
+  const bases = state.mode === "base" ? sectionBases[state.section] : [];
+  const base = bases[index];
+  const figures = (base ? base.figures : state.mode === "library" ? SCENE_FIGURES[state.scene] : null) ?? [];
+  figuresPanelEl.classList.toggle("hidden", figures.length === 0 && !bases.some((other) => other.figures?.length));
+  const shown = `${state.mode}:${base ? base.pose : state.scene}`;
+  if (figuresShown === shown) return;
+  figuresShown = shown;
+  const note = figures.length ? element("p", "book-figures__note", base ? FIGURE_NOTE : EXERCISE_FIGURE_NOTE) : element("p", "panel__intro", "The book has no photograph of this posture.");
+  baseFiguresEl.replaceChildren(...figures.map(figureCard), note);
+}
+
+// ---------- The chapters ----------
+//
+// The book, one part at a time: what it says (book.js says what a part is made of), its pictures, and what of it can be
+// seen on the stage.
+
+// The parts of the open section's book, a button each under its chapter.
+let chapterButtons = [];
+let chaptersShown = "";
+let partShown = "";
+
+function renderChapterList() {
+  if (chaptersShown === state.section) return;
+  chaptersShown = state.section;
+  chapterButtons = [];
+  chapterListEl.replaceChildren(
+    ...(sectionChapters[state.section] ?? []).map(({ title, sections }) => {
+      const row = element("div", "base-buttons");
+      for (const part of sections) {
+        const button = element("button", "chapter-button");
+        button.type = "button";
+        button.append(element("span", "chapter-button__number", sectionNumber(part)), element("span", "chapter-button__title", part.title));
+        button.addEventListener("click", () => turnTo(part.id));
+        row.append(button);
+        chapterButtons.push({ id: part.id, button });
+      }
+      const list = element("div", "list-group");
+      list.append(element("h3", "list-group__title", title), row);
+      return list;
+    }),
+  );
+}
+
+// A table of the book's. The first cell of each row is its name. One too wide for a phone scrolls sideways.
+function bookTable({ head, rows }) {
+  const table = element("table", "book-table");
+  const top = element("tr");
+  for (const cell of head) {
+    const th = element("th", "", cell);
+    th.scope = "col";
+    top.append(th);
+  }
+  const thead = element("thead");
+  thead.append(top);
+  const tbody = element("tbody");
+  for (const [name, ...cells] of rows) {
+    const tr = element("tr");
+    const th = element("th", "", name);
+    th.scope = "row";
+    tr.append(th, ...cells.map((cell) => element("td", "", cell)));
+    tbody.append(tr);
+  }
+  table.append(thead, tbody);
+  const box = element("div", "book-table__box");
+  if (head.length > 3) {
+    box.tabIndex = 0;
+    box.setAttribute("role", "region");
+    box.setAttribute("aria-label", `Table: ${head.join(", ")}`);
+  }
+  box.append(table);
+  return box;
+}
+
+function bookBlock(block) {
+  if (typeof block === "string") return element("p", "reading__text", block);
+  if (block.title) return element("h3", "reading__subtitle", block.title);
+  if (block.table) return bookTable(block.table);
+  if (block.note) {
+    const note = element("p", "reading__note");
+    note.append(element("strong", "", "Note. "), block.note);
+    return note;
+  }
+  if (block.commands) {
+    const list = element("ul", "commands");
+    list.setAttribute("aria-label", "Commands");
+    list.append(...block.commands.map((command) => element("li", "command", `“${command}”`)));
+    return list;
+  }
+  if (block.steps) {
+    const list = element("ol", "reading__steps");
+    list.append(...block.steps.map((step) => element("li", "", step)));
+    return list;
+  }
+  const list = element("dl", "reading__list");
+  for (const [what, how] of block.list) list.append(element("dt", "", what), element("dd", "", how));
+  return list;
+}
+
+function renderChapter() {
+  renderChapterList();
+  const parts = partsOf(state.section);
+  const index = Math.max(0, parts.findIndex(({ id }) => id === state.read));
+  const part = parts[index];
+  for (const { id, button } of chapterButtons) setPressed(button, id === part.id);
+  if (partShown === part.id) return;
+  partShown = part.id;
+  setText(readPlaceEl, sectionPlace(part));
+  setText(readTitleEl, part.title);
+  setText(readHungarianEl, part.hungarian);
+  readBodyEl.replaceChildren(...part.body.map(bookBlock));
+  const figures = part.figures ?? [];
+  readFiguresEl.replaceChildren(...figures.map(figureCard));
+  readFiguresEl.classList.toggle("hidden", figures.length === 0);
+  // Many small pictures stand two by two.
+  readFiguresEl.classList.toggle("book-figures--many", figures.length > 6);
+  const see = part.see ?? [];
+  readSeeEl.classList.toggle("hidden", see.length === 0);
+  readSeeButtonsEl.replaceChildren(
+    ...see.map((target) => {
+      const scene = scenes.find(({ key }) => key === target.scene);
+      const button = element("button", "outline-button", target.pose ? POSE_NAMES[target.pose] : sceneName(scene.phrase));
+      button.type = "button";
+      button.addEventListener("click", () => openFromBook(target));
+      return button;
+    }),
+  );
+  const [before, after] = [parts[index - 1], parts[index + 1]];
+  readPrevButton.classList.toggle("hidden", !before);
+  readNextButton.classList.toggle("hidden", !after);
+  setText(readPrevButton, before ? `Previous: ${before.title}` : "");
+  setText(readNextButton, after ? `Next: ${after.title}` : "");
 }
 
 // What a joint's slider says of a value: the number, its unit and the name of the position it is on, if it has one.
@@ -2000,7 +2204,6 @@ function renderBase(index) {
   setText(baseGroupEl, base.group);
   setText(baseTextEl, base.text);
   setText(baseKeyEl, base.pose);
-  renderFigures(base.figures ?? []);
 }
 
 // ---------- Check yourself ----------
@@ -2289,6 +2492,11 @@ function render() {
   if (state.mode !== "creator") state.record = false;
   if (state.record && !wasRecording) recording = { count: 0, last: null };
   wasRecording = state.record;
+  // The chapters have no stage to draw.
+  if (state.mode === "read") {
+    renderChapter();
+    return keepFocus();
+  }
   renderVersionsNote();
   renderRecordNote();
   if (state.mode === "base") followPosture(sectionBases[state.section][index]);
@@ -2314,6 +2522,7 @@ function render() {
   if (state.mode === "library") renderLibrary();
   else if (state.mode === "base") renderBase(index);
   else renderCreator(index, step);
+  renderFigures(index);
   renderNotes();
   keepFocus();
 }

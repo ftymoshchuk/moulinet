@@ -14,7 +14,8 @@ import { test } from "node:test";
 import { promisify } from "node:util";
 
 import { backupName } from "../site/js/backup.js";
-import { BASE_BLADE, BASE_CAMERA, BASE_SECTIONS, BASE_X, FIGURE_DIR, FIGURE_NOTE, basePhrase, basesOf, postureScene } from "../site/js/bases.js";
+import { BASE_BLADE, BASE_CAMERA, BASE_SECTIONS, BASE_X, FIGURE_NOTE, basePhrase, basesOf, postureScene } from "../site/js/bases.js";
+import { BOOK_SECTIONS, CHAPTERS, FIGURE_DIR, SCENE_FIGURES, sectionPlace } from "../site/js/book.js";
 import { DEFAULT_FRAME, floorPath, frameFrom, frameOf, handFrame, planFloorPath, planFrame } from "../site/js/figure.js";
 import { HANDLES, jointsOf, placeOf, shareOf } from "../site/js/handles.js";
 import { JOINTS, POSE_NAMES, POSES, PRESETS } from "../site/js/library.js";
@@ -117,6 +118,8 @@ function resultsOf({ dom, consoleLines }) {
 
 const CONTROLS = ["#play-button", ".speed", "#timeline", "#steps", "#timecode", "[data-toggle=ghosts]", "[data-toggle=trail]", "[data-toggle=ink]", "[data-toggle=loop]", "[data-toggle=closeUp]", "#camera"];
 const two = (n) => String(n).padStart(2, "0");
+/** What the page prints under a picture of the book's. */
+const figureCaption = ({ n, caption, page }) => `Fig. ${n}. ${caption} Book p. ${page}.`;
 
 test("in a browser, the page opens on the practice library and builds its controls", { skip, timeout: 120_000 }, async () => {
   const { dom, consoleLines } = await openInBrowser("/");
@@ -307,7 +310,7 @@ const described = (bases, inBook) =>
             alt: `Photograph from the book: ${caption}`,
             width: String(width),
             height: String(height),
-            caption: `Fig. ${n}. ${caption} Book p. ${page}.`,
+            caption: figureCaption({ n, caption, page }),
           })),
           note: base.figures?.length ? FIGURE_NOTE : null,
           empty: base.figures?.length ? null : "The book has no photograph of this posture.",
@@ -352,7 +355,8 @@ test("in a browser, book knowledge opens on the pair exercises made from the boo
   const { seen } = await drive();
   assert.deepEqual(seen.bookLibrary, {
     chosen: ["library"],
-    panels: ["library", "stage", "detail", "notes"],
+    // The exercises are beside the book's photographs of them.
+    panels: ["library", "stage", "detail", "figures", "notes"],
     controls: CONTROLS,
     tabs: ["book"],
     switchShown: true,
@@ -362,7 +366,16 @@ test("in a browser, book knowledge opens on the pair exercises made from the boo
   });
   assert.deepEqual(
     seen.bookScenes.map(({ view, ...scene }) => scene),
-    BOOK_SCENES.map(({ phrase }) => ({ title: phrase.name, card: sceneSummary(phrase), source: "Book", event: phrase.event, note: phrase.note, play: "Play", count: `01 / ${two(phrase.steps.length)}` })),
+    BOOK_SCENES.map(({ id, phrase }) => ({
+      title: phrase.name,
+      card: sceneSummary(phrase),
+      source: "Book",
+      event: phrase.event,
+      note: phrase.note,
+      play: "Play",
+      count: `01 / ${two(phrase.steps.length)}`,
+      figures: SCENE_FIGURES[id].map(figureCaption),
+    })),
   );
 });
 
@@ -392,6 +405,12 @@ test("in a browser, the book's postures are behind its switch, with the book's p
     book.map((base) => (base.figures ?? []).map(() => true)),
   );
   assert.equal(seen.figuresLoaded.flat().length, 12);
+  // In the chapters, all twenty-three load, each in its own part.
+  assert.deepEqual(
+    seen.chapterFiguresLoaded,
+    BOOK_SECTIONS.map(({ figures = [] }) => figures.map(() => true)),
+  );
+  assert.equal(seen.chapterFiguresLoaded.flat().length, 23);
   assert.deepEqual(seen.bookGroups, BASE_SECTIONS.book.groups);
   assert.deepEqual(seen.bookArrows, { atStart: `01 / ${two(book.length)}`, atEnd: `${two(book.length)} / ${two(book.length)}` });
   // The Creator is a tab of its own: no switch, and its tab takes the focus from the posture button it hid.
@@ -404,6 +423,46 @@ test("in a browser, the book's postures are behind its switch, with the book's p
   // And each section goes back to the scene it had on stage: the book to its third, live knowledge to its second.
   assert.deepEqual(seen.bookLibraryKept, { tabs: ["book"], chosen: ["library"], title: BOOK_SCENES[2].phrase.name });
   assert.deepEqual(seen.liveLibraryKept, { tabs: ["live"], chosen: ["library"], title: LIVE_SCENES[1].phrase.name });
+});
+
+test("in a browser, the book can be read section by section, with its pictures and what of it is on the stage", { skip, timeout: 120_000 }, async () => {
+  const { seen } = await drive();
+  const { parts, ...chapters } = seen.chapters;
+  const first = BOOK_SECTIONS[0];
+  assert.deepEqual(chapters, {
+    chosen: ["read"],
+    panels: ["chapters", "reading"],
+    controls: [],
+    tabs: ["book"],
+    at: { place: "Book pp. VII–VIII", title: first.title, pressed: [first.title] },
+    beside: [`Next: ${BOOK_SECTIONS[1].title}`],
+    skipTo: "#read-panel",
+    groups: CHAPTERS.map(({ title }) => title),
+    atEnd: [`Previous: ${BOOK_SECTIONS.at(-2).title}`],
+  });
+  assert.deepEqual(
+    parts,
+    BOOK_SECTIONS.map((section) => ({
+      place: sectionPlace(section),
+      title: section.title,
+      pressed: [section.title],
+      hungarian: section.hungarian,
+      blocks: section.body.length,
+      tables: section.body.filter(({ table }) => table).length,
+      commands: section.body.flatMap(({ commands }) => commands ?? []).length,
+      figures: (section.figures ?? []).map(figureCaption),
+      alts: (section.figures ?? []).map(({ kind, caption }) => `${kind} from the book: ${caption}`),
+      see: (section.see ?? []).map(({ pose, scene }) => (pose ? POSE_NAMES[pose] : BOOK_SCENES.find(({ id }) => id === scene).phrase.name)),
+      fits: true,
+    })),
+  );
+  const last = BOOK_SECTIONS.at(-2);
+  assert.deepEqual(seen.chapterTurned, { place: sectionPlace(last), title: last.title, pressed: [last.title], focus: "read-title", announced: last.title });
+  assert.deepEqual(seen.chapterToPosture, { chosen: ["base"], name: "Tierce", announced: "Tierce", skipTo: "#stage-panel" });
+  // The scene opens paused, though one was playing when the book was opened.
+  assert.deepEqual(seen.chapterToScene, { kept: "The fencing stance", chosen: ["library"], title: "Direct cuts at the quarte invitation", play: "Play" });
+  assert.equal(seen.liveHasNoChapters, true);
+  assert.deepEqual(seen.chaptersKept, { chosen: ["read"], title: "Cuts, and the direct cut" });
 });
 
 test("in a browser, the Creator edits a copy of a scene the way the page always has", { skip, timeout: 120_000 }, async () => {

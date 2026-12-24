@@ -270,7 +270,16 @@ code {
   font-weight: 600;
 }
 
-/* The switch says which of the section's two lists is open, and is dark when chosen, so it reads apart from the tabs. */
+/* Up to three views share the narrow column of the lists. */
+.switch-button {
+  flex: 1 1 0;
+  min-width: 0;
+  padding: 0 6px;
+  font-size: 14px;
+  line-height: 1.25;
+}
+
+/* The switch says which of the section's views is open, and is dark when chosen, so it reads apart from the tabs. */
 .switch-button[aria-pressed="true"] {
   background: var(--text);
   color: #ffffff;
@@ -334,7 +343,8 @@ code {
   gap: 18px;
 }
 
-.workspace.is-creating .workspace__list {
+.workspace.is-creating .workspace__list,
+.workspace.is-reading .workspace__side {
   display: none;
 }
 
@@ -373,6 +383,25 @@ code {
       "side";
   }
 
+  .workspace.is-reading {
+    grid-template-areas: "list main";
+  }
+
+  /* The list of the book's parts stays beside a long one, and scrolls by itself. */
+  .workspace.is-reading .workspace__list {
+    position: sticky;
+    top: 12px;
+    max-height: calc(100vh - 24px);
+  }
+
+  .workspace.is-reading .view-switch {
+    flex: 0 0 auto;
+  }
+
+  .workspace.is-reading .panel--chapters {
+    min-height: 0;
+    overflow-y: auto;
+  }
 }
 
 @media (min-width: 1200px) {
@@ -384,6 +413,11 @@ code {
   .workspace.is-creating {
     grid-template-columns: minmax(0, 1fr) clamp(320px, 25vw, 400px);
     grid-template-areas: "main side";
+  }
+
+  .workspace.is-reading {
+    grid-template-columns: clamp(240px, 20vw, 290px) minmax(0, 1fr);
+    grid-template-areas: "list main";
   }
 }
 
@@ -481,7 +515,8 @@ code {
 .step-button,
 .pose-button,
 .scene-button,
-.base-button {
+.base-button,
+.chapter-button {
   border: 1px solid var(--panel-line);
   background: var(--panel);
   color: var(--text);
@@ -493,7 +528,8 @@ code {
 .step-button[aria-pressed="true"],
 .pose-button[aria-pressed="true"],
 .scene-button[aria-pressed="true"],
-.base-button[aria-pressed="true"] {
+.base-button[aria-pressed="true"],
+.chapter-button[aria-pressed="true"] {
   border-color: var(--accent);
   box-shadow: inset 0 0 0 1px var(--accent);
   background: var(--selected);
@@ -503,6 +539,7 @@ code {
 .pose-button:not([aria-pressed="true"]):enabled:hover,
 .scene-button:not([aria-pressed="true"]):hover,
 .base-button:not([aria-pressed="true"]):hover,
+.chapter-button:not([aria-pressed="true"]):hover,
 .icon-button:hover,
 .outline-button:enabled:hover {
   border-color: var(--line-hover);
@@ -1856,6 +1893,243 @@ code {
   color: var(--text-quiet);
 }
 
+.book-figures--many {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  align-items: start;
+}
+
+/* ---------- The chapters of the book ---------- */
+
+.panel--chapters {
+  gap: 14px;
+}
+
+/* A part of the book in the list: its number and its name. */
+.chapter-button {
+  width: 100%;
+  min-height: 40px;
+  padding: 8px 10px;
+  display: grid;
+  grid-template-columns: 44px minmax(0, 1fr);
+  gap: 6px;
+  align-items: baseline;
+  font-size: 14px;
+  line-height: 1.35;
+}
+
+.chapter-button__number {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  color: var(--muted);
+  white-space: nowrap;
+}
+
+.chapter-button[aria-pressed="true"] .chapter-button__title {
+  font-weight: 600;
+}
+
+.panel--reading {
+  gap: 20px;
+  padding: 28px;
+}
+
+.reading__head {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.reading__place {
+  font-size: 13px;
+  color: var(--muted);
+}
+
+.reading__title {
+  font-size: 26px;
+  font-weight: 700;
+  line-height: 1.25;
+  letter-spacing: -0.015em;
+  text-wrap: balance;
+}
+
+/* It takes the focus only when a button turns the page to it. */
+.reading__title:focus {
+  outline: none;
+}
+
+.reading__hungarian {
+  font-size: 15px;
+  font-style: italic;
+  color: var(--muted);
+}
+
+.reading {
+  display: flex;
+  flex-direction: column;
+  gap: 28px;
+}
+
+/* On a wide screen a part's pictures stand beside its words. */
+@media (min-width: 1200px) {
+  .reading {
+    display: grid;
+    align-items: start;
+    grid-template-columns: minmax(0, 1fr) clamp(280px, 26vw, 380px);
+  }
+}
+
+.reading__words,
+.reading__body {
+  min-width: 0;
+  max-width: 72ch;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.reading__words {
+  gap: 24px;
+}
+
+.reading__text,
+.reading__steps,
+.reading__list {
+  font-size: 16px;
+  line-height: 1.6;
+  color: var(--text);
+  text-wrap: pretty;
+}
+
+.reading__subtitle {
+  margin-top: 8px;
+  font-size: 17px;
+  font-weight: 700;
+  line-height: 1.35;
+}
+
+.reading__see {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.reading__see .reading__subtitle {
+  margin-top: 0;
+}
+
+.reading__list {
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+.reading__list dt {
+  font-weight: 600;
+}
+
+.reading__list dd {
+  margin: 0 0 12px;
+  color: var(--text-soft);
+}
+
+.reading__list dd:last-child {
+  margin-bottom: 0;
+}
+
+.reading__steps {
+  margin: 0;
+  padding-left: 24px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+/* What the book leaves open, or a word from this page: apart from what the book says. */
+.reading__note {
+  padding: 12px 14px;
+  border-radius: 10px;
+  background: var(--selected);
+  border: 1px solid var(--line-soft);
+  font-size: 14px;
+  line-height: 1.55;
+  color: var(--text-quiet);
+  text-wrap: pretty;
+}
+
+/* The words of command, one after another as they are given. */
+.commands {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.command {
+  padding: 4px 10px;
+  border-radius: 8px;
+  background: var(--segment);
+  font-size: 14px;
+  line-height: 1.45;
+  color: var(--text);
+}
+
+.book-table__box {
+  overflow-x: auto;
+  border: 1px solid var(--line-soft);
+  border-radius: 10px;
+}
+
+.book-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 14px;
+  line-height: 1.45;
+}
+
+.book-table th,
+.book-table td {
+  padding: 8px 12px;
+  text-align: left;
+  vertical-align: top;
+}
+
+.book-table thead th {
+  background: var(--selected);
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--text-quiet);
+}
+
+.book-table tbody th {
+  font-weight: 600;
+}
+
+.book-table tbody tr {
+  border-top: 1px solid var(--line-soft);
+}
+
+.reading__turn {
+  padding-top: 20px;
+  border-top: 1px solid var(--line-soft);
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.reading__turn .outline-button {
+  padding: 8px 16px;
+  text-align: left;
+}
+
+#read-next {
+  margin-left: auto;
+  text-align: right;
+}
+
 /* ---------- Fields ---------- */
 
 .fields {
@@ -2001,13 +2275,12 @@ code {
     font-size: 14px;
   }
 
-  .switch-button {
-    flex: 1 1 0;
-    padding: 0 8px;
-  }
-
   .panel--stage {
     padding: 12px;
+  }
+
+  .panel--reading {
+    padding: 18px 16px;
   }
 
   .mark__face {

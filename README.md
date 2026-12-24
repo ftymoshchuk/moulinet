@@ -18,8 +18,9 @@ One stage, three tabs. Choose the tab at the top of the page: **Live knowledge**
 **Book knowledge** or the **Creator**. The first two are sections, and each has
 base postures of its own, since what a class teaches and what a book teaches are
 not the same postures. A switch above a section's list chooses between its
-**practice library** and its **base postures**. Each tab remembers what it was
-showing, the scene and the posture, and comes back to it.
+**practice library** and its **base postures**, and in Book knowledge the
+**chapters** of the book as well. Each tab remembers what it was showing, the
+scene, the posture and the part of the book, and comes back to it.
 
 **Live knowledge: the practice library.** Scenes to practise from, each with the kind of learning
 it comes from, such as a class taken in person, a video or a book, the event it
@@ -122,6 +123,17 @@ beside the stage, under the posture's words, the page shows the book's photograp
 of it, as printed, with its figure number and page: twelve figures in all, for
 every posture but the stance at ease, which the book does not picture.
 
+**Book knowledge: the chapters.** The book itself, to read, as far as it is
+translated: the foreword, the introduction and the first three of its thirteen
+chapters, §§1–26. The list on the left has every section under its chapter; the
+section you pick takes the place of the stage, with the book's pictures of it
+beside the words, all twenty-three figures in all. It is told in this page's own
+words, shorter than the book's, but with every table and every command as the
+book has it, and with what the book leaves open or prints by mistake in notes
+apart. **On the stage** opens the postures and the exercises a section speaks of,
+and two buttons at the end go to the section before and the one after. The text is
+in `site/js/book.js`.
+
 **Book knowledge: the practice library.** The first exercises in pairs made from the
 book: the direct cuts at the five invitations (§21), one scene for each invitation,
 in tierce, seconde, prime, quarte and quinte, with the twenty cuts of the book's
@@ -129,7 +141,8 @@ table in its order. B is the master and gives the invitation, the position of th
 same name with the point outside the line; A is the pupil, a lunge away in tierce
 position, and makes each cut the short way: the arm bends a little, goes out, the
 body follows and the foot lunges. “Position!” brings A back to tierce. A cut the
-book photographs says which figure it is (Figs. 18–23). The book gives no timings
+book photographs says which figure it is (Figs. 18–23), and the photograph is beside
+the stage. The book gives no timings
 and leaves a few things open, so the timing, the short lunge for the cuts to the arm
 from above and below, the outside of the arm at the quarte invitation, and the hand
 turned a step further for the inner face are this page's choices. The scenes you save
@@ -588,7 +601,8 @@ milestone is called), the scene a base posture opens as in the Creator, the base
 fencer in it at every camera angle all the way round, and every phrase and posture
 at every moment from eight camera angles, checked for broken path data), the
 postures of the 1906 book, each checked against what the book
-says of it, the figures (the bodies read back as they were baked, and posed in
+says of it, the chapters of that book (every section in its place and on its pages, and
+the tables, the commands and the pictures held to the translation), the figures (the bodies read back as they were baked, and posed in
 every scene with the ankles, the rear hand and the blade's point where the
 skeleton has them, from any camera, the sabre in the left hand of both fencers,
 which the stage's mirror makes the right, the wrist bending no further than a wrist
@@ -607,7 +621,7 @@ ones to the captions, each invitation outside the line, and every cut edge first
 the part it is named for, with no blade going into a body or through the other blade
 at any moment), and the published files (only relative links to
 files that exist, no outside requests, every element the scripts need, and the
-licences of what is bundled). Fifty-four more run in a real browser: headless
+licences of what is bundled). Fifty-five more run in a real browser: headless
 Chrome or Chromium loads the page, then a driver page works every control of
 every tab and mode, with hostile input among it, and checks the result, down to
 the page opening paused, the stage turned in its mirror, the camera on the side
@@ -654,6 +668,7 @@ Project layout:
 - `site/js/figure.js`: a pose's skeleton, the hand on the blade, the camera, where the stage looks, the motion ghosts, the blade paths and the marks on the floor
 - `site/js/library.js`: the poses, the sections of the page, the built-in scenes and the sliders
 - `site/js/bases.js`: the base postures, in words, which section each belongs to, and where on the figure each point's note goes
+- `site/js/book.js`: the 1906 book: its pictures, and its chapters in this page's words
 - `site/js/scenes.js`: reference links, and the scenes saved on this device
 - `site/js/postures.js`: the postures people make their own versions of, laid over the library's numbers and kept on this device
 - `site/js/backup.js`: the file that backs up the saved scenes and the versions of the postures, and reading it back
@@ -665,7 +680,7 @@ Project layout:
 - `site/models/`: the bodies, with their licence; `site/vendor/`: three.js, with its licence
 - `site/fonts/`: Inter and JetBrains Mono, with their licences
 - `scripts/serve.js`: the local server; `scripts/bake-fencers.js`: the bodies from MakeHuman's files; `scripts/protect-repo.sh`: repository settings
-- `sources/kardvivas-1906/`: the translation of the first three chapters of a Hungarian sabre book of 1906, with its glossary and figures; the last twelve base postures are taken from the first two, and the pair exercises from the third (not part of the published site, except for the twelve photographs the page shows, copied into `site/img/kardvivas-1906/`)
+- `sources/kardvivas-1906/`: the translation of the first three chapters of a Hungarian sabre book of 1906, with its glossary and figures; the last twelve base postures are taken from the first two, and the pair exercises from the third (not part of the published site, except for its twenty-three figures, copied into `site/img/kardvivas-1906/`; the chapters on the page are told from it in other words)
 - `tests/`
 
 ## Publishing
