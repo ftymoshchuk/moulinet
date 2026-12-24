@@ -28,14 +28,15 @@ const within = (actual, expected, tolerance, message) => assert.ok(Math.abs(actu
 /** How far the elbow is bent, 180 when the arm is straight. */
 const bend = ({ pose }) => 180 - Math.abs(pose.fore - pose.arm);
 
-test("the book's postures are the last group of the base postures, in the book's order, and each says where in the book it is", () => {
-  assert.equal(BASE_GROUPS.at(-1), GROUP);
+test("the book's postures come after those of live knowledge, in the book's order, and each says where in the book it is", () => {
+  assert.deepEqual(BASE_GROUPS.slice(BASE_SECTIONS.live.groups.length), [GROUP, ...BASE_SECTIONS.arlow.groups]);
   const ours = BASES.filter((base) => base.group === GROUP);
   assert.deepEqual(ours.map(({ pose }) => pose), BOOK);
-  assert.deepEqual(BASES.slice(-BOOK.length).map(({ pose }) => pose), BOOK, "they come after every other posture, so the others keep their numbers");
-  // The page keeps them in the section of its own, Book knowledge, and no other posture is in it.
-  assert.deepEqual(BASE_SECTIONS.book.groups, [GROUP]);
-  assert.deepEqual(basesOf("book").map(({ pose }) => pose), BOOK);
+  const before = basesOf("live").length;
+  assert.deepEqual(BASES.slice(before, before + BOOK.length).map(({ pose }) => pose), BOOK, "they come after the others, so those keep their numbers");
+  // The page keeps them in a section of the book's own, and no other posture is in it.
+  assert.deepEqual(BASE_SECTIONS.leszak.groups, [GROUP]);
+  assert.deepEqual(basesOf("leszak").map(({ pose }) => pose), BOOK);
   for (const { pose, points } of ours) {
     const book = points.find(([what]) => what === "Book");
     assert.ok(book, `${pose}: a Book point`);
@@ -43,9 +44,9 @@ test("the book's postures are the last group of the base postures, in the book's
   }
 });
 
-test("each posture of the book's shows the figures its Book point cites, and no other posture has any", () => {
+test("each posture of the book's shows the figures its Book point cites, and no posture of live knowledge has any", () => {
   const shown = [];
-  for (const base of BASES) {
+  for (const base of [...basesOf("live"), ...basesOf("leszak")]) {
     const figures = base.figures ?? [];
     const book = base.points.find(([what]) => what === "Book")?.[1] ?? "";
     const cited = [...book.matchAll(/Figs?\. (\d+)(?: and (\d+))?/g)].flatMap((m) => [m[1], m[2]]).filter(Boolean).map(Number);

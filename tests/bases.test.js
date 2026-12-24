@@ -89,7 +89,7 @@ test("the sections share the postures out between them, in order, so every postu
 });
 
 test("each section's postures make a phrase of their own, and with no section named the phrase has them all", () => {
-  for (const { id } of SECTIONS) {
+  for (const { id, tab } of SECTIONS) {
     const phrase = basePhrase(id);
     assert.deepEqual(
       phrase.steps.map((step) => step.A.pose),
@@ -98,7 +98,7 @@ test("each section's postures make a phrase of their own, and with no section na
     const timeline = buildTimeline(phrase);
     assert.equal(timeline.solo, true);
     assert.deepEqual(timeline.unknown, []);
-    assert.equal(phrase.camera, id === "book" ? BOOK_CAMERA : BASE_CAMERA);
+    assert.equal(phrase.camera, tab === "book" ? BOOK_CAMERA : BASE_CAMERA);
   }
   assert.equal(basePhrase().steps.length, BASES.length);
   assert.notEqual(basePhrase("live"), basePhrase("live"), "each call is a phrase of its own");

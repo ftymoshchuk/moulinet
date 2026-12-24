@@ -1,5 +1,5 @@
 {
-  "source": "17152.pdf (a copy of the scan; the file is not kept in this repository)",
+  "source": "sources/pdf/17152.pdf",
   "note": "Each figure is cropped from the single embedded JPEG of its PDF page (pdfimages -j -f PAGE -l PAGE). crop_px = [x0, y0, x1, y1] in that image's pixels. From Fig. 18 on, each caption is printed in two parts, one under each fencer; the dash in caption_hu stands for the gap between them, and (left) and (right) in caption_en are added.",
   "page_image_px": [
     1517,

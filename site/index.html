@@ -41,17 +41,20 @@
       </noscript>
 
       <!--
-        One stage, in three tabs. Live knowledge and Book knowledge each have a
-        practice library and base postures of their own, Book knowledge has the
-        book's chapters to read as well, in the stage's place, and the Creator is
-        the third tab. A panel with data-modes is shown only in the modes it
-        lists; the script shows and hides one without.
+        One stage, in three tabs. Live knowledge has a practice library and base
+        postures, and in Book knowledge each book has its own, with its chapters
+        to read as well, in the stage's place. Two books side by side take the
+        same place. The Creator is the third tab. A panel with data-modes is
+        shown only in the modes it lists; the script shows and hides one without.
 
         Three columns: what to pick from, the stage, and what is on it in words.
         The Creator has nothing to pick from, so its stage takes the first two.
       -->
       <main id="main" class="workspace">
         <div class="workspace__list">
+          <!-- In Book knowledge, which book to study, or the books side by side: a button each, which the script makes from the list of books. -->
+          <div id="book-picker" class="book-picker hidden" role="group" aria-label="Which book to study"></div>
+
           <!-- Which of its views a section shows: its scenes, its base postures or, where it has a book, the book's chapters. -->
           <div id="view-switch" class="view-switch" role="group" aria-label="What this section shows" data-modes="library base read">
             <button class="switch-button" type="button" data-mode="library" aria-pressed="true">Practice library</button>
@@ -92,8 +95,14 @@
 
           <section class="panel panel--chapters hidden" data-modes="read" aria-labelledby="chapters-title">
             <h2 id="chapters-title" class="panel__title">Chapters</h2>
-            <p class="panel__intro">Leszák Károly's Kardvívás (1906), section by section, in this page's own words, with its movements playing beside them. The first three of its thirteen chapters are here.</p>
+            <p id="chapters-intro" class="panel__intro"></p>
             <div id="chapter-list" class="base-list"></div>
+          </section>
+
+          <section class="panel panel--chapters hidden" data-modes="compare" aria-labelledby="topics-title">
+            <h2 id="topics-title" class="panel__title">What to compare</h2>
+            <p class="panel__intro">One stance, position, swing or foot movement at a time, as each book teaches it, and what changed between them. It covers what is translated of both.</p>
+            <div id="topic-list" class="base-list"></div>
           </section>
         </div>
 
@@ -235,6 +244,26 @@
             <div class="reading__turn">
               <button id="read-prev" class="outline-button" type="button"></button>
               <button id="read-next" class="outline-button" type="button"></button>
+            </div>
+          </section>
+
+          <!-- Compare the books: one topic, what each book teaches of it side by side, and what changed point by point. -->
+          <section id="compare-panel" class="panel panel--reading hidden" data-modes="compare" aria-labelledby="compare-title">
+            <div class="reading__head">
+              <p id="compare-place" class="mono reading__place"></p>
+              <h2 id="compare-title" class="reading__title" tabindex="-1"></h2>
+            </div>
+            <p id="compare-summary" class="reading__text compare-summary"></p>
+            <div id="compare-sides" class="compare-sides"></div>
+            <p id="compare-versions-note" class="stage__note hidden"></p>
+            <div class="compare-points">
+              <h3 class="reading__subtitle">Point by point</h3>
+              <p id="compare-count" class="panel__intro"></p>
+              <div id="compare-rows"></div>
+            </div>
+            <div class="reading__turn">
+              <button id="compare-prev" class="outline-button" type="button"></button>
+              <button id="compare-next" class="outline-button" type="button"></button>
             </div>
           </section>
 

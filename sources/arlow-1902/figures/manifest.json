@@ -1,0 +1,325 @@
+{
+  "source": "sources/pdf/17151.pdf",
+  "note": "Each figure is cropped from its PDF page rendered at 300 dpi (pdftoppm -r 300 -f PAGE -l PAGE -png), since the scan keeps each page as layers. crop_px = [x0, y0, x1, y1] in that image's pixels. Where a crop takes in a corner of the printed text beside the picture, painted_over_px gives the places in which the print has been painted over with the colour of the paper.",
+  "page_image_px": [
+    1525,
+    2394
+  ],
+  "dpi": 300,
+  "figures": [
+    {
+      "figure": 1,
+      "file": "fig-01-hungarian-sabre.jpg",
+      "section": "§2",
+      "book_page": 6,
+      "pdf_page": 37,
+      "caption_hu": "1. ábra. — A magyar vívókard és annak fogása.",
+      "caption_en": "Fig. 1. The Hungarian fencing sabre and its grip.",
+      "crop_px": [
+        205,
+        820,
+        1305,
+        1345
+      ]
+    },
+    {
+      "figure": 2,
+      "file": "fig-02-italian-sabre.jpg",
+      "section": "§2",
+      "book_page": 7,
+      "pdf_page": 38,
+      "caption_hu": "2. ábra. — Az olasz vívókard és annak fogása.",
+      "caption_en": "Fig. 2. The Italian fencing sabre and its grip.",
+      "crop_px": [
+        170,
+        880,
+        1330,
+        1350
+      ]
+    },
+    {
+      "figure": 3,
+      "file": "fig-03-grip-3rd-hand-position.jpg",
+      "section": "§2",
+      "book_page": 8,
+      "pdf_page": 39,
+      "caption_hu": "3. ábra. — A kardfogás. (3-ik kézállás.)",
+      "caption_en": "Fig. 3. The grip (3rd hand position).",
+      "crop_px": [
+        170,
+        790,
+        1330,
+        1465
+      ]
+    },
+    {
+      "figure": 4,
+      "file": "fig-04-grip-1st-hand-position.jpg",
+      "section": "§2",
+      "book_page": 9,
+      "pdf_page": 40,
+      "caption_hu": "4. ábra. — A kardfogás. (1-ső kézállás.)",
+      "caption_en": "Fig. 4. The grip (1st hand position).",
+      "crop_px": [
+        180,
+        740,
+        1340,
+        1465
+      ]
+    },
+    {
+      "figure": 5,
+      "file": "fig-05-first-position.jpg",
+      "section": "§3",
+      "book_page": 10,
+      "pdf_page": 41,
+      "caption_hu": "5. ábra. — A felállás.",
+      "caption_en": "Fig. 5. The first position.",
+      "crop_px": [
+        100,
+        1090,
+        590,
+        2185
+      ]
+    },
+    {
+      "figure": 6,
+      "file": "fig-06-sabre-in-the-high-line.jpg",
+      "section": "§3",
+      "book_page": 11,
+      "pdf_page": 42,
+      "caption_hu": "6. ábra. — Kard a felső vonalban.",
+      "caption_en": "Fig. 6. The sabre in the high line.",
+      "crop_px": [
+        910,
+        170,
+        1445,
+        1225
+      ]
+    },
+    {
+      "figure": 7,
+      "file": "fig-07-tierce-guard-front.jpg",
+      "section": "§3",
+      "book_page": 12,
+      "pdf_page": 43,
+      "caption_hu": "7. ábra. — A terc-gard (elölről).",
+      "caption_en": "Fig. 7. The tierce guard (from the front).",
+      "crop_px": [
+        140,
+        480,
+        640,
+        1575
+      ]
+    },
+    {
+      "figure": 8,
+      "file": "fig-08-tierce-guard-side.jpg",
+      "section": "§3",
+      "book_page": 13,
+      "pdf_page": 44,
+      "caption_hu": "8. ábra. — A terc-gard (oldalról).",
+      "caption_en": "Fig. 8. The tierce guard (from the side).",
+      "crop_px": [
+        200,
+        675,
+        1250,
+        1500
+      ]
+    },
+    {
+      "figure": 9,
+      "file": "fig-09-seconde-guard-front.jpg",
+      "section": "§3",
+      "book_page": 14,
+      "pdf_page": 45,
+      "caption_hu": "9. ábra. — A szekond-gard (elölről).",
+      "caption_en": "Fig. 9. The seconde guard (from the front).",
+      "crop_px": [
+        120,
+        540,
+        620,
+        1540
+      ]
+    },
+    {
+      "figure": 10,
+      "file": "fig-10-seconde-guard-side.jpg",
+      "section": "§3",
+      "book_page": 15,
+      "pdf_page": 46,
+      "caption_hu": "10. ábra. — A szekond-gard (oldalról).",
+      "caption_en": "Fig. 10. The seconde guard (from the side).",
+      "crop_px": [
+        200,
+        665,
+        1335,
+        1525
+      ]
+    },
+    {
+      "figure": 11,
+      "file": "fig-11-head-cut-direct-and-outer-swing-1st-movement.jpg",
+      "section": "§4",
+      "book_page": 21,
+      "pdf_page": 52,
+      "caption_hu": "11. ábra. — Gyakorlat a fejvágásra egyenes lendítéssel, és lendítéssel a külső oldalon (1-ső mozdulat).",
+      "caption_en": "Fig. 11. Exercise for the head cut with a straight swing, and with a swing on the outside (1st movement).",
+      "crop_px": [
+        90,
+        190,
+        750,
+        1255
+      ]
+    },
+    {
+      "figure": 12,
+      "file": "fig-12-head-cut-inner-swing-1st-movement.jpg",
+      "section": "§4",
+      "book_page": 21,
+      "pdf_page": 52,
+      "caption_hu": "12. ábra. — Gyakorlat a fejvágásra lendítéssel a belső oldalon (1-ső mozdulat).",
+      "caption_en": "Fig. 12. Exercise for the head cut with a swing on the inside (1st movement).",
+      "crop_px": [
+        780,
+        1040,
+        1450,
+        2080
+      ]
+    },
+    {
+      "figure": 13,
+      "file": "fig-13-outer-face-cut-swing-1st-movement.jpg",
+      "section": "§4",
+      "book_page": 22,
+      "pdf_page": 53,
+      "caption_hu": "13. ábra. — Gyakorlat a külső arcvágásra lendítéssel (1-ső mozdulat).",
+      "caption_en": "Fig. 13. Exercise for the outer-face cut with a swing (1st movement).",
+      "crop_px": [
+        130,
+        580,
+        845,
+        1630
+      ],
+      "painted_over_px": [
+        [
+          738,
+          1040,
+          845,
+          1630
+        ],
+        [
+          815,
+          870,
+          845,
+          1040
+        ]
+      ]
+    },
+    {
+      "figure": 14,
+      "file": "fig-14-side-cut-swing-1st-movement.jpg",
+      "section": "§4",
+      "book_page": 23,
+      "pdf_page": 54,
+      "caption_hu": "14. ábra. — Gyakorlat az oldalvágásra lendítéssel (1-ső mozdulat).",
+      "caption_en": "Fig. 14. Exercise for the side cut with a swing (1st movement).",
+      "crop_px": [
+        748,
+        630,
+        1360,
+        1645
+      ]
+    },
+    {
+      "figure": 15,
+      "file": "fig-15-chest-and-belly-cut-swing-1st-movement.jpg",
+      "section": "§4",
+      "book_page": 24,
+      "pdf_page": 55,
+      "caption_hu": "15. ábra. — Gyakorlat a mell- és hasvágásra lendítéssel (1-ső mozdulat).",
+      "caption_en": "Fig. 15. Exercise for the chest and belly cuts with a swing (1st movement).",
+      "crop_px": [
+        60,
+        190,
+        720,
+        1255
+      ]
+    },
+    {
+      "figure": 16,
+      "file": "fig-16-prime-invitation.jpg",
+      "section": "§5",
+      "book_page": 26,
+      "pdf_page": 57,
+      "caption_hu": "16. ábra. — A prim-invitó és védés (elölről).",
+      "caption_en": "Fig. 16. The prime invitation and parry (from the front).",
+      "crop_px": [
+        120,
+        1060,
+        715,
+        2150
+      ]
+    },
+    {
+      "figure": 17,
+      "file": "fig-17-seconde-invitation.jpg",
+      "section": "§5",
+      "book_page": 27,
+      "pdf_page": 58,
+      "caption_hu": "17. ábra. — A szekond-invitó és védés (elölről).",
+      "caption_en": "Fig. 17. The seconde invitation and parry (from the front).",
+      "crop_px": [
+        868,
+        220,
+        1370,
+        1215
+      ]
+    },
+    {
+      "figure": 18,
+      "file": "fig-18-tierce-invitation.jpg",
+      "section": "§5",
+      "book_page": 28,
+      "pdf_page": 59,
+      "caption_hu": "18. ábra. — A terc-invitó és védés (elölről).",
+      "caption_en": "Fig. 18. The tierce invitation and parry (from the front).",
+      "crop_px": [
+        205,
+        590,
+        665,
+        1650
+      ]
+    },
+    {
+      "figure": 19,
+      "file": "fig-19-quarte-invitation.jpg",
+      "section": "§5",
+      "book_page": 29,
+      "pdf_page": 60,
+      "caption_hu": "19. ábra. — A kvart-invitó és védés (elölről).",
+      "caption_en": "Fig. 19. The quarte invitation and parry (from the front).",
+      "crop_px": [
+        866,
+        590,
+        1375,
+        1650
+      ]
+    },
+    {
+      "figure": 20,
+      "file": "fig-20-quinte-invitation.jpg",
+      "section": "§5",
+      "book_page": 30,
+      "pdf_page": 61,
+      "caption_hu": "20. ábra. — A kvint-invitó és védés (elölről).",
+      "caption_en": "Fig. 20. The quinte invitation and parry (from the front).",
+      "crop_px": [
+        110,
+        610,
+        700,
+        1660
+      ]
+    }
+  ]
+}

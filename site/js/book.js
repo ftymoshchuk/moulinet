@@ -11,7 +11,7 @@
 // English), the book's page, and the file's width and height, so that the page keeps room for it before it loads. All are
 // photographs but Fig. 3, which is a drawing.
 export const FIGURE_DIR = "img/kardvivas-1906/";
-const figure = (n, file, caption, page, width, height, kind = "Photograph") => [n, { n, file, caption, page, width, height, kind }];
+const figure = (n, file, caption, page, width, height, kind = "Photograph") => [n, { n, dir: FIGURE_DIR, file, caption, page, width, height, kind }];
 export const FIGURES = Object.fromEntries([
   figure(1, "fig-01-grip.jpg", "The grip of the fencing sabre.", 2, 666, 921),
   figure(2, "fig-02-basic-stance.jpg", "Basic stance.", 3, 592, 957),

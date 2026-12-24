@@ -1,0 +1,12 @@
+Figures from Lovag Arlow Gusztáv, A kardvívás ("Sabre Fencing"), Budapest, 1902.
+
+These are copies of the files of the same names in sources/arlow-1902/figures/, which
+were cropped from the scan of the book in sources/pdf/17151.pdf, item 17151 of the
+Hungarian Electronic Library (Magyar Elektronikus Könyvtár), digitized by the Országos
+Széchényi Könyvtár (the Hungarian National Széchényi Library). The tests hold each copy
+to be the same file as the original, and to say what that folder's manifest.json says of
+it. The page shows them in the chapters of the book, beside the postures and the
+movements they are photographs of, and in the comparison of the two books.
+
+The reuse terms of the book, of the scan and of the figures are not yet checked: see
+the "Rights" section of sources/arlow-1902/README.md, and issue #33 of the repository.

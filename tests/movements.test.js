@@ -37,7 +37,7 @@ function within(value, low, high, message) {
 }
 
 test("the movements come first, then the air cuts, the salute and the pair exercises, in the book's order and under a heading for each kind, and one fencer makes them", () => {
-  const book = PRESETS.filter(({ section }) => section === "book");
+  const book = PRESETS.filter(({ section }) => section === "leszak");
   assert.deepEqual(book.slice(0, MOVEMENTS.length), MOVEMENTS);
   assert.deepEqual(book.map(({ id }) => id.replace("book-", "")), [
     ...["inner-swings", "outer-swings", "short-swings"],

@@ -2,6 +2,7 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 
 import { AIR_CUTS } from "../site/js/aircuts.js";
+import { ARLOW_MOVEMENTS } from "../site/js/arlow-movements.js";
 import { HAND_POSITIONS, JOINTS, POSES, PRESETS } from "../site/js/library.js";
 import { MOVEMENTS } from "../site/js/movements.js";
 import {
@@ -152,11 +153,25 @@ test("the built-in phrases have the lengths the page reports", () => {
     [53, 19860],
     [25, 9810],
     [25, 9740],
+    [6, 6100],
+    [11, 10870],
+    [7, 6910],
+    [11, 5340],
+    [17, 9110],
+    [16, 6280],
+    [11, 7320],
+    [17, 8640],
+    [15, 8460],
+    [15, 7900],
+    [15, 7900],
+    [15, 8000],
+    [15, 9220],
+    [11, 13200],
   ]);
 });
 
-test("each built-in scene says where it is from: live learning and which class, in the order of the classes, and then the book and which pages, in the order of the book", () => {
-  const SOURCES = { live: "Live learning", book: "Book" };
+test("each built-in scene says where it is from: live learning and which class, in the order of the classes, and then the books and which pages, each in its own order", () => {
+  const SOURCES = { live: "Live learning", leszak: "Book", arlow: "Book" };
   for (const { id, section, phrase } of PRESETS) assert.equal(phrase.source, SOURCES[section], id);
   assert.deepEqual(PRESETS.map(({ phrase }) => phrase.event), [
     ...Array(3).fill("Warsaw advanced sabre, 15 Nov 2026"),
@@ -173,6 +188,11 @@ test("each built-in scene says where it is from: live learning and which class, 
       ...["§22, pp. 26–27", "§22, pp. 26–27"],
       ...[...Array(6).fill("§23, p. 27"), ...Array(5).fill("§24, pp. 27–28"), ...Array(5).fill("§25, p. 28"), ...Array(4).fill("§26, p. 29")],
     ].map((where) => `Leszák Károly, Kardvívás (1906), ${where}`),
+    ...[
+      ...["§3, pp. 10–11", "§3, p. 11", "§3, pp. 11–13", "§3, pp. 13–15", "§3, pp. 14–17", "§3, pp. 15–16"],
+      ...["§4 A, pp. 21–22", "§4 B, p. 22", "§4 C, p. 23", "§4 D, p. 23", "§4 E, pp. 23–24", "§4 F, p. 24", "§4 G, p. 24"],
+      "§5, pp. 26–28",
+    ].map((where) => `Arlow Gusztáv, A kardvívás (1902), ${where}`),
   ]);
 });
 
@@ -187,9 +207,9 @@ test("every built-in scene can be opened and saved in the Creator: its texts fit
   }
 });
 
-test("the built-in phrases, and the retired ones kept as test data, use only library poses, and only the moulinets and the book's movements, air cuts and salute are solo", () => {
+test("the built-in phrases, and the retired ones kept as test data, use only library poses, and only the moulinets and the books' movements, air cuts and salutes are solo", () => {
   const moulinets = ["Moulinet to the head", "Internal moulinet, the hand pushed forward to finish the cut on the head"];
-  const movements = [...MOVEMENTS, ...AIR_CUTS, ...SALUTES].map(({ phrase }) => phrase.name);
+  const movements = [...MOVEMENTS, ...AIR_CUTS, ...SALUTES, ...ARLOW_MOVEMENTS].map(({ phrase }) => phrase.name);
   for (const { phrase } of LIBRARY) {
     const timeline = buildTimeline(phrase);
     assert.deepEqual(timeline.unknown, [], phrase.name);
@@ -466,16 +486,17 @@ test("the turns of the foot and the knee behind are angles like the others: the 
   assert.equal(POSES.guard.toeBack, 14, "the toe behind is turned back a little from straight at the camera");
   assert.equal(POSES.guard.kneeOut, 40, "and the knee behind is turned out toward it");
   assert.ok(POSES.guard.toeBack > 0 && POSES.guard.toeBack < 30, "turned back from the camera a little, as in the plates, and not away from it");
-  // Only the basic stance of the 1906 book sets either of its own: its feet make a right angle, the foot behind
-  // square across, which no fencing stance has. Every other pose leaves them out and keeps the guard's.
+  // Only the stances with the heels together set either of their own, the basic stance of the 1906 book and the two of the
+  // 1902 one: their feet make a right angle, the foot behind square across, which no fencing stance has. Every other pose
+  // leaves them out and keeps the guard's.
   const setsOwn = Object.keys(POSES).filter((name) => name !== "guard" && ("toeBack" in POSES[name] || "kneeOut" in POSES[name]));
-  assert.deepEqual(setsOwn, ["basicStance"]);
+  assert.deepEqual(setsOwn, ["basicStance", "firstPosition", "highLine"]);
   for (const [name, own] of Object.entries(POSES)) {
     const pose = resolvePose({ pose: name });
     assert.equal(pose.toeBack, own.toeBack ?? 14, `${name}: a pose that leaves them out keeps the guard's`);
     assert.equal(pose.kneeOut, own.kneeOut ?? 40, name);
   }
-  assert.equal(POSES.basicStance.toeBack, 0, "the basic stance has the feet at a right angle, an exact L");
+  for (const name of setsOwn) assert.equal(POSES[name].toeBack, 0, `${name} has the feet at a right angle, an exact L`);
   const set = resolvePose({ pose: "lungeChest", adj: { toeBack: 20, kneeOut: 60 } });
   assert.deepEqual([set.toeBack, set.kneeOut], [20, 60]);
   // Phrase text keeps them, and reads back the same.
@@ -514,14 +535,14 @@ test("the hand turns through its positions in order, never the short way round p
 test("the hand position's slider steps onto the positions the books name, and says which it is on", () => {
   const slider = JOINTS.find(({ key }) => key === "hand");
   assert.equal(slider.names, HAND_POSITIONS);
-  // The four positions a quarter turn apart, from the first to the fourth, and the halves between them.
+  // The four positions a quarter turn apart, from the first to the fourth, and the halves between them, the last past the fourth.
   const named = Object.entries(HAND_POSITIONS).map(([value, name]) => [Number(value), name]).sort((a, b) => a[0] - b[0]);
-  assert.deepEqual(named, [[-180, "1st"], [-135, "1/2"], [-90, "2nd"], [-45, "2/3"], [0, "3rd"], [45, "3/4"], [90, "4th"]]);
+  assert.deepEqual(named, [[-180, "1st"], [-135, "1/2"], [-90, "2nd"], [-45, "2/3"], [0, "3rd"], [45, "3/4"], [90, "4th"], [135, "4/1"]]);
   for (const [value, name] of Object.entries(HAND_POSITIONS)) {
     assert.ok(Number(value) >= slider.min && Number(value) <= slider.max, `${name} is on the slider`);
     assert.ok(Number(value) % slider.step === 0, `and the slider steps onto ${name}`);
   }
-  assert.deepEqual([slider.min, slider.max], [-180, 90], "from the first position to the fourth");
+  assert.deepEqual([slider.min, slider.max], [-180, 135], "from the first position to past the fourth");
   // Every pose holds the sabre in a position the books name.
   for (const name of Object.keys(POSES)) assert.ok(HAND_POSITIONS[resolvePose({ pose: name }).hand], `${name}: a named position`);
 });

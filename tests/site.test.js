@@ -4,7 +4,7 @@ import { existsSync, readdirSync, readFileSync } from "node:fs";
 import { test } from "node:test";
 
 import { CAMERA_LIMIT } from "../site/js/figure.js";
-import { SECTIONS } from "../site/js/library.js";
+import { TABS } from "../site/js/library.js";
 import { TEXT_KEYS, TEXT_LIMITS } from "../site/js/phrase.js";
 
 const SITE = new URL("../site/", import.meta.url);
@@ -71,12 +71,12 @@ test("every element the scripts look up is on the page, once", () => {
   }
 });
 
-const MODES = ["library", "base", "read", "creator"];
+const MODES = ["library", "base", "read", "compare", "creator"];
 
-test("the page has a tab for each section and one for the Creator, and a switch between a section's library, postures and chapters", () => {
+test("the page has a tab for live knowledge, one for the books and one for the Creator, and a switch between a section's library, postures and chapters", () => {
   const tabs = [...html.matchAll(/<button\b[^>]*\bdata-tab="([^"]+)"[^>]*>([^<]*)</g)];
-  assert.deepEqual(tabs.map((m) => m[1]), [...SECTIONS.map(({ id }) => id), "creator"]);
-  assert.deepEqual(tabs.slice(0, -1).map((m) => m[2]), SECTIONS.map(({ name }) => name), "each tab is named as its section is");
+  assert.deepEqual(tabs.map((m) => m[1]), [...TABS.map(({ id }) => id), "creator"]);
+  assert.deepEqual(tabs.slice(0, -1).map((m) => m[2]), TABS.map(({ name }) => name), "each tab is named as the page names it");
   assert.match(tabs[0][0], /aria-pressed="true"/);
   for (const tab of tabs.slice(1)) assert.match(tab[0], /aria-pressed="false"/);
   assert.equal([...html.matchAll(/class="mode-button"/g)].length, tabs.length, "the tabs are the page's mode buttons");
@@ -88,6 +88,8 @@ test("the page has a tab for each section and one for the Creator, and a switch 
   for (const choice of choices.slice(1)) assert.match(choice[0], /aria-pressed="false"/);
   assert.match(choices[2][0], /\bhidden\b/, "the page opens on live knowledge, which has no book");
   assert.match(html, /<div id="view-switch"[^>]*data-modes="library base read"/);
+  // Which book is chosen above it, by buttons the script makes from the books there are; live knowledge has none.
+  assert.match(html, /<div id="book-picker" class="[^"]*\bhidden\b[^>]*role="group" aria-label="[^"]+"><\/div>/);
 });
 
 test("each mode has panels of its own, and the page opens on the library with only its panels showing", () => {
@@ -102,7 +104,7 @@ test("each mode has panels of its own, and the page opens on the library with on
   for (const mode of MODES) {
     assert.ok(panels.some(({ modes }) => modes.length === 1 && modes[0] === mode), `${mode} has no panel of its own`);
   }
-  assert.match(app, /MODE_NAMES = \{ library: "[^"]+", base: "[^"]+", read: "[^"]+", creator: "[^"]+" \}/);
+  assert.match(app, /MODE_NAMES = \{ library: "[^"]+", base: "[^"]+", read: "[^"]+", compare: "[^"]+", creator: "[^"]+" \}/);
 });
 
 test("a link that opens a new tab says it opens nothing of this page to the other", () => {

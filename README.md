@@ -20,7 +20,7 @@ base postures of its own, since what a class teaches and what a book teaches are
 not the same postures. A switch above a section's list chooses between its
 **practice library** and its **base postures**, and in Book knowledge the
 **chapters** of the book as well. Each tab remembers what it was showing, the
-scene, the posture and the part of the book, and comes back to it.
+book, the scene, the posture and the part of the book, and comes back to it.
 
 **Live knowledge: the practice library.** Scenes to practise from, each with the kind of learning
 it comes from, such as a class taken in person, a video or a book, the event it
@@ -106,15 +106,31 @@ the hand that holds the sabre among them. He is right-handed and faces left, as
 the book's fencer does in its photographs: the sabre is in his right hand and the
 sword arm on the far side of his chest, which is turned toward you, with the rear
 hand on the hip nearer to you. Pick a posture from the list, or use the arrows under the stage. The
-postures are the poses of the library, twenty-six of them, shared between the two
-sections and numbered from 1 within each. **Live knowledge** has the first
+postures are the poses of the library, thirty-five of them, shared between live
+knowledge and the two books and numbered from 1 within each. **Live knowledge** has the first
 fourteen, in the order they are learned: the guard; the two halves of an advance;
 the arm extended and the blade up; the lunge in flight, to the head and to the
 chest; parry 3, and parry 3 with the weight drawn back; face protection; parry
 5, and parry 5 with the weight drawn back; and the riposte.
 
-**Book knowledge.** The last twelve postures, taken from the base chapters of
-Leszák Károly's *Kardvívás* (1906), whose translation is in
+**Book knowledge: which book.** Two old Hungarian sabre books are here so far, and at the
+top of the tab you pick the one to study: Lovag Arlow Gusztáv's *A kardvívás* (1902) or
+Leszák Károly's *Kardvívás* (1906), four years apart. Each is a section of its own, with a
+practice library, base postures and chapters, and keeps its place while the other is open.
+The third button, **Compare the books**, sets the two side by side.
+
+**Book knowledge: comparing the books.** One topic at a time, twenty-one of them: the grip and
+the hand positions; the first stance, the fencing stance, the line and the distance, and
+the salute; tierce, seconde, prime, quarte and quinte, and the invitations; how to swing, and
+the swings to each part of the body; the steps, the lunge and the rushes. Each says in a few
+words what changed between the books, then shows what each of them has: the posture or the
+movement, playing as it does in the chapters, its photographs, and buttons to where it is
+read in the book. Under them the topic is gone through point by point, each marked **Same**,
+**Changed** or, where one of the books says nothing of it, **In one book only**. It is about
+what is translated of both. The text is in `site/js/compare.js`.
+
+**Book knowledge: Leszák, 1906.** Twelve postures, taken from the base chapters of
+the book, whose translation is in
 [`sources/kardvivas-1906`](sources/kardvivas-1906/): the basic stance and the
 stance at ease, then the nine sabre positions the book teaches: tierce, seconde,
 prime, quinte, quarte, low tierce, low quarte in its two forms, sixte and
@@ -128,8 +144,8 @@ own, and he is dressed as in the photographs, in a dark jersey, breeches and
 stockings with a pale glove on the sword hand.
 
 **Book knowledge: the chapters.** The book itself, to read, as far as it is
-translated: the foreword, the introduction and the first three of its thirteen
-chapters, §§1–26. The list on the left has every section under its chapter; the
+translated. Of the 1906 book that is the foreword, the introduction and the first
+three of its thirteen chapters, §§1–26. The list on the left has every section under its chapter; the
 section you pick takes the place of the stage, with the book's pictures of it
 beside the words, all twenty-three figures in all, and what the page has of it in
 motion: the swings beside the words that teach them, the positions, the footwork, the
@@ -146,7 +162,7 @@ book has it, and with what the book leaves open or prints by mistake in notes
 apart. Two buttons at the end go to the section before and the one after. The text is
 in `site/js/book.js`, which also says which motion goes with which passage.
 
-**Book knowledge: the practice library.** Sixty-six scenes made from the book, in its
+**Book knowledge: the practice library.** Of the 1906 book, sixty-six scenes, in its
 order and under a heading for each kind.
 
 The movements one fencer practises alone come first, fifteen scenes. The sabre swings
@@ -198,6 +214,18 @@ target, and gives no timings; the ways in between are this page's own, found so 
 through a body, a basket or the other blade. Where the book leaves something open, or lists a
 target that the position should protect, the scene's note says so. The scenes you save yourself
 are listed in live knowledge.
+
+**Book knowledge: Arlow, 1902.** The beginning of the older book, as far as it is translated in
+[`sources/arlow-1902`](sources/arlow-1902/): the foreword, the introduction and Chapters I to IV,
+§§1–5, up to page 30 of about 230. The chapters are told in twenty-two parts, with all
+twenty photographs of those pages. Nine postures are taken from them: the first position, the
+sabre in the high line, the tierce guard and the seconde guard, and the five invitations. And
+fourteen scenes of one fencer: the simple salute and the one for an audience, the fencing stance
+taken in its two counts, the steps, the lunge with the lunge back and the repeated lunge, and the
+step-rush and the jump-rush (§3); the seven swing exercises, A) to G), each in its two counts, with
+a stop where the photograph was taken (§4); and the five invitations, each from the tierce guard
+(§5). Where the book's words and its photograph differ, the scene's note says which was followed.
+The double step back, the jump back and the jump aside are to read but not to see yet.
 
 **Check yourself.** Each posture's points are a checklist to go through in front
 of a mirror: tick a point when it is right, and the count says how many are. Open
@@ -390,9 +418,9 @@ The fencers are not pictures. Each is worked out from a pose, a few numbers for
 the joints, and drawn in the browser: two people modelled in three dimensions,
 the young man and the older one, drawn in ink. The look follows the line
 illustrations of old sabre training books, as a model to draw from; none of them
-is scanned or traced into the figures. The one old book used here is a source for
-the base postures, not a picture to draw from: its translation is kept under
-`sources/`, and its photographs of the postures are shown beside them in Book
+is scanned or traced into the figures. The two old books used here are sources for
+postures and movements, not pictures to draw from: their translations are kept under
+`sources/`, and their photographs are shown beside what is made from them in Book
 knowledge, as printed.
 
 **The skeleton.** A pose sets where the hips are, how far the body leans, where
@@ -671,8 +699,12 @@ at every moment from eight camera angles, checked for broken path data), the
 postures of the 1906 book, each checked against what the book
 says of it, the chapters of that book (every section in its place and on its pages, and
 the tables, the commands and the pictures held to the translation, and every posture, movement
-and exercise made from it beside some passage), the movements made
-from that book (where each swing passes and how it ends, the twenty parry swings, which way
+and exercise made from it beside some passage), the 1902 book in the same way (its chapters, its
+commands and its pictures held to the translation, the postures and the invitations to where the book
+has the hand, the point and the edge, the feet to the lengths it gives, and each count of its swing
+exercises to where it ends), the comparison of the two (that every part, posture, scene and picture it
+names is there, and that it leaves out no posture and no movement of the 1902 one), the movements made
+from the 1906 book (where each swing passes and how it ends, the twenty parry swings, which way
 each counter-parry's circle starts, which foot goes first and how the lunge stands, all held to the
 book's words, and the blade clear of the fencer's own body at every moment), its air cuts (the
 forty cuts and the parry swings before them held to the book's lists and commands, the way each
@@ -697,13 +729,14 @@ disengage going round the basket, every thrust in on the side the book gives and
 first on the part it is named for, with no blade going into a body or a basket or through the
 other blade at any moment), and the published files (only relative links to
 files that exist, no outside requests, every element the scripts need, and the
-licences of what is bundled). Sixty-one more run in a real browser: headless
+licences of what is bundled). Sixty-six more run in a real browser: headless
 Chrome or Chromium loads the page, then a driver page works every control of
 every tab and mode, with hostile input among it, and checks the result, down to
 the page opening paused, the stage turned in its mirror, the camera on the side
 of the piste it should be and turning all the way round, the stage staying where it is
 through every step of every scene, wide and narrow, and turned by dragging it, the
-motions in the chapters played, turned and opened on the stage, two browser tabs saving
+motions in the chapters played, turned and opened on the stage, one book picked and then the
+other, and the two compared, topic by topic, two browser tabs saving
 the same scene, a posture's numbers changed, kept, copied and put back, the
 parts of a fencer taken hold of and dragged with the pointer, on the stage and on
 the plan from above, and a recording of them, a posture put right by dragging its
@@ -751,8 +784,12 @@ Project layout:
 - `site/js/pairs.js`: its exercises in pairs in which the blades do not meet, the simple thrusts and the direct cuts, as scenes for the library, and what they share with the next
 - `site/js/binds.js`: its binds, and the thrusts and cuts made from them, as scenes for the library
 - `site/js/bases.js`: the base postures, in words, which section each belongs to, and where on the figure each point's note goes
+- `site/js/arlow-movements.js`: the movements of the 1902 book, its salutes, its swing exercises and its invitations, as scenes for the library
+- `site/js/books.js`: which books there are, and what the page has of each
 - `site/js/book.js`: the 1906 book: its pictures, and its chapters in this page's words
-- `site/js/motion.js`: the motions in those chapters, each a small stage beside the words
+- `site/js/arlow.js`: the 1902 book, the same
+- `site/js/compare.js`: the two books side by side, topic by topic: what changed
+- `site/js/motion.js`: the motions in the chapters and the comparison, each a small stage beside the words
 - `site/js/turn.js`: turning a view by dragging across it, the stage and the motions alike
 - `site/js/scenes.js`: reference links, and the scenes saved on this device
 - `site/js/postures.js`: the postures people make their own versions of, laid over the library's numbers and kept on this device
@@ -766,7 +803,9 @@ Project layout:
 - `site/models/`: the bodies, with their licence; `site/vendor/`: three.js, with its licence
 - `site/fonts/`: Inter and JetBrains Mono, with their licences
 - `scripts/serve.js`: the local server; `scripts/bake-fencers.js`: the bodies from MakeHuman's files; `scripts/protect-repo.sh`: repository settings
-- `sources/kardvivas-1906/`: the translation of the first three chapters of a Hungarian sabre book of 1906, with its glossary and figures; the last twelve base postures, the movements for one fencer and the air cuts are taken from the first two, and the salute and the pair exercises from the third (not part of the published site, except for its twenty-three figures, copied into `site/img/kardvivas-1906/`; the chapters on the page are told from it in other words)
+- `sources/kardvivas-1906/`: the translation of the first three chapters of a Hungarian sabre book of 1906, with its glossary and figures; twelve of the base postures, the movements for one fencer and the air cuts are taken from the first two, and the salute and the pair exercises from the third (not part of the published site, except for its twenty-three figures, copied into `site/img/kardvivas-1906/`; the chapters on the page are told from it in other words)
+- `sources/arlow-1902/`: the translation of the beginning of an older one, of 1902, with its glossary and figures; nine base postures and fourteen movements for one fencer are taken from it (not part of the published site, except for its twenty figures, copied into `site/img/arlow-1902/`)
+- `sources/pdf/`: the scans of the two books
 - `tests/`
 
 ## Publishing

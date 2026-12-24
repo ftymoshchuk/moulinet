@@ -26,7 +26,7 @@ export const INVITATIONS = {
 export const named = (word) => word[0].toUpperCase() + word.slice(1);
 // The kinds of movement, as the practice library has them under headings.
 const [SWINGS, PARRY_SWINGS, FOOTWORK] = ["Sabre swings", "Parry swings", "Foot and body movements"];
-export const solo = (group, id, name, event, note, camera, steps) => ({ id, section: "book", group, phrase: { name, source: BOOK, event, note, camera, solo: true, steps } });
+export const solo = (group, id, name, event, note, camera, steps) => ({ id, section: "leszak", group, phrase: { name, source: BOOK, event, note, camera, solo: true, steps } });
 
 // ---------- The sabre swings, §10 ----------
 //
@@ -44,7 +44,7 @@ export const solo = (group, id, name, event, note, camera, steps) => ({ id, sect
 const SWING_AT = 90;
 // `SHOULDERS` is how far they are turned in the basic stance (its `turn`).
 const SHOULDERS = 45;
-const givingWith = ({ armYaw = 0, foreYaw = 0 }) => Math.round(SHOULDERS + Math.min(10, Math.max(-10, 0.4 * armYaw + 0.15 * foreYaw)));
+export const givingWith = ({ armYaw = 0, foreYaw = 0 }) => Math.round(SHOULDERS + Math.min(10, Math.max(-10, 0.4 * armYaw + 0.15 * foreYaw)));
 const upright = (adj) => (adj ? { pose: "basicStance", x: SWING_AT, adj: { turn: givingWith(adj), ...adj } } : { pose: "basicStance", x: SWING_AT });
 const through = (label, ms, adj) => ({ label, ms, A: upright(adj) });
 const swingEnds = (label, ms, adj) => ({ label, ms, hold: 900, A: upright(adj) });
