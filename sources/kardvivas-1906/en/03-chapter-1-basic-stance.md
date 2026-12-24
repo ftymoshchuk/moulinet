@@ -123,7 +123,7 @@ We carry out the circular swings in a large arc. They are:
 **Outer swing to the face from the right** (*külső lendítés az arcra jobbról*). The execution of this swing is similar to the swing to the chest, with the difference that I direct the forward swing of the sabre higher (to the face).
 
 > **Translator's notes.**
-> - *Kupé* in the list is the book's own name for the short swing (from French *coupé*, "cut"). It is not to be confused with the *angle cut* (*szögvágás (kupé)*, §26), which is a separate section.
+> - *Kupé* in the list is the book's own name for the short swing (from French *coupé*, "cut"). The *angle cut* (*szögvágás*) of [§26](05-chapter-3-school-fencing-in-pairs.md#26-angle-cut-szögvágás-kupé) is called *kupé* too: the book says there that it is identical with the short-swung cut, except that it starts from the opponent's bind.
 > - *Homorítás* means arching the back (making it hollow). The text says the outer swings to the head and to the chest "must be assisted" by it but does not describe the movement further.
 > - The names "inner" and "outer" describe the path of the swing, as the descriptions show: an inner swing travels across the body, in front of the left hip, chest and face, and an outer swing goes out to the right of the body.
 
@@ -251,7 +251,7 @@ We distinguish three kinds of parry swing, namely:
 - b) counter-parry swings;
 - c) half-counter-parry swings.
 
-> **Translator's note — "invitation" (§19).** §12 refers forward to §19 (book p. 21, in Chapter III, not yet translated), which defines the *invitation* (*meghívás*, *invito*). Its text, translated: "In an invitation the holding of the sabre is the same as in the sabre positions, except that here the point of the blade stands outside the line, whereby we deliberately give our opponent an opportunity to attack. The invitations bear the same names as the sabre positions: tierce, seconde, prime, quarte and quinte invitation."
+> **Translator's note — "invitation" (§19).** §12 refers forward to [§19](05-chapter-3-school-fencing-in-pairs.md#19-invitations-meghívások-invito) (book p. 21, in Chapter III), which defines the *invitation* (*meghívás*, *invito*): the sabre is held as in the sabre position of the same name, but with the point outside the line, to give the opponent an opportunity to attack on purpose.
 
 ### A) Simple parry swings (*Egyszerű hárítási lendítések*)
 

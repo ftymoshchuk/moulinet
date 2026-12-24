@@ -1,6 +1,6 @@
 {
   "source": "17152.pdf (a copy of the scan; the file is not kept in this repository)",
-  "note": "Each figure is cropped from the single embedded JPEG of its PDF page (pdfimages -j -f PAGE -l PAGE). crop_px = [x0, y0, x1, y1] in that image's pixels.",
+  "note": "Each figure is cropped from the single embedded JPEG of its PDF page (pdfimages -j -f PAGE -l PAGE). crop_px = [x0, y0, x1, y1] in that image's pixels. From Fig. 18 on, each caption is printed in two parts, one under each fencer; the dash in caption_hu stands for the gap between them, and (left) and (right) in caption_en are added.",
   "page_image_px": [
     1517,
     2416
@@ -260,6 +260,96 @@
         830,
         1394,
         1656
+      ]
+    },
+    {
+      "figure": 18,
+      "file": "fig-18-chest-cut-at-tierce-invitation.jpg",
+      "section": "§21",
+      "book_page": 23,
+      "pdf_page": 35,
+      "caption_hu": "(18. ábra). Mellvágás — Tercmeghívás.",
+      "caption_en": "Fig. 18. Chest cut (left); tierce invitation (right).",
+      "crop_px": [
+        158,
+        724,
+        1354,
+        1492
+      ]
+    },
+    {
+      "figure": 19,
+      "file": "fig-19-head-cut-at-seconde-invitation.jpg",
+      "section": "§21",
+      "book_page": 24,
+      "pdf_page": 36,
+      "caption_hu": "(19. ábra). Szekondmeghívás — Fejvágás.",
+      "caption_en": "Fig. 19. Seconde invitation (left); head cut (right).",
+      "crop_px": [
+        118,
+        146,
+        1410,
+        1022
+      ]
+    },
+    {
+      "figure": 20,
+      "file": "fig-20-inner-face-cut-at-prime-invitation.jpg",
+      "section": "§21",
+      "book_page": 24,
+      "pdf_page": 36,
+      "caption_hu": "(20. ábra). Belsőarcvágás — Prímmeghívás.",
+      "caption_en": "Fig. 20. Inner-face cut (left); prime invitation (right).",
+      "crop_px": [
+        82,
+        1358,
+        1408,
+        2258
+      ]
+    },
+    {
+      "figure": 21,
+      "file": "fig-21-outer-face-cut-at-quarte-invitation.jpg",
+      "section": "§21",
+      "book_page": 25,
+      "pdf_page": 37,
+      "caption_hu": "(21. ábra). Kvártmeghívás — Külsőarcvágás.",
+      "caption_en": "Fig. 21. Quarte invitation (left); outer-face cut (right).",
+      "crop_px": [
+        80,
+        158,
+        1426,
+        1046
+      ]
+    },
+    {
+      "figure": 22,
+      "file": "fig-22-side-cut-at-quinte-invitation.jpg",
+      "section": "§21",
+      "book_page": 25,
+      "pdf_page": 37,
+      "caption_hu": "(22. ábra). Kvintmeghívás — Oldalvágás.",
+      "caption_en": "Fig. 22. Quinte invitation (left); side cut (right).",
+      "crop_px": [
+        94,
+        1362,
+        1424,
+        2220
+      ]
+    },
+    {
+      "figure": 23,
+      "file": "fig-23-belly-cut-at-quinte-invitation.jpg",
+      "section": "§21",
+      "book_page": 26,
+      "pdf_page": 38,
+      "caption_hu": "23. ábra). Hasvágás — Kvintmeghívás.",
+      "caption_en": "Fig. 23. Belly cut (left); quinte invitation (right).",
+      "crop_px": [
+        120,
+        428,
+        1390,
+        1246
       ]
     }
   ]

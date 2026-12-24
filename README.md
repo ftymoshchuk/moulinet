@@ -650,7 +650,7 @@ Project layout:
 - `site/models/`: the bodies, with their licence; `site/vendor/`: three.js, with its licence
 - `site/fonts/`: Inter and JetBrains Mono, with their licences
 - `scripts/serve.js`: the local server; `scripts/bake-fencers.js`: the bodies from MakeHuman's files; `scripts/protect-repo.sh`: repository settings
-- `sources/kardvivas-1906/`: the translation of the base chapters of a Hungarian sabre book of 1906, with its glossary and figures, which the last twelve base postures are taken from (not part of the published site, except for the twelve photographs the page shows, copied into `site/img/kardvivas-1906/`)
+- `sources/kardvivas-1906/`: the translation of the first three chapters of a Hungarian sabre book of 1906, with its glossary and figures; the last twelve base postures are taken from the first two (not part of the published site, except for the twelve photographs the page shows, copied into `site/img/kardvivas-1906/`)
 - `tests/`
 
 ## Publishing

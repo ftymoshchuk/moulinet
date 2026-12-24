@@ -46,7 +46,7 @@ Printed at the "Molnárok Lapja" press — Property of the author
 
 Section numbers (§) are the book's own numbered items (*pontok*). "Page" is the book page, which is PDF page − 12.
 
-**Scope of this translation:** the Foreword and everything up to and including §16 (book p. 19). Entries after §16 are **provisional** English renderings of the titles only; the sections themselves have not been read or translated yet, so terms there (marked ‡) may need revising once their text is studied.
+**Scope of this translation:** the Foreword and everything up to and including §26 (book p. 29). Entries after §26 are **provisional** English renderings of the titles only; the sections themselves have not been translated yet, so terms there (marked ‡) may need revising once their text is studied.
 
 ### Introduction (*Bevezetés*)
 
@@ -85,7 +85,7 @@ Section numbers (§) are the book's own numbered items (*pontok*). "Page" is the
 
 **Chapter III — School fencing in pairs (master–pupil) (*Iskolavívás páronként. Mester—tanítvány*)**
 
-| § | English ‡ | Hungarian | Page |
+| § | English | Hungarian | Page |
 |---|---|---|---|
 | 17 | Fencing distance | Vívótávolság | 20 |
 | 18 | The salute | Tisztelgés | 21 |
