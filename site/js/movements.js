@@ -1,7 +1,7 @@
 // The movements one fencer practises alone in Leszák Károly's Kardvívás (1906), as solo scenes for the practice library: the
 // sabre swings (§10), the parry swings (§12) and the foot and body movements (§14), from the translation in
-// sources/kardvivas-1906. Here too is what these scenes share with the book's pair exercises in library.js: the lunge, and
-// the sabre positions with the point outside the line.
+// sources/kardvivas-1906. Here too is what these scenes share with the air cuts (aircuts.js) and with the book's pair
+// exercises (library.js): the lunge, the sabre positions with the point outside the line, and the circles of the parry swings.
 //
 // The steps are poses as library.js has them (see there for what each number means), in the book's order and named with its
 // words. The book describes each movement without saying how long it takes; the times here are this page's own.
@@ -23,10 +23,10 @@ export const INVITATIONS = {
   quinte: { arm: -20, fore: 66, blade: 20, yaw: 66 },
 };
 
-const named = (word) => word[0].toUpperCase() + word.slice(1);
+export const named = (word) => word[0].toUpperCase() + word.slice(1);
 // The kinds of movement, as the practice library has them under headings.
 const [SWINGS, PARRY_SWINGS, FOOTWORK] = ["Sabre swings", "Parry swings", "Foot and body movements"];
-const solo = (group, id, name, event, note, camera, steps) => ({ id, section: "book", group, phrase: { name, source: BOOK, event, note, camera, solo: true, steps } });
+export const solo = (group, id, name, event, note, camera, steps) => ({ id, section: "book", group, phrase: { name, source: BOOK, event, note, camera, solo: true, steps } });
 
 // ---------- The sabre swings, §10 ----------
 //
@@ -163,7 +163,7 @@ const PARRY_AT = 60;
 // From nearly in front of the fencer, as the book's photographs of the positions are taken: how far out of the line the point
 // goes, which is what makes a parry swing, is seen best from there.
 const PARRY_CAMERA = 112;
-const COVERED = {
+export const COVERED = {
   tierce: "the outer upper openings",
   seconde: "the outer lower openings",
   prime: "the inner lower openings",
@@ -192,7 +192,7 @@ const simpleParrySwings = (from) =>
 
 // The circles, each a list of passing steps: what the point does, how long it takes, and the arm and the blade there.
 const passing = (position) => ([label, ms, adj]) => ({ label, ms, A: swungTo(position, adj) });
-const COUNTERS = {
+export const COUNTERS = {
   tierce: [
     ["Counter-tierce: the point goes outward and down", 170, { arm: -33, fore: 2, foreYaw: -4, blade: 6, yaw: -36, hand: -50 }],
     ["Under", 130, { arm: -35, fore: -4, blade: -20, yaw: -10, hand: -45 }],
@@ -237,21 +237,28 @@ const COUNTER_SWINGS = POSITIONS.flatMap((position, i) => [
   { label: `Back in the ${position} invitation: the circle is complete`, ms: 140, hold: 900, A: swungTo(position) },
 ]);
 
-// Half of a counter: its first steps, named for where they lead, and the shortest way on. `last` is the end of the half,
-// where the hand has begun to turn into the position it goes to.
-const halfCounter = (from, into, half, last) => [
+// Half of a counter: its first `half` steps, named for where they lead, and the shortest way on. `last` is the end of the
+// half, where the hand has begun to turn into the position it goes to.
+const halfCounter = ({ from, into, half, last }) => [
   ...COUNTERS[from].slice(0, half).map(passing(from)).map((step, i) => (i ? step : { ...step, label: step.label.replace(/^[^:]+/, `Half-counter-${into}`) })),
   { label: "Half the circle is made", ms: 130, A: swungTo(from, last) },
   { label: `The shortest way into ${into}: ${COVERED[into]} are covered`.replace("the head are", "the head is"), ms: 190, hold: 900, A: swungTo(into) },
 ];
+export const HALF_COUNTERS = [
+  { from: "tierce", into: "quinte", half: 2, last: { arm: -32, armYaw: 2, fore: 14, foreYaw: 10, blade: -12, yaw: 28, hand: -100 } },
+  { from: "tierce", into: "prime", half: 1, last: { arm: -35, armYaw: 4, fore: -2, foreYaw: 6, blade: -28, yaw: -8, hand: -20 } },
+  { from: "quarte", into: "seconde", half: 1, last: { arm: -70, fore: 0, foreYaw: 30, blade: -6, yaw: 20, hand: -40 } },
+  { from: "seconde", into: "quarte", half: 1, last: { arm: -50, fore: 16, foreYaw: 8, blade: 40, yaw: -6, hand: -60 } },
+];
+const [TIERCE_QUINTE, TIERCE_PRIME, QUARTE_SECONDE, SECONDE_QUARTE] = HALF_COUNTERS.map(halfCounter);
 const HALF_COUNTER_SWINGS = [
   { label: "Tierce invitation", hold: 700, A: swungTo("tierce") },
-  ...halfCounter("tierce", "quinte", 2, { arm: -32, armYaw: 2, fore: 14, foreYaw: 10, blade: -12, yaw: 28, hand: -100 }),
+  ...TIERCE_QUINTE,
   invitation("tierce", "Back into the tierce invitation"),
-  ...halfCounter("tierce", "prime", 1, { arm: -35, armYaw: 4, fore: -2, foreYaw: 6, blade: -28, yaw: -8, hand: -20 }),
+  ...TIERCE_PRIME,
   invitation("quarte", "On into the quarte invitation"),
-  ...halfCounter("quarte", "seconde", 1, { arm: -70, fore: 0, foreYaw: 30, blade: -6, yaw: 20, hand: -40 }),
-  ...halfCounter("seconde", "quarte", 1, { arm: -50, fore: 16, foreYaw: 8, blade: 40, yaw: -6, hand: -60 }),
+  ...QUARTE_SECONDE,
+  ...SECONDE_QUARTE,
 ];
 
 // ---------- The foot and body movements, §14 ----------
@@ -262,8 +269,8 @@ const HALF_COUNTER_SWINGS = [
 //
 // `x` is where the back foot stands, and the front foot is `footF` in front of it, so a foot that stays put while the other
 // moves keeps its place on the floor through the step.
-const FOOT = 28;
-const STANCE = 84;
+export const FOOT = 28;
+export const STANCE = 84;
 const LUNGE_STEP = LUNGE.footF - STANCE;
 const stance = (x, adj) => (adj ? { pose: "tierce", x, adj } : { pose: "tierce", x });
 // The arm out for the lunge, the hand as it is in tierce.

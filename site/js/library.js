@@ -1,5 +1,6 @@
 // The poses, the built-in phrases, and the joints the sliders move.
 
+import { AIR_CUTS, LANDING } from "./aircuts.js";
 import { BOOK, INVITATIONS, LUNGE, MOVEMENTS, inTheBook } from "./movements.js";
 
 // A pose is a handful of numbers for one fencer, seen side on, facing the
@@ -249,12 +250,9 @@ const backInGuard = (ms) => ({ label: "Both back in guard", ms, hold: 500, A: in
 // arm goes out. A cut that lands from the outside is taken off the way it came (`off`), or the blade would drag through the
 // body on the way back; from under an arm the pupil draws back low first (`low`).
 //
-// The hand is as the book has it at the end of the swing to each target (§10): the edge down for the head, out to the right
-// for the outer face, up and to the right for the side, down and to the left for the chest, and for the belly, which the
-// book gives no swing of its own, as for the chest. To the inner face it is turned a step further than the book's, to the
-// fourth, so that the edge lands flat on the cheek. The arm is a target the book names without saying how the hand is: from
-// above the edge is down and out, from below up and out, and at quarte, where the book gives no side, the cut lands on the outside.
-// The arm below and the arm above are nearer than the body, so the lunge for them is a short one.
+// The six cuts to the body and the head land as the air cuts do (LANDING in aircuts.js, which says how the hand is for each).
+// The arm is a target the book names without saying how the hand is: from above the edge is down and out, from below up and
+// out, and at quarte, where the book gives no side, the cut lands on the outside. The arm below and the arm above are nearer than the body, so the lunge for them is a short one.
 //
 // The master's body stands the same at every invitation, so each cut is the same wherever it is made. Every one lands
 // edge first on what it is named for, and no blade goes through an arm, a body or the other blade on the way there or back.
@@ -272,40 +270,40 @@ const DIRECT_CUTS = {
     at: "the head",
     bend: { arm: -46, fore: 16, blade: 50, hand: 0 },
     from: [26, 0],
-    cut: { ...LUNGE, lean: 12, turn: 77, arm: 20, armYaw: 1, fore: 20, foreYaw: 2, blade: 28, yaw: 3, hand: 0 },
+    cut: LANDING.head,
   },
   outerFace: {
     at: "the outer face",
     bend: { arm: -46, fore: 16, blade: 38, yaw: 14, hand: -90 },
     from: [6, 16],
-    cut: { ...LUNGE, lean: 5, turn: 72, arm: 15, fore: 15, blade: 15, yaw: 8, hand: -90 },
+    cut: LANDING.outerFace,
     off: [6, 16],
   },
   innerFace: {
     at: "the inner face",
     bend: { arm: -40, fore: 5, blade: 23, yaw: -4, hand: 45 },
     from: [-10, -6],
-    cut: { ...LUNGE, lean: 10, turn: 69, arm: 12, armYaw: 2, fore: 16, foreYaw: 3, blade: 25, yaw: -3, hand: 90 },
+    cut: LANDING.innerFace,
     off: [2, -9],
   },
   chest: {
     at: "the chest",
     bend: { arm: -46, fore: 14, blade: 32, yaw: -14, hand: 45 },
     from: [10, -14],
-    cut: { ...LUNGE, lean: 14, turn: 65, arm: 2, fore: 6, foreYaw: 1, blade: 17, yaw: -4, hand: 45 },
+    cut: LANDING.chest,
   },
   belly: {
     at: "the belly",
     bend: { arm: -46, fore: 16, blade: 30, yaw: -14, hand: 45 },
     from: [8, -14],
-    cut: { ...LUNGE, lean: 12, turn: 63, arm: 0, fore: 1, foreYaw: -5, blade: -7, yaw: -4, hand: 45 },
+    cut: LANDING.belly,
     off: [4, -12],
   },
   side: {
     at: "the side",
     bend: { arm: -50, fore: 20, blade: 7, yaw: 1, hand: -90 },
     from: [-22, 9],
-    cut: { ...LUNGE, lean: 9, turn: 72, arm: -2, armYaw: 3, fore: 4, foreYaw: 5, blade: -2, yaw: 11, hand: -135 },
+    cut: LANDING.side,
     low: { hipX: 43, hipY: 76, footF: 90, lean: 0, turn: 64, arm: -56, armYaw: 2, fore: 0, foreYaw: 3, blade: -9, yaw: 5, hand: -80 },
   },
   armAbove: {
@@ -390,9 +388,9 @@ export const SECTIONS = [
 // the page. Live knowledge has what was learned live: the drills from the classes,
 // each saying which class, as a scene may with a `source`, the kind of learning it
 // comes from, an `event`, where it was noted, and a `reference` link. Book knowledge
-// has the movements of the book for one fencer (movements.js) and then the pair
-// exercises made from it, each saying which section and pages, in the book's order
-// and each in a `group`, the heading it has in the list.
+// has the movements of the book for one fencer (movements.js, and aircuts.js for the
+// air cuts) and then the pair exercises made from it, each saying which section and
+// pages, in the book's order and each in a `group`, the heading it has in the list.
 // The page opens on the first.
 export const PRESETS = [
   {
@@ -522,6 +520,7 @@ export const PRESETS = [
     },
   },
   ...MOVEMENTS,
+  ...AIR_CUTS,
   atInvitation(
     "tierce",
     "p. 23",

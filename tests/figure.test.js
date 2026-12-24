@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 
+import { AIR_CUTS } from "../site/js/aircuts.js";
 import { BASE_BLADE, basePhrase } from "../site/js/bases.js";
 import { CAMERA_LIMIT, DEFAULT_FRAME, PIVOT, SHOE, bladePaths, bladeTip, floorPath, footDirections, frameFrom, frameOf, gripFrame, groundPath, handFrame, knee, knee3, kneeBehind, lightsFor, planFigure, planFloorPath, planFrame, projector, skeleton, stickFigure, topProjector } from "../site/js/figure.js";
 import { POSES, PRESETS } from "../site/js/library.js";
@@ -804,9 +805,10 @@ test("no scene bends a sword wrist further than a wrist goes, nor passes a blade
     const blade = [0, 1, 2].map((i) => J.at(1)[i] - J.hn[i]);
     return (Math.acos(fore.reduce((sum, v, i) => sum + v * blade[i], 0) / Math.hypot(...fore)) * 180) / Math.PI;
   };
-  // Side on, the closest the blade comes to the middle of the head. The book's swings, and its circles, go round the head and
-  // the body and not only past them, so side on they cross it: movements.test.js holds those to the body itself.
-  const ROUND = ["book-inner-swings", "book-outer-swings", "book-short-swings", "book-counter-parry-swings"];
+  // Side on, the closest the blade comes to the middle of the head. The book's swings, its circles and its air cuts go round
+  // the head and the body and not only past them, so side on they cross it: movements.test.js and aircuts.test.js hold those
+  // to the body itself.
+  const ROUND = ["book-inner-swings", "book-outer-swings", "book-short-swings", "book-counter-parry-swings", ...AIR_CUTS.map(({ id }) => id)];
   const round = new Set(PRESETS.filter(({ id }) => ROUND.includes(id)).map(({ phrase }) => phrase));
   assert.equal(round.size, ROUND.length);
   const clear = (pose) => {

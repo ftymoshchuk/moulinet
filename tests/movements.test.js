@@ -36,7 +36,7 @@ function within(value, low, high, message) {
   assert.ok(value >= low && value <= high, `${message}: ${value.toFixed(1)} is not from ${low} to ${high}`);
 }
 
-test("the movements come before the pair exercises, in the book's order and under a heading for each kind, and one fencer makes them", () => {
+test("the movements come first, then the air cuts and the pair exercises, in the book's order and under a heading for each kind, and one fencer makes them", () => {
   const book = PRESETS.filter(({ section }) => section === "book");
   assert.deepEqual(book.slice(0, MOVEMENTS.length), MOVEMENTS);
   assert.deepEqual(book.map(({ id }) => id.replace("book-", "")), [
@@ -44,11 +44,13 @@ test("the movements come before the pair exercises, in the book's order and unde
     ...POSITIONS.map((from) => `parry-swings-${from}`),
     ...["counter-parry-swings", "half-counter-parry-swings"],
     ...["steps", "lunges", "jumps", "footwork-combined", "knees-and-lean"],
+    ...POSITIONS.flatMap((from) => [`air-cuts-${from}-circular`, `air-cuts-${from}-short`]),
+    ...["seconde", "simple", "counter-1", "counter-2", "half-counter", "with-a-step"].map((name) => `parry-cuts-${name}`),
     ...POSITIONS.map((invitation) => `direct-cuts-${invitation}`),
   ]);
   // Each group is one run in the list, so that its heading stands over all of it.
   const runs = book.map(({ group }) => group).filter((group, i, all) => group !== all[i - 1]);
-  assert.deepEqual(runs, ["Sabre swings", "Parry swings", "Foot and body movements", "Pair exercises"]);
+  assert.deepEqual(runs, ["Sabre swings", "Parry swings", "Foot and body movements", "Air cuts", "Parry swings with cuts", "Pair exercises"]);
   for (const { id, phrase } of MOVEMENTS) assert.equal(buildTimeline(phrase).solo, true, id);
   // The swings are made in the basic stance, and all the rest in the fencing stance, on two feet that stand still unless it is
   // the feet that are practised.

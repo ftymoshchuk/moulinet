@@ -508,7 +508,7 @@ export const CHAPTERS = [
           { commands: ["Quinte position!", "With inner swing, side cut – one!", "Quinte position!", "Forward, with short swing, outer-face cut – one!", "Quinte position!"] },
           { note: "From tierce the book's list gives the head cut the inner swing, while its example commands the outer one. §10 has both." },
         ],
-        see: INVITATIONS.map(posture),
+        see: [...INVITATIONS.flatMap((from) => [movement(`air-cuts-${from}-circular`), movement(`air-cuts-${from}-short`)]), ...INVITATIONS.map(posture)],
       },
       {
         id: "parry-swings-and-cuts",
@@ -565,6 +565,7 @@ export const CHAPTERS = [
           { commands: ["Tierce position!", "Back, seconde and head cut – one!", "Quinte position!", "Counter-quinte and side cut – one!", "Seconde position!", "Half-counter-quarte, back and head cut – one!", "Tierce position!", "Basic stance!", "At ease!"] },
           { note: "The book prints the columns of A) and B) apart and does not say how they go together. The example goes through the cuts one after another with the same parry swing, so this page reads each column as a list to choose from, not each row as one exercise." },
         ],
+        see: ["seconde", "simple", "counter-1", "counter-2", "half-counter", "with-a-step"].map((name) => movement(`parry-cuts-${name}`)),
       },
     ],
   },
