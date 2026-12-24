@@ -31,6 +31,7 @@
           // goes through every step of every scene at two widths of the page, and turns the stage by dragging it. Opened as
           // drive.html?motions, in the same browser, it does so with the motions in the chapters of the book, and plays them; and
           // as drive.html?books it goes from book to book, reads the second as the long page does the first, and compares them.
+          // As drive.html?layout it folds the menu beside the chapters and the comparison away, and shows their motions large.
           if (location.search === "?fallback") await driveFallback(win, frame.contentDocument, results.seen);
           else if (location.search === "?record") await driveRecord(win, frame.contentDocument, results.seen);
           else if (location.search === "?posture") drivePostureDrag(win, frame.contentDocument, results.seen);
@@ -38,6 +39,7 @@
           else if (location.search === "?stage") driveStage(win, frame.contentDocument, results.seen);
           else if (location.search === "?motions") await driveMotions(win, frame.contentDocument, results.seen);
           else if (location.search === "?books") await driveBooks(win, frame.contentDocument, results.seen);
+          else if (location.search === "?layout") await driveLayout(win, frame.contentDocument, results.seen);
           else {
             drive(win, frame.contentDocument, results.seen);
             await drivePostures(win, frame.contentDocument, results.seen);
@@ -460,6 +462,108 @@
         seen.compare.version = { without, note: note() };
 
         seen.images = (await allLoaded(images)).flat();
+      }
+
+      // The menu beside the chapters and the comparison folded away, and their motions shown large.
+      async function driveLayout(win, doc, seen) {
+        const $ = (selector) => doc.querySelector(selector);
+        const $$ = (selector) => all(doc, selector);
+        const button = (name) => $$("button").find((b) => b.textContent.trim() === name);
+        const pick = (title) => $$(".chapter-button").find((b) => says(b, ".chapter-button__title") === title).click();
+        const fold = () => $("#fold-menu").click();
+        const shownMotions = () => $$(".motion").filter(seenOf);
+        const size = (at = 0) => shownMotions()[at].querySelector(".motion__size").click();
+        const px = (n) => Math.round(n);
+        // What is on show, and how large: the menu's parts, the first motion and its picture, and whether it is all in the window.
+        const now = () => {
+          const [motion] = shownMotions();
+          const box = motion.getBoundingClientRect();
+          const picture = motion.querySelector(".motion__frame").getBoundingClientRect();
+          return {
+            menu: ["#book-picker", "#view-switch", "#chapter-list", "#topic-list"].filter((selector) => seenOf($(selector))),
+            fold: says(doc, "#fold-menu-label"),
+            size: says(motion, ".motion__size"),
+            picture: [px(picture.width), px(picture.height)],
+            tall: px(box.height),
+            fits: fits(doc),
+          };
+        };
+        // Where the first words in the window are, folded or not.
+        const place = () => {
+          const words = $$("#read-body .passage > :not(.passage__side)").find((el) => el.getBoundingClientRect().bottom > 0);
+          return [words.textContent.slice(0, 30), px(words.getBoundingClientRect().top)];
+        };
+
+        seen.outside = [button("Live knowledge"), button("Creator"), button("Book knowledge")].map((tab) => {
+          tab.click();
+          return seenOf($("#fold-menu"));
+        });
+        seen.widths = {};
+        for (const width of [1440, 1000, 390]) {
+          frame.width = width;
+          const at = {};
+          seen.widths[width] = at;
+          for (const [view, open] of [["read", () => (button("Chapters").click(), pick("Parry swings"))], ["compare", () => (button("Compare the books").click(), pick("The lunge"))]]) {
+            if (view === "read") $$(".book-button")[1].click();
+            open();
+            win.scrollTo(0, 0);
+            const looks = [now()];
+            // The menu away, the motions large as well, the menu back, and all as it was.
+            for (const change of [fold, size, fold, size]) {
+              change();
+              looks.push(now());
+            }
+            at[view] = looks;
+          }
+          // Large, no motion moves as its steps go by, and one that is made large or small again stays in sight.
+          size();
+          at.steady = motionsOnShow(win, doc, "#compare-sides").map(({ places, fits: narrow, badPaths }) => ({ places: places.length, fits: narrow, badPaths }));
+          size();
+          at.sight = [];
+          for (let k = 0; k < 2; k++) {
+            size(1);
+            const { top, bottom } = shownMotions()[1].getBoundingClientRect();
+            at.sight.push(top >= 0 && bottom <= win.innerHeight);
+          }
+          // Halfway down the words, the reader's place is kept.
+          $$(".book-button")[1].click();
+          button("Chapters").click();
+          pick("Parry swings with air cuts");
+          win.scrollTo(0, 1100);
+          at.place = [place()];
+          for (let k = 0; k < 2; k++) {
+            fold();
+            at.place.push(place());
+          }
+        }
+
+        // Folded away, the menu is there again on the stage, and the chapters open from it without it: the focus stays with what is left.
+        frame.width = 1440;
+        win.scrollTo(0, 0);
+        fold();
+        size();
+        const kept = () => win.localStorage.getItem("moulinet.reading");
+        seen.kept = JSON.parse(kept());
+        shownMotions()[0].querySelector(".motion__open").click();
+        seen.stage = { list: seenOf($("#scenes-builtin")), fold: seenOf($("#fold-menu")) };
+        button("Chapters").focus();
+        button("Chapters").click();
+        seen.again = { ...now(), focus: doc.activeElement?.id };
+        // And so they are when the page is opened anew.
+        const other = document.createElement("iframe");
+        Object.assign(other, { src: "/", width: 1440, height: 900, title: "Opened anew" });
+        await new Promise((resolve) => {
+          other.addEventListener("load", resolve, { once: true });
+          document.body.append(other);
+        });
+        const anew = other.contentDocument;
+        const press = (name) => all(anew, "button").find((b) => b.textContent.trim() === name).click();
+        press("Book knowledge");
+        const list = seenOf(anew.querySelector("#scenes-builtin"));
+        press("Chapters");
+        all(anew, ".chapter-button").find((b) => says(b, ".chapter-button__title") === "Parry swings").click();
+        seen.anew = { list, menu: seenOf(anew.querySelector("#chapter-list")), fold: says(anew, "#fold-menu-label"), size: says(anew, ".motion__size") };
+        other.remove();
       }
 
       // What the stage shows of the fencers: the 3D figures' canvas, the stick figures that stand in without them,

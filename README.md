@@ -156,7 +156,17 @@ it turns the view; and it has the timeline and the speeds of the big stage. One 
 at a time, and it stops when it is scrolled out of sight. On a wide screen it stands
 beside its passage and stays in view as you read it; on a phone it comes after the
 passage's first lines. **Open on the stage** opens the same with everything the stage
-has: the ghosts, the steps, the close-up. The book is told in this page's own
+has: the ghosts, the steps, the close-up.
+
+Two buttons give the motions more room, in the chapters and where the books are compared.
+**Hide the menu**, over the list on the left, folds the books and the list away, all but
+the button itself, which brings them back: the words and the motions share the width, and
+your place in the words is kept. **Bigger**, under each motion, shows all of them large, as
+wide as the page and the height of the window allow, straight after the first lines of their
+passage, and **Smaller** puts them back beside the words. On a phone a large motion goes
+from edge to edge. The page keeps to what you chose, in your browser's storage.
+
+The book is told in this page's own
 words, shorter than the book's, but with every table and every command as the
 book has it, and with what the book leaves open or prints by mistake in notes
 apart. Two buttons at the end go to the section before and the one after. The text is
@@ -729,14 +739,15 @@ disengage going round the basket, every thrust in on the side the book gives and
 first on the part it is named for, with no blade going into a body or a basket or through the
 other blade at any moment), and the published files (only relative links to
 files that exist, no outside requests, every element the scripts need, and the
-licences of what is bundled). Sixty-six more run in a real browser: headless
+licences of what is bundled). Sixty-nine more run in a real browser: headless
 Chrome or Chromium loads the page, then a driver page works every control of
 every tab and mode, with hostile input among it, and checks the result, down to
 the page opening paused, the stage turned in its mirror, the camera on the side
 of the piste it should be and turning all the way round, the stage staying where it is
 through every step of every scene, wide and narrow, and turned by dragging it, the
 motions in the chapters played, turned and opened on the stage, one book picked and then the
-other, and the two compared, topic by topic, two browser tabs saving
+other, and the two compared, topic by topic, the menu beside them folded away and the
+motions made large, two browser tabs saving
 the same scene, a posture's numbers changed, kept, copied and put back, the
 parts of a fencer taken hold of and dragged with the pointer, on the stage and on
 the plan from above, and a recording of them, a posture put right by dragging its
@@ -790,6 +801,7 @@ Project layout:
 - `site/js/arlow.js`: the 1902 book, the same
 - `site/js/compare.js`: the two books side by side, topic by topic: what changed
 - `site/js/motion.js`: the motions in the chapters and the comparison, each a small stage beside the words
+- `site/js/reading.js`: whether the menu beside the chapters is folded away and the motions are large, kept on this device
 - `site/js/turn.js`: turning a view by dragging across it, the stage and the motions alike
 - `site/js/scenes.js`: reference links, and the scenes saved on this device
 - `site/js/postures.js`: the postures people make their own versions of, laid over the library's numbers and kept on this device
