@@ -355,7 +355,7 @@ export const PRESETS = [
         ...roundOutside(),
         { label: "A turns the guard out to cover: tierce", ms: 110, A: extendTo(0, { arm: -15, fore: 5, blade: 75, yaw: -5, hand: -60 }), B: downOutside() },
         { label: "B goes under the hand", ms: 110, B: olderTo("extend", { lean: 8, turn: 70, arm: -32, fore: -14, blade: -2, yaw: 38, hand: -75 }) },
-        { label: "Hungarian cut under A's glove", ms: 140, hold: 700, ease: "snap", B: olderTo("extend", { lean: 8, turn: 63, arm: -20, fore: -20, blade: 6, yaw: 17, hand: -135 }) },
+        { label: "Hungarian cut under A's glove", ms: 140, hold: 700, ease: "snap", B: olderTo("extend", { lean: 8, turn: 63, arm: -20, fore: -19, blade: 6, yaw: 18, hand: -135 }) },
         { label: "B draws the blade out from under", ms: 160, B: olderTo("extend", { lean: 6, turn: 62, arm: -30, fore: -15, blade: -22, yaw: 2, hand: -45 }) },
         ...bothRecover(),
       ],

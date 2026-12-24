@@ -8,10 +8,12 @@
 // toward the camera for the fencer facing right) and only then made into a turn
 // from its parent. Both fencers are posed in that frame, as figure.js has them;
 // the fencer facing left is then turned round to face the other way.
-import { Bone, BufferAttribute, BufferGeometry, CatmullRomCurve3, CylinderGeometry, Group, Matrix4, Mesh, Quaternion, Skeleton, SkinnedMesh, SphereGeometry, TubeGeometry, Vector3 } from "../vendor/three.module.min.js";
+import { Bone, BufferAttribute, BufferGeometry, Group, Matrix4, Quaternion, Skeleton, SkinnedMesh, Vector3 } from "../vendor/three.module.min.js";
 import { EASY_LAY, holdSabre, planElbow, strainRound } from "./arm.js";
 import { gripFrame, knee3, kneeBehind, skeleton } from "./figure.js";
+import { gloveCuff } from "./glove.js";
 import { ease, passThrough, poseAt, samePose } from "./phrase.js";
+import { makeSabre } from "./sabre.js";
 
 const RAD = Math.PI / 180;
 const X = new Vector3(1, 0, 0);
@@ -47,7 +49,12 @@ const FOREARM_TWIST = [0.2, 0.65];
 // How far the shoulder may come forward, turning on the collarbone, to let the hand reach (degrees), and how much of
 // the arm's length the reach may take before it does.
 const SHOULDER_REACH = 16;
-const REACH = 0.985;
+const REACH = 0.993;
+// The arm of the body and the hand on the grip are longer together than the skeleton's arm, which would leave an arm that is
+// held out straight with a sag at the elbow. So the sword shoulder is drawn back, as far as this at most (degrees), as the elbow
+// of the skeleton opens from the one of these angles to the other.
+const SHOULDER_BACK = 16;
+const STRAIGHT = [155, 172];
 // The middle of the trunk, which the sword arm keeps out of, is this far down it from the line of the shoulders (cm).
 const CHEST = 14;
 
@@ -110,99 +117,6 @@ function twistOf(q, axis) {
   t.normalize();
   if (t.w < 0) t.set(-t.x, -t.y, -t.z, -t.w);
   return t;
-}
-
-const part = (geometry, name, matrix) => {
-  const mesh = new Mesh(matrix ? geometry.applyMatrix4(matrix) : geometry);
-  mesh.name = name;
-  return mesh;
-};
-
-// The blade, along its length from where it leaves the guard to the point (cm): how far its edge is from the line of the
-// hand, how wide it is from the back to the edge, each where it leaves the guard and where the point begins, and how
-// thick it is at the back there and at the point.
-// Over its last few centimetres the back sweeps down to meet the edge. The part of its width nearest the edge is the
-// edge itself, ground thin, and drawn apart from the rest so that the way the edge faces can be seen.
-const BLADE = { from: 3, to: 88, out: [1.8, 0.9], wide: [2.6, 1.4], thick: [0.6, 0.24], point: 9, edge: 0.42 };
-
-/**
- * The blade's cross-section at x cm along it from the hand: the back and the edge across it (y, toward the edge),
- * where the edge begins, and how thick the blade is at the back and where the edge begins.
- */
-export function bladeSection(x) {
-  const start = BLADE.to - BLADE.point;
-  const along = Math.min(1, (x - BLADE.from) / (start - BLADE.from));
-  const [out, wide] = [BLADE.out, BLADE.wide].map(([from, to]) => from + (to - from) * along);
-  const thick = BLADE.thick[0] + ((BLADE.thick[1] - BLADE.thick[0]) * (x - BLADE.from)) / (BLADE.to - BLADE.from);
-  const s = Math.max(0, (x - start) / BLADE.point);
-  const edge = out * (1 - 0.3 * s);
-  const back = out - wide + (edge - out + wide - 0.04) * s ** 1.6;
-  const ground = edge - BLADE.edge * (edge - back);
-  return { back, edge, ground, thick, groundThick: thick * 0.7 };
-}
-
-// The blade as two solids, the body and the edge, in the sabre's frame, with a flat face to each side so the ink
-// draws where they turn.
-function bladeGeometries() {
-  const stations = [];
-  for (let i = 0; i <= 40; i++) stations.push(BLADE.from + (BLADE.to - BLADE.from) * (1 - (1 - i / 40) ** 1.3));
-  const sections = stations.map((x) => ({ x, ...bladeSection(x) }));
-  // Round each cross-section, as [y, z] pairs, for the body and for the edge.
-  const body = (c) => [[c.back, c.thick / 2], [c.ground, c.groundThick / 2], [c.ground, -c.groundThick / 2], [c.back, -c.thick / 2]];
-  const edge = (c) => [[c.ground, c.groundThick / 2], [c.edge, 0.02], [c.edge, -0.02], [c.ground, -c.groundThick / 2]];
-  const solid = (outline) => {
-    const out = [];
-    const quad = (a, b, c, d) => out.push(...a, ...b, ...c, ...a, ...c, ...d);
-    for (let i = 0; i + 1 < sections.length; i++) {
-      const [p, q] = [sections[i], sections[i + 1]];
-      const [P, Q] = [outline(p), outline(q)];
-      for (let j = 0; j < P.length; j++) {
-        const k = (j + 1) % P.length;
-        quad([p.x, ...P[j]], [q.x, ...Q[j]], [q.x, ...Q[k]], [p.x, ...P[k]]);
-      }
-    }
-    // Close the end at the guard, and the point.
-    for (const [c, flip] of [[sections[0], true], [sections.at(-1), false]]) {
-      const ring = outline(c).map(([y, z]) => [c.x, y, z]);
-      if (flip) ring.reverse();
-      quad(ring[0], ring[1], ring[2], ring[3]);
-    }
-    const geometry = new BufferGeometry();
-    geometry.setAttribute("position", new BufferAttribute(new Float32Array(out), 3));
-    geometry.computeVertexNormals();
-    return geometry;
-  };
-  return { body: solid(body), edge: solid(edge) };
-}
-
-/**
- * The sabre, in the frame of the hand on the blade as gripFrame has it: x along the blade toward its point from the
- * hand's point on it, y toward the edge, z = x × y. Its parts are named for the renderer to colour: the blade and its
- * edge, the bell guard and the knuckle bow round the fist, the grip and the pommel.
- */
-function makeSabre() {
-  const sabre = new Group();
-  sabre.name = "sabre";
-  // The blade, from where it comes out of the guard to the point, and its edge.
-  const blade = bladeGeometries();
-  sabre.add(part(blade.body, "blade"));
-  sabre.add(part(blade.edge, "edge"));
-  // The bell: a shallow dome over the fist, its crown toward the point, deeper on the side of the edge.
-  const bell = new SphereGeometry(6.9, 32, 12, 0, Math.PI * 2, 0, Math.PI * 0.47);
-  sabre.add(part(bell, "guard", new Matrix4().makeTranslation(-3.8, 1.6, 0).multiply(new Matrix4().makeScale(1, 1, 0.85)).multiply(new Matrix4().makeRotationZ(-Math.PI / 2))));
-  // The knuckle bow, a flat bar from the rim of the bell round the fingers into the pommel.
-  const bow = new CatmullRomCurve3([
-    new Vector3(-3.0, 7.9, 0),
-    new Vector3(-5.2, 7.4, 0),
-    new Vector3(-8.4, 6.0, 0),
-    new Vector3(-10.8, 4.0, 0),
-    new Vector3(-12.6, 1.5, 0),
-  ]);
-  sabre.add(part(new TubeGeometry(bow, 24, 0.38, 8), "guard", new Matrix4().makeScale(1, 1, 2.2)));
-  // The grip, and the pommel at its end.
-  sabre.add(part(new CylinderGeometry(1.0, 1.1, 11.9, 12), "grip", new Matrix4().makeTranslation(-6.25, 0, 0).multiply(new Matrix4().makeRotationZ(Math.PI / 2))));
-  sabre.add(part(new SphereGeometry(1.25, 14, 10), "pommel", new Matrix4().makeTranslation(-12.9, 0, 0)));
-  return sabre;
 }
 
 /**
@@ -471,27 +385,43 @@ export function poseRig(rig, p) {
   }
   settle();
 
-  // If a hand is out of an arm's reach, the shoulder comes forward toward it, turning on the collarbone.
-  const comeForward = (side, wrist) => {
-    const arm = rig.arms[side];
-    const reach = REACH * (arm.upper + arm.lower);
+  // A shoulder turned on its collarbone toward the hand at `wrist`, or away from it, by the least angle up to `most` (radians)
+  // with which the arm is as long as `reach` says for that angle, or by all of it.
+  const turnShoulder = (side, wrist, most, reach) => {
     const pivot = at[b(`clavicle.${side}`)];
-    const shoulder = at[b(`upperarm01.${side}`)];
-    if (shoulder.distanceTo(wrist) <= reach) return;
-    const axis = new Vector3().crossVectors(shoulder.clone().sub(pivot), wrist.clone().sub(pivot));
-    if (axis.lengthSq() < 1e-8) return;
+    const from = at[b(`upperarm01.${side}`)].clone().sub(pivot);
+    const axis = new Vector3().crossVectors(from, wrist.clone().sub(pivot));
+    if (axis.lengthSq() < 1e-8) return false;
     axis.normalize();
-    const moved = (angle) => shoulder.clone().sub(pivot).applyAxisAngle(axis, angle).add(pivot);
-    let [lo, hi] = [0, SHOULDER_REACH * RAD];
-    if (moved(hi).distanceTo(wrist) <= reach) {
+    const over = (angle) => (from.clone().applyAxisAngle(axis, angle).add(pivot).distanceTo(wrist) - reach(angle)) * Math.sign(most);
+    let [lo, hi] = [0, most];
+    if (over(hi) <= 0) {
       for (let k = 0; k < 20; k++) {
         const m = (lo + hi) / 2;
-        if (moved(m).distanceTo(wrist) > reach) lo = m;
+        if (over(m) > 0) lo = m;
         else hi = m;
       }
     }
     set(`clavicle.${side}`, new Quaternion().setFromAxisAngle(axis, hi).multiply(q[b("spine01")]));
     settle();
+    return true;
+  };
+  const shoulderTo = (side, wrist) => at[b(`upperarm01.${side}`)].distanceTo(wrist);
+  const lengthOf = ({ upper, lower }) => upper + lower;
+  // If a hand is out of an arm's easy reach, the shoulder comes forward toward it. Returns whether it has.
+  const comeForward = (side, wrist) => {
+    const full = lengthOf(rig.arms[side]);
+    // The arm straightens the rest of the way as the shoulder comes, so that the elbow is not left to do it at the last.
+    const reach = (angle) => full * (1 - (1 - REACH) * (1 - angle / (SHOULDER_REACH * RAD)) ** 2);
+    return shoulderTo(side, wrist) > reach(0) && turnShoulder(side, wrist, SHOULDER_REACH * RAD, reach);
+  };
+  // And if the sword arm is to be straight and is not, it goes back. Returns whether it has.
+  const goBack = (wrist) => {
+    const [bent, straight] = STRAIGHT;
+    const open = V(J.sh).sub(V(J.el)).angleTo(V(J.hn).sub(V(J.el))) / RAD;
+    const share = Math.min(1, Math.max(0, (open - bent) / (straight - bent)));
+    const reach = REACH * lengthOf(rig.arms.L);
+    return share > 0 && shoulderTo("L", wrist) < reach && turnShoulder("L", wrist, -SHOULDER_BACK * RAD * share, () => reach);
   };
   // An arm from its shoulder to `wrist` with its elbow at `joint`, bending about `axis`, the hand turned `qWrist` (or along
   // the forearm) and its fingers closed.
@@ -524,8 +454,7 @@ export function poseRig(rig, p) {
   for (const side of ["L", "R"]) set(`clavicle.${side}`, q[b("spine01")]);
   settle();
   let held = hold();
-  comeForward("L", V(held.wrist));
-  if (held.over > 0) held = hold();
+  if (comeForward("L", V(held.wrist)) || goBack(V(held.wrist))) held = hold();
   const wrist = V(held.wrist);
   const qHand = new Quaternion().setFromRotationMatrix(
     new Matrix4().makeBasis(V(held.hand.out), V(held.hand.across), V(held.hand.palm)).multiply(new Matrix4().makeBasis(hand.out, hand.across, hand.palm).transpose()),
@@ -606,8 +535,8 @@ export function planArms(rigs, timeline) {
 }
 
 /**
- * A fencer as a 3D figure: `group`, to put in a scene, holds the body, a skinned mesh, and the sabre, whose parts are
- * meshes named for what they are. `pose(p, dir)` poses it, dir 1 facing right and -1 facing left.
+ * A fencer as a 3D figure: `group`, to put in a scene, holds the body, a skinned mesh, the cuff of the glove, two more, and the
+ * sabre, whose parts are meshes named for what they are. `pose(p, dir)` poses it, dir 1 facing right and -1 facing left.
  */
 export function createFigure(bodies, who) {
   const figure = bodies.figures[who];
@@ -629,14 +558,22 @@ export function createFigure(bodies, who) {
   mesh.updateMatrixWorld(true);
   mesh.bind(new Skeleton(bones));
   mesh.frustumCulled = false;
+  const glove = Object.entries(gloveCuff(bodies, figure, rig.heads[rig.at["lowerarm01.L"]], rig.heads[rig.at["wrist.L"]])).map(([name, band]) => {
+    const cuff = new SkinnedMesh(band);
+    cuff.name = name;
+    cuff.bind(mesh.skeleton, mesh.bindMatrix);
+    cuff.frustumCulled = false;
+    return cuff;
+  });
   const sabre = makeSabre();
   sabre.matrixAutoUpdate = false;
   const group = new Group();
-  group.add(mesh, sabre);
+  group.add(mesh, ...glove, sabre);
 
   return {
     group,
     mesh,
+    glove,
     sabre,
     rig,
     pose(p, dir) {
