@@ -155,7 +155,7 @@ export const BASES = [
       ["Blade", "Near vertical, the point up."],
       ["Body", "Stays behind the blade, the weight a little back."],
       ["Covers", "The high line on the sword-arm side."],
-      ["Hand", "In the second position, palm down, so the edge faces out to meet the cut."],
+      ["Hand", "Half way between the second position and the third, the 2/3, as in the guard, so the edge faces out and forward to meet the cut."],
     ],
   },
   {
@@ -167,7 +167,7 @@ export const BASES = [
       ["Hips", "Back over the back foot."],
       ["Torso", "Upright, or a little back, behind the blade."],
       ["Blade", "As in tierce: near vertical in front of the body, the point up."],
-      ["Hand", "As in tierce: in the second position, the edge out."],
+      ["Hand", "As in tierce: the 2/3, the edge out and forward."],
     ],
   },
   {
