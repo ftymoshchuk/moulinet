@@ -199,11 +199,22 @@ test("every command on the page is one of the book's, and every command of the b
   assert.deepEqual([...theirs].filter((command) => !ours.has(command)), [], "commands the page leaves out");
 });
 
-test("each part of the book leads to postures, movements and exercises that its tab has", () => {
+test("beside the words of the book stand postures, movements and exercises that its tab has, and every one of them does", () => {
   const poses = basesOf("book").map(({ pose }) => pose);
   const scenes = PRESETS.filter(({ section }) => section === "book").map(({ id }) => id);
-  const seen = BOOK_SECTIONS.flatMap(({ see = [] }) => see);
+  const motions = BOOK_SECTIONS.flatMap(({ id, body, figures }) => body.flatMap((block, i) => (block.motions ? [{ id, figures, targets: block.motions, next: body[i + 1] }] : [])));
+  const seen = motions.flatMap(({ targets }) => targets);
   for (const { pose, scene } of seen) assert.ok(pose ? poses.includes(pose) : scenes.includes(scene), pose ?? scene);
+  for (const { id, targets, next } of motions) {
+    assert.ok(next && !next.motions, `${id}: a motion comes before the passage it goes with`);
+    // Where there are more than one, each has a name to pick it by, of its own; a posture has its own name.
+    if (targets.length < 2) continue;
+    const names = targets.map(({ pose, name }) => pose ?? name);
+    assert.ok(names.every(Boolean) && new Set(names).size === names.length, `${id}: ${names.join(", ")}`);
+    assert.equal(new Set(targets.map(({ pose }) => Boolean(pose))).size, 1, `${id}: all of them postures, or none`);
+  }
+  // The pictures of a part go with its motion, so a part that has both has one.
+  for (const { id, body, figures } of BOOK_SECTIONS) if (figures) assert.ok(body.filter((block) => block.motions).length <= 1, id);
   // And every one of them can be reached from the part of the book it comes from.
   assert.deepEqual(poses.filter((pose) => !seen.some((target) => target.pose === pose)), []);
   assert.deepEqual(scenes.filter((id) => !seen.some((target) => target.scene === id)), []);

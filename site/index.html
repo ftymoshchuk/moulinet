@@ -92,7 +92,7 @@
 
           <section class="panel panel--chapters hidden" data-modes="read" aria-labelledby="chapters-title">
             <h2 id="chapters-title" class="panel__title">Chapters</h2>
-            <p class="panel__intro">Leszák Károly's Kardvívás (1906), section by section, in this page's own words. The first three of its thirteen chapters are here.</p>
+            <p class="panel__intro">Leszák Károly's Kardvívás (1906), section by section, in this page's own words, with its movements playing beside them. The first three of its thirteen chapters are here.</p>
             <div id="chapter-list" class="base-list"></div>
           </section>
         </div>
@@ -227,16 +227,11 @@
               <h2 id="read-title" class="reading__title" tabindex="-1"></h2>
               <p id="read-hungarian" class="reading__hungarian" lang="hu"></p>
             </div>
-            <div class="reading">
-              <div class="reading__words">
-                <div id="read-body" class="reading__body"></div>
-                <div id="read-see" class="reading__see">
-                  <h3 class="reading__subtitle">On the stage</h3>
-                  <div id="read-see-buttons" class="actions"></div>
-                </div>
-              </div>
-              <div id="read-figures" class="book-figures reading__figures"></div>
+            <!-- Passage by passage, each with what can be seen of it in motion, and the book's pictures, beside its words. -->
+            <div id="read-body" class="reading">
+              <div id="read-figures" class="book-figures hidden"></div>
             </div>
+            <p id="read-versions-note" class="stage__note hidden"></p>
             <div class="reading__turn">
               <button id="read-prev" class="outline-button" type="button"></button>
               <button id="read-next" class="outline-button" type="button"></button>

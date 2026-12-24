@@ -56,13 +56,17 @@ export const SCENE_FIGURES = {
 //   { table }       { head, rows }, the first cell of each row its name
 //   { commands }    the words of command, in the order they are given
 //   { note }        what the book leaves open, or a word from this page and not from the book
+//   { motions }     what is seen in motion beside the passage that comes after it, up to the next: base postures by pose, and
+//                   scenes of the practice library by id, with a short `name` to pick each by where there are more than one
 //
 // A section has its number or numbers in the book (`sections`), its name in English and in Hungarian, the book's pages, its
-// figures, and what it can be seen as on the stage (`see`): base postures by pose, and scenes of the practice library by id.
+// figures. A section with figures has one motion at most.
 const posture = (pose) => ({ pose });
-const movement = (name) => ({ scene: `book-${name}` });
-const exercise = (invitation) => movement(`direct-cuts-${invitation}`);
+const movement = (id, name) => ({ scene: `book-${id}`, ...(name && { name }) });
+const exercise = (invitation) => movement(`direct-cuts-${invitation}`, `At ${invitation}`);
+const motions = (...targets) => ({ motions: targets });
 const INVITATIONS = ["tierce", "seconde", "prime", "quarte", "quinte"];
+const POSITIONS = ["tierce", "seconde", "prime", "quinte", "quarte", "lowTierce", "lowQuarte1", "lowQuarte2", "sixte", "septime"];
 
 export const CHAPTERS = [
   {
@@ -160,6 +164,7 @@ export const CHAPTERS = [
         hungarian: "Alapállás",
         pages: "3",
         body: [
+          motions(posture("basicStance")),
           {
             list: [
               ["Feet", "The heels touch and the feet make an angle of 90°, the toe of the right foot pointing straight at the opponent."],
@@ -172,7 +177,6 @@ export const CHAPTERS = [
           { note: "The book gives no angle for “half left”, only where the shoulder and the hip go." },
         ],
         figures: figures(2),
-        see: [posture("basicStance")],
       },
       {
         id: "attitudes",
@@ -181,6 +185,7 @@ export const CHAPTERS = [
         hungarian: "Kardhelyzetek",
         pages: "3–4",
         body: [
+          motions(posture("basicStance")),
           "Start in the basic stance and turn the outstretched, level arm about its own axis. Which way the edge then faces gives six numbered attitudes.",
           {
             table: {
@@ -197,7 +202,6 @@ export const CHAPTERS = [
           },
           { note: "An attitude is only how the arm and the blade are turned. Where the hand and the point are held is a sabre position, such as tierce (§11)." },
         ],
-        see: [posture("basicStance")],
       },
       {
         id: "at-ease",
@@ -206,10 +210,10 @@ export const CHAPTERS = [
         hungarian: "Pihenő állás",
         pages: "4",
         body: [
+          motions(posture("atEase")),
           { commands: ["At ease!"] },
           "Lower the arm with the sabre until the point touches the ground in front of the right foot. The left hand and the right foot may leave their places, and you stand comfortably.",
         ],
-        see: [posture("atEase")],
       },
       {
         id: "fencing-line",
@@ -278,6 +282,7 @@ export const CHAPTERS = [
         hungarian: "Kardlendítések: a) Körszerű lendítések",
         pages: "5–6",
         body: [
+          motions(movement("inner-swings", "Inner swings"), movement("outer-swings", "Outer swings")),
           "The swings prepare you for cuts and parries. They strengthen the arm and make its movements surer, so the book wants them practised a great deal first.",
           {
             list: [
@@ -301,7 +306,6 @@ export const CHAPTERS = [
           },
           { note: "The book has no pictures of the circular swings, and does not say more about how the body arches." },
         ],
-        see: [movement("inner-swings"), movement("outer-swings")],
       },
       {
         id: "short-swings",
@@ -310,6 +314,7 @@ export const CHAPTERS = [
         hungarian: "Kardlendítések: b) Rövid lendítések",
         pages: "6–7",
         body: [
+          motions(movement("short-swings")),
           "In a short swing the sabre goes back, and comes forward again along the same path.",
           {
             list: [
@@ -321,7 +326,6 @@ export const CHAPTERS = [
           { note: "The photographs show the first movement of each, the swing back." },
         ],
         figures: figures(4, 5, 6),
-        see: [movement("short-swings")],
       },
       {
         id: "positions",
@@ -330,6 +334,7 @@ export const CHAPTERS = [
         hungarian: "Kiinduló kardállások",
         pages: "8–12",
         body: [
+          motions(...POSITIONS.map(posture)),
           "The positions are taught first in the basic stance, and straight afterwards in the fencing stance (§13). Tierce, seconde, prime, quinte and quarte are taken from the basic stance.",
           {
             list: [
@@ -349,7 +354,6 @@ export const CHAPTERS = [
           { note: "Two places in the print are doubtful. For quinte it says that the inner face is not to be covered, which goes against what the position is for, and is probably a slip. For seconde it does not say whether it is the blade or its edge that goes “to the right and up”." },
         ],
         figures: figures(7, 8, 9, 10, 11, 12, 13, 14, 15, 16),
-        see: ["tierce", "seconde", "prime", "quinte", "quarte", "lowTierce", "lowQuarte1", "lowQuarte2", "sixte", "septime"].map(posture),
       },
       {
         id: "parry-swings",
@@ -358,6 +362,7 @@ export const CHAPTERS = [
         hungarian: "Hárítási lendítések",
         pages: "12–13",
         body: [
+          motions(...POSITIONS.map(posture)),
           "These prepare for the parries and for guiding the sabre correctly. They too are practised without footwork at first. The movements are like those that take you into the positions (§11), but you start from one of the positions or from an invitation (§19), and the point goes further out of the line. That is what lets the sabre ward off a cut or a thrust.",
           {
             table: {
@@ -376,9 +381,11 @@ export const CHAPTERS = [
               ],
             },
           },
+          motions(...INVITATIONS.map((from) => movement(`parry-swings-${from}`, `From ${from}`))),
           { title: "A) Simple parry swings" },
           "From each of the first five positions there are four, one into each of the others and back along the same path. From tierce: into seconde and back, into prime and back, into quarte and back, into quinte and back. With the same from seconde, prime, quarte and quinte, that makes 5 × 4 = 20.",
           { commands: ["Basic stance!", "Tierce – one!", "Seconde – one!", "Quinte – one!", "Basic stance!", "At ease!"] },
+          motions(movement("counter-parry-swings")),
           { title: "B) Counter-parry swings" },
           "Starting from an invitation, the sabre goes round in a circular arc and comes back into the same invitation.",
           {
@@ -394,6 +401,7 @@ export const CHAPTERS = [
             },
           },
           { commands: ["Counter-tierce – one!", "Counter-seconde – one!", "Counter-prime – one!", "Counter-quarte – one!", "Counter-quinte – one!"] },
+          motions(movement("half-counter-parry-swings")),
           { title: "C) Half-counter-parry swings" },
           "Make half of the counter-parry movement, and from there go by the shortest way into another position. The command names the position you end in.",
           {
@@ -410,7 +418,6 @@ export const CHAPTERS = [
           { commands: ["Half-counter-quinte – one!", "Half-counter-prime – one!", "Half-counter-seconde – one!", "Half-counter-quarte – one!"] },
           { note: "The book explains the counter-parry more fully in §33, which is not translated yet." },
         ],
-        see: [...INVITATIONS.map((from) => movement(`parry-swings-${from}`)), movement("counter-parry-swings"), movement("half-counter-parry-swings"), ...INVITATIONS.map(posture)],
       },
     ],
   },
@@ -424,6 +431,7 @@ export const CHAPTERS = [
         hungarian: "Vívóállás",
         pages: "14",
         body: [
+          motions(posture("tierce")),
           { commands: ["Fencing stance!"] },
           {
             steps: [
@@ -436,7 +444,6 @@ export const CHAPTERS = [
           "If another position is wanted in the fencing stance, it is always ordered separately, for example “Seconde” “Position!”.",
         ],
         figures: figures(17),
-        see: [posture("tierce")],
       },
       {
         id: "footwork",
@@ -445,6 +452,7 @@ export const CHAPTERS = [
         hungarian: "Láb- és testmozdulatok",
         pages: "14–16",
         body: [
+          motions(movement("steps", "Steps"), movement("lunges", "Lunges"), movement("jumps", "Jumps")),
           "These take you forward or back in the fencing line, and sideways if need be. They develop the legs and the upper body, make a beginner's stance firmer and the movements rounder, and teach you to be master of your own body. They must not disturb what the sabre and the arm have to do. All of them start from the fencing stance.",
           {
             list: [
@@ -458,6 +466,7 @@ export const CHAPTERS = [
               ["8. Double lunge: “Double lunge – one!”", "To gain ground again when the opponent has gone back from your first attack (radoppió). Lunge, bring the left foot closer to the right and settle into the fencing stance, and lunge again."],
             ],
           },
+          motions(movement("footwork-combined", "With the lunge"), movement("knees-and-lean", "Knees and leaning")),
           { title: "Combined" },
           "Once the simple movements are mastered they are practised together, on these commands. “Position!” follows each of the first four.",
           {
@@ -476,7 +485,6 @@ export const CHAPTERS = [
           "The last two happen in fencing, so they can be practised too, but the others matter most.",
           { note: "The Italian words are spelt as the book prints them. It measures in foot-lengths and steps, and gives no other figures." },
         ],
-        see: ["steps", "lunges", "jumps", "footwork-combined", "knees-and-lean"].map(movement),
       },
       {
         id: "air-cuts",
@@ -485,6 +493,7 @@ export const CHAPTERS = [
         hungarian: "Levegővágások",
         pages: "16–18",
         body: [
+          motions(...INVITATIONS.flatMap((from) => ["circular", "short"].map((swing) => movement(`air-cuts-${from}-${swing}`, `${from[0].toUpperCase()}${from.slice(1)}, ${swing}`)))),
           "Air cuts are the swings of §10, made with a lunge from any position at the openings of an imaginary opponent. “Outer” and “inner” in the name of a cut mean that opponent's. They are exercises before the real cuts, with larger movements.",
           "The book lists 40 of them. In this table “inner” and “outer” are circular swings, the inner and the outer one, and “short” is the short swing.",
           {
@@ -508,7 +517,6 @@ export const CHAPTERS = [
           { commands: ["Quinte position!", "With inner swing, side cut – one!", "Quinte position!", "Forward, with short swing, outer-face cut – one!", "Quinte position!"] },
           { note: "From tierce the book's list gives the head cut the inner swing, while its example commands the outer one. §10 has both." },
         ],
-        see: [...INVITATIONS.flatMap((from) => [movement(`air-cuts-${from}-circular`), movement(`air-cuts-${from}-short`)]), ...INVITATIONS.map(posture)],
       },
       {
         id: "parry-swings-and-cuts",
@@ -518,6 +526,7 @@ export const CHAPTERS = [
         pages: "18–19",
         body: [
           "A parry swing (§12), and after it an air cut (§15).",
+          motions(movement("parry-cuts-seconde", "Seconde and each cut"), movement("parry-cuts-simple", "From each position")),
           { title: "A) Simple parry swings" },
           {
             table: {
@@ -533,6 +542,7 @@ export const CHAPTERS = [
           },
           { commands: ["Tierce position!", "Seconde and head cut – one!", "Position!", "Seconde and side cut – one!", "Position!", "Seconde and chest cut – one!", "Position!", "Seconde and belly cut – one!", "Position!", "Seconde and outer-face cut – one!", "Position!", "Seconde and inner-face cut – one!", "Position!"] },
           "The kind of swing need not be commanded here, and “Position!” can only mean tierce position.",
+          motions(movement("parry-cuts-counter-1", "Tierce, seconde, prime"), movement("parry-cuts-counter-2", "Quarte, quinte, tierce")),
           { title: "B) Counter-parry swings" },
           {
             table: {
@@ -548,6 +558,7 @@ export const CHAPTERS = [
             },
           },
           "The examples are made up in the same way as under A).",
+          motions(movement("parry-cuts-half-counter")),
           { title: "C) Half-counter-parry swings" },
           {
             table: {
@@ -561,11 +572,11 @@ export const CHAPTERS = [
             },
           },
           "After it comes a cut at the head, side, chest, belly, outer face or inner face.",
+          motions(movement("parry-cuts-with-a-step")),
           { title: "All three together" },
           { commands: ["Tierce position!", "Back, seconde and head cut – one!", "Quinte position!", "Counter-quinte and side cut – one!", "Seconde position!", "Half-counter-quarte, back and head cut – one!", "Tierce position!", "Basic stance!", "At ease!"] },
           { note: "The book prints the columns of A) and B) apart and does not say how they go together. The example goes through the cuts one after another with the same parry swing, so this page reads each column as a list to choose from, not each row as one exercise." },
         ],
-        see: ["seconde", "simple", "counter-1", "counter-2", "half-counter", "with-a-step"].map((name) => movement(`parry-cuts-${name}`)),
       },
     ],
   },
@@ -579,6 +590,7 @@ export const CHAPTERS = [
         hungarian: "Mester-tanítvány",
         pages: "20",
         body: [
+          motions(...INVITATIONS.map(exercise)),
           "In school fencing the pupils used to be paired off and set facing each other, both in the fencing stance, to practise what they had been shown. Leszák finds the “master–pupil” method more correct, and says why.",
           {
             list: [
@@ -589,7 +601,6 @@ export const CHAPTERS = [
           },
           { note: "In the book's photographs of this chapter the master's knees are at least a little bent all the same. On the stage the master, B, stands in the fencing stance." },
         ],
-        see: INVITATIONS.map(exercise),
       },
       {
         id: "distance",
@@ -641,10 +652,10 @@ export const CHAPTERS = [
         hungarian: "Meghívások (invito)",
         pages: "21",
         body: [
+          motions(...INVITATIONS.map(exercise)),
           "In an invitation the sabre is held as in one of the sabre positions, but with the point outside the line. That gives the opponent a chance to attack, and you give it on purpose.",
           "The invitations have the names of the positions: tierce, seconde, prime, quarte and quinte invitation.",
         ],
-        see: INVITATIONS.map(exercise),
       },
       {
         id: "thrusts",
@@ -717,6 +728,7 @@ export const CHAPTERS = [
               ["e) Evading cut (cavazione in's tempo)", "In §50, not translated yet."],
             ],
           },
+          motions(...INVITATIONS.map(exercise)),
           { title: "The direct cut" },
           "It can start from any sabre position and be made at any invitation, with a circular swing or by the short way.",
           "The short way is the “straight cut”. Bend the arm slightly and bring the point only a little out of the line, in a very small arc, and go straight into the opponent's opening.",
@@ -746,7 +758,6 @@ export const CHAPTERS = [
           { commands: ["Basic stance – at ease!"] },
         ],
         figures: figures(18, 19, 20, 21, 22, 23),
-        see: INVITATIONS.map(exercise),
       },
       {
         id: "bind",

@@ -2063,30 +2063,162 @@ code {
 .reading {
   display: flex;
   flex-direction: column;
-  gap: 28px;
+  gap: 32px;
 }
 
-/* On a wide screen a part's pictures stand beside its words. */
-@media (min-width: 1200px) {
-  .reading {
-    display: grid;
-    align-items: start;
-    grid-template-columns: minmax(0, 1fr) clamp(280px, 26vw, 380px);
-  }
-}
-
-.reading__words,
-.reading__body {
-  min-width: 0;
+/* A passage of the book: its words, a block under another, and what stands beside them, its motion and its pictures. On a
+   narrow page all of it is one column. */
+.passage {
   max-width: 72ch;
-  display: flex;
-  flex-direction: column;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
   gap: 16px;
 }
 
-.reading__words {
-  gap: 24px;
+.passage__side {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
 }
+
+/* On a wide page it is beside them, over all their rows, and one row more for what it is taller by. */
+@media (min-width: 1200px) {
+  .reading--beside .passage {
+    max-width: none;
+    grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr);
+    grid-template-rows: repeat(var(--blocks), auto) 1fr;
+    column-gap: 32px;
+  }
+
+  .reading--beside .passage > * {
+    grid-column: 1;
+  }
+
+  .reading--beside .passage > .passage__side {
+    grid-column: 2;
+    grid-row: 1 / span calc(var(--blocks) + 1);
+    align-self: start;
+  }
+
+  /* A motion stays in sight as the words of its passage are read. */
+  .passage__side--follows {
+    position: sticky;
+    top: 12px;
+  }
+}
+
+/* ---------- The motions in the chapters (motion.js) ---------- */
+
+.motion {
+  width: 100%;
+  max-width: 560px;
+  margin: 0;
+  padding: 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+}
+
+.motion__picks {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.motion__pick {
+  min-height: 36px;
+  padding: 0 11px;
+  border: 1px solid var(--line);
+  border-radius: 9px;
+  background: var(--panel);
+  color: var(--text-quiet);
+  font-size: 13px;
+  font-weight: 500;
+}
+
+.motion__pick:hover {
+  border-color: var(--line-hover);
+}
+
+.motion__pick[aria-pressed="true"] {
+  border-color: var(--accent);
+  background: var(--selected);
+  color: var(--text);
+}
+
+.motion__step {
+  display: flex;
+  align-items: baseline;
+  gap: 12px;
+}
+
+.motion__step .stage__title {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+.motion__count {
+  flex: 0 0 auto;
+  font-size: 12px;
+  color: var(--muted);
+}
+
+.motion__label {
+  font-size: 15px;
+  font-weight: 600;
+  line-height: 1.35;
+  overflow-wrap: anywhere;
+}
+
+.motion__controls {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.motion__play {
+  flex: 0 0 auto;
+  width: 52px;
+}
+
+.motion__time {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+/* As wide as its words, where the fields of a form fill theirs. */
+.motion .motion__speed {
+  flex: 0 0 auto;
+  width: auto;
+}
+
+.motion__title {
+  font-size: 14px;
+  line-height: 1.45;
+  color: var(--text-quiet);
+  text-wrap: pretty;
+}
+
+.motion__foot {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0 12px;
+}
+
+.motion__hint {
+  font-size: 13px;
+  color: var(--muted);
+}
+
+.motion__open {
+  margin-right: -8px;
+}
+
+/* ---------- The words of the chapters ---------- */
 
 .reading__text,
 .reading__steps,
@@ -2102,16 +2234,6 @@ code {
   font-size: 17px;
   font-weight: 700;
   line-height: 1.35;
-}
-
-.reading__see {
-  display: flex;
-  flex-direction: column;
-  gap: 10px;
-}
-
-.reading__see .reading__subtitle {
-  margin-top: 0;
 }
 
 .reading__list {

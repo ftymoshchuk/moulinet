@@ -131,12 +131,20 @@ stockings with a pale glove on the sword hand.
 translated: the foreword, the introduction and the first three of its thirteen
 chapters, §§1–26. The list on the left has every section under its chapter; the
 section you pick takes the place of the stage, with the book's pictures of it
-beside the words, all twenty-three figures in all. It is told in this page's own
+beside the words, all twenty-three figures in all, and what the page has of it in
+motion: the swings beside the words that teach them, the positions, the footwork, the
+air cuts and the direct cuts in pairs. Each is a small stage of its own. **Play**, or a
+press on the picture, plays it round and round, with the name of each step under it;
+where a passage has several, the buttons over the picture choose one; dragging across
+it turns the view; and it has the timeline and the speeds of the big stage. One plays
+at a time, and it stops when it is scrolled out of sight. On a wide screen it stands
+beside its passage and stays in view as you read it; on a phone it comes after the
+passage's first lines. **Open on the stage** opens the same with everything the stage
+has: the ghosts, the steps, the close-up. The book is told in this page's own
 words, shorter than the book's, but with every table and every command as the
 book has it, and with what the book leaves open or prints by mistake in notes
-apart. **On the stage** opens the postures, the movements and the exercises a section speaks of,
-and two buttons at the end go to the section before and the one after. The text is
-in `site/js/book.js`.
+apart. Two buttons at the end go to the section before and the one after. The text is
+in `site/js/book.js`, which also says which motion goes with which passage.
 
 **Book knowledge: the practice library.** Thirty-six scenes made from the book, in its
 order and under a heading for each kind.
@@ -646,7 +654,8 @@ fencer in it at every camera angle all the way round, and every phrase and postu
 at every moment from eight camera angles, checked for broken path data), the
 postures of the 1906 book, each checked against what the book
 says of it, the chapters of that book (every section in its place and on its pages, and
-the tables, the commands and the pictures held to the translation), the movements made
+the tables, the commands and the pictures held to the translation, and every posture, movement
+and exercise made from it beside some passage), the movements made
 from that book (where each swing passes and how it ends, the twenty parry swings, which way
 each counter-parry's circle starts, which foot goes first and how the lunge stands, all held to the
 book's words, and the blade clear of the fencer's own body at every moment), its air cuts (the
@@ -670,13 +679,13 @@ ones to the captions, each invitation outside the line, and every cut edge first
 the part it is named for, with no blade going into a body or through the other blade
 at any moment), and the published files (only relative links to
 files that exist, no outside requests, every element the scripts need, and the
-licences of what is bundled). Fifty-eight more run in a real browser: headless
+licences of what is bundled). Sixty-one more run in a real browser: headless
 Chrome or Chromium loads the page, then a driver page works every control of
 every tab and mode, with hostile input among it, and checks the result, down to
 the page opening paused, the stage turned in its mirror, the camera on the side
 of the piste it should be and turning all the way round, the stage staying where it is
-through every step of every scene, wide and narrow, and turned by dragging it, two
-browser tabs saving
+through every step of every scene, wide and narrow, and turned by dragging it, the
+motions in the chapters played, turned and opened on the stage, two browser tabs saving
 the same scene, a posture's numbers changed, kept, copied and put back, the
 parts of a fencer taken hold of and dragged with the pointer, on the stage and on
 the plan from above, and a recording of them, a posture put right by dragging its
@@ -722,6 +731,8 @@ Project layout:
 - `site/js/aircuts.js`: its air cuts, and the parry swings with a cut after them, as scenes for the library, and where each cut lands
 - `site/js/bases.js`: the base postures, in words, which section each belongs to, and where on the figure each point's note goes
 - `site/js/book.js`: the 1906 book: its pictures, and its chapters in this page's words
+- `site/js/motion.js`: the motions in those chapters, each a small stage beside the words
+- `site/js/turn.js`: turning a view by dragging across it, the stage and the motions alike
 - `site/js/scenes.js`: reference links, and the scenes saved on this device
 - `site/js/postures.js`: the postures people make their own versions of, laid over the library's numbers and kept on this device
 - `site/js/backup.js`: the file that backs up the saved scenes and the versions of the postures, and reading it back

@@ -10,7 +10,7 @@
 // Book knowledge has the chapters of its book as well, to read in the stage's place.
 import { MAX_BACKUP, backupName, makeBackup, readBackup } from "./backup.js";
 import { placeNotes } from "./marks.js";
-import { BASE_BLADE, BASE_SECTIONS, FIGURE_NOTE, MARK_PLACES, basePhrase, basesOf, postureScene } from "./bases.js";
+import { BASE_BLADE, BASE_SECTIONS, BOOK_CAMERA, FIGURE_NOTE, MARK_PLACES, basePhrase, basesOf, postureScene } from "./bases.js";
 import { CHAPTERS, FIGURE_DIR, SCENE_FIGURES, sectionNumber, sectionPlace } from "./book.js";
 import { CAMERA_LIMIT, DEFAULT_FRAME, bladePaths, floorPath, frameFrom, frameOf, groundPath, handFrame, planFigure, planFloorPath, planFrame, stickFigure } from "./figure.js";
 import { HANDLES, jointsOf, placeOf, shareOf, solve, stagePoint } from "./handles.js";
@@ -62,7 +62,9 @@ import {
 } from "./postures.js";
 import { PRACTICE_KEY, clearTicks, forgetNote, postureNoteKey, readPractice, sceneNoteKey, setNote, setTick } from "./practice.js";
 import { milestoneLabel, moveTime, pauseTime, recordNote } from "./record.js";
+import { createMotion } from "./motion.js";
 import { STORAGE_KEY, deleteScene, readSaved, referenceUrl, restoreScenes, saveScene, sceneSummary } from "./scenes.js";
+import { makeTurnable, wrapCamera } from "./turn.js";
 
 const SVG_NS = "http://www.w3.org/2000/svg";
 // Four motion ghosts, each this far behind the one before.
@@ -178,8 +180,7 @@ const readPlaceEl = document.getElementById("read-place");
 const readTitleEl = document.getElementById("read-title");
 const readHungarianEl = document.getElementById("read-hungarian");
 const readBodyEl = document.getElementById("read-body");
-const readSeeEl = document.getElementById("read-see");
-const readSeeButtonsEl = document.getElementById("read-see-buttons");
+const readVersionsNoteEl = document.getElementById("read-versions-note");
 const readFiguresEl = document.getElementById("read-figures");
 const readPrevButton = document.getElementById("read-prev");
 const readNextButton = document.getElementById("read-next");
@@ -1355,58 +1356,23 @@ function endDrag(event) {
   if (drag && event.pointerId === drag.pointer) stopDrag();
 }
 
-// ---------- Turning the stage ----------
-//
-// The stage is turned by dragging it across, anywhere but on a dot or a note, as far round as one likes: what is nearest goes
-// with the pointer. A finger that goes up or down is scrolling the page, which the browser sees to (`touch-action` in styles.css).
-
-const TURN_PER_PIXEL = 0.5;
-// The turn in progress: the pointer that makes it, where it took hold, and the angle the camera had then.
-let turning = null;
-
-// An angle of the camera within its range: past either end is the same view from the other way round.
-function wrapCamera(angle) {
-  return ((((angle + 180) % 360) + 360) % 360) - 180;
-}
+// ---------- Turning the stage (turn.js) ----------
 
 // The angle the camera goes back to: the one the scene or the posture on stage opens with.
 function homeCamera() {
   return state.mode === "creator" ? state.baselineCamera : clampCamera(state.phrase?.camera);
 }
 
-function startTurn(event) {
-  if (event.pointerType === "mouse" && event.button !== 0) return;
-  if (drag || event.target.closest("#handles, #marks")) return;
-  if (turning) {
-    // As with a part: another finger is not heard, and the same pointer again means that the last turn is over.
-    if (turning.pointer !== event.pointerId) return;
-    endTurn(event);
-  }
-  turning = { pointer: event.pointerId, from: event.clientX, camera: state.camera };
-  frameEl.classList.add("is-turning");
-  window.addEventListener("pointermove", turnStage);
-  window.addEventListener("pointerup", endTurn);
-  window.addEventListener("pointercancel", endTurn);
-}
-
-function turnStage(event) {
-  if (!turning || event.pointerId !== turning.pointer) return;
-  if (event.pointerType === "mouse" && event.buttons === 0) return endTurn(event);
-  const camera = wrapCamera(Math.round(turning.camera - (event.clientX - turning.from) * TURN_PER_PIXEL));
-  if (camera === state.camera) return;
-  state.camera = camera;
-  // A scene that plays is drawn at the next frame anyway.
-  if (!state.playing) update();
-}
-
-function endTurn(event) {
-  if (!turning || event.pointerId !== turning.pointer) return;
-  turning = null;
-  frameEl.classList.remove("is-turning");
-  window.removeEventListener("pointermove", turnStage);
-  window.removeEventListener("pointerup", endTurn);
-  window.removeEventListener("pointercancel", endTurn);
-}
+// Anywhere but on a dot or a note, which are taken by themselves.
+makeTurnable(frameEl, {
+  camera: () => state.camera,
+  turn(angle) {
+    state.camera = angle;
+    // A scene that plays is drawn at the next frame anyway.
+    if (!state.playing) update();
+  },
+  free: (event) => !drag && !event.target.closest("#handles, #marks"),
+});
 
 // The poses, in groups as the sections of the page keep their base postures: each section's postures are its own poses.
 const poseGroups = SECTIONS.map(({ id, name }) => ({ name, keys: sectionBases[id].map(({ pose }) => pose) }));
@@ -1693,7 +1659,6 @@ cameraEl.addEventListener("input", () => {
   update();
 });
 
-frameEl.addEventListener("pointerdown", startTurn);
 cameraResetEl.addEventListener("click", () => {
   state.camera = homeCamera();
   update();
@@ -1777,6 +1742,8 @@ window.addEventListener("storage", (event) => {
   if (postures) {
     useVersions(readVersions(getStorage()));
     usePhrase(state.phrase);
+    // The motions in the chapters are in the postures too.
+    if (partShown) leaveChapter();
     if (!scenesToo) return update();
   }
   setSaved(readSaved(getStorage()));
@@ -2073,8 +2040,8 @@ function renderFigures(index) {
 
 // ---------- The chapters ----------
 //
-// The book, one part at a time: what it says (book.js says what a part is made of), its pictures, and what of it can be
-// seen on the stage.
+// The book, one part at a time: what it says (book.js says what a part is made of), with what of it can be seen in motion
+// (motion.js) and its pictures beside the words.
 
 // The parts of the open section's book, a button each under its chapter.
 let chapterButtons = [];
@@ -2158,34 +2125,121 @@ function bookBlock(block) {
   return list;
 }
 
+// The motions of the part that is open.
+let motions = [];
+const motionSettings = {
+  get speed() {
+    return state.speed;
+  },
+  set speed(speed) {
+    state.speed = speed;
+  },
+  get trail() {
+    return state.trail;
+  },
+  get ink() {
+    return state.ink;
+  },
+};
+
+// The 3D figures for a motion: drawn where the stage's are, which is not on show meanwhile, and copied to its own canvas.
+function drawMotionFencers(canvas, view) {
+  if (!showing3d()) return performance.now() < waitFor3d ? "waiting" : "none";
+  const [width, height] = [canvas.parentElement.clientWidth, canvas.parentElement.clientHeight];
+  if (!width || !height) return "waiting";
+  stage3d.draw({ ...view, look: "book", size: [width, height] });
+  if (canvas.width !== canvas3dEl.width || canvas.height !== canvas3dEl.height) Object.assign(canvas, { width: canvas3dEl.width, height: canvas3dEl.height });
+  const page = canvas.getContext("2d");
+  page.clearRect(0, 0, canvas.width, canvas.height);
+  page.drawImage(canvas3dEl, 0, 0);
+  return "drawn";
+}
+
+// What a motion shows, looked at as it is on the stage: a posture, by itself, or a scene of the practice library.
+function motionChoice({ pose, scene, name }) {
+  if (pose) {
+    const title = POSE_NAMES[pose];
+    return { name: title, title, phrase: postureScene(pose, BOOK_CAMERA), side: POSTURE_SIDE, blade: BASE_BLADE, target: { pose } };
+  }
+  const { phrase, readable } = scenes.find(({ key }) => key === scene);
+  return { name, title: sceneName(phrase), phrase, readable, side: SCENE_SIDE, target: { scene } };
+}
+
+function createBookMotion(targets) {
+  const motion = createMotion(targets.map(motionChoice), {
+    settings: motionSettings,
+    drawFencers: drawMotionFencers,
+    open: openFromBook,
+    changed: () => motions.forEach((other) => other.draw()),
+  });
+  motions.push(motion);
+  return motion.el;
+}
+
+// A part's words in passages, each with what stands beside it: a motion, or the part's pictures, which go with its motion if
+// it has one and with its first passage if not. On a narrow page they come among the words: a motion straight after the
+// heading or the first lines of its passage, but after them all where pictures come with it.
+function bookPassages(part) {
+  const passages = [];
+  for (const block of part.body) {
+    if (block.motions) passages.push({ motions: block.motions, blocks: [] });
+    else if (passages.length) passages.at(-1).blocks.push(block);
+    else passages.push({ blocks: [block] });
+  }
+  const pictured = part.figures && (passages.find((passage) => passage.motions) ?? passages[0]);
+  return passages.map((passage) => {
+    const el = element("div", "passage");
+    const blocks = passage.blocks.map(bookBlock);
+    el.append(...blocks);
+    // On a wide page each block has a row, and what stands beside them has them all (`.passage` in styles.css).
+    el.style.setProperty("--blocks", blocks.length);
+    if (!passage.motions && passage !== pictured) return el;
+    const side = element("div", "passage__side");
+    if (passage.motions) side.append(createBookMotion(passage.motions));
+    if (passage === pictured) {
+      side.append(readFiguresEl);
+      el.append(side);
+    } else {
+      side.classList.add("passage__side--follows");
+      blocks[0].after(side);
+    }
+    return el;
+  });
+}
+
+// The motions stop and go as the chapters leave the stage's place.
+function leaveChapter() {
+  for (const motion of motions) motion.stop();
+  motions = [];
+  partShown = "";
+}
+
 function renderChapter() {
   renderChapterList();
   const parts = partsOf(state.section);
   const index = Math.max(0, parts.findIndex(({ id }) => id === state.read));
   const part = parts[index];
   for (const { id, button } of chapterButtons) setPressed(button, id === part.id);
-  if (partShown === part.id) return;
+  // As when the 3D figures have loaded.
+  if (partShown === part.id) return motions.forEach((motion) => motion.draw());
+  leaveChapter();
   partShown = part.id;
   setText(readPlaceEl, sectionPlace(part));
   setText(readTitleEl, part.title);
   setText(readHungarianEl, part.hungarian);
-  readBodyEl.replaceChildren(...part.body.map(bookBlock));
   const figures = part.figures ?? [];
   readFiguresEl.replaceChildren(...figures.map(figureCard));
   readFiguresEl.classList.toggle("hidden", figures.length === 0);
   // Many small pictures stand two by two.
   readFiguresEl.classList.toggle("book-figures--many", figures.length > 6);
-  const see = part.see ?? [];
-  readSeeEl.classList.toggle("hidden", see.length === 0);
-  readSeeButtonsEl.replaceChildren(
-    ...see.map((target) => {
-      const scene = scenes.find(({ key }) => key === target.scene);
-      const button = element("button", "outline-button", target.pose ? POSE_NAMES[target.pose] : sceneName(scene.phrase));
-      button.type = "button";
-      button.addEventListener("click", () => openFromBook(target));
-      return button;
-    }),
-  );
+  const passages = bookPassages(part);
+  readBodyEl.replaceChildren(...passages, ...(figures.length ? [] : [readFiguresEl]));
+  readBodyEl.classList.toggle("reading--beside", figures.length > 0 || motions.length > 0);
+  // They are drawn at the size they have, now that they are on the page.
+  for (const motion of motions) motion.draw();
+  const have = motions.length ? versionedPostures() : [];
+  readVersionsNoteEl.classList.toggle("hidden", have.length === 0);
+  if (have.length) setText(readVersionsNoteEl, versionsNote(have));
   const [before, after] = [parts[index - 1], parts[index + 1]];
   readPrevButton.classList.toggle("hidden", !before);
   readNextButton.classList.toggle("hidden", !after);
@@ -2254,11 +2308,12 @@ function renderVersionsNote() {
   const show = state.mode !== "base" && have.length > 0;
   versionsNoteEl.classList.toggle("hidden", !show);
   if (!show) return;
+  setText(versionsNoteEl, versionsNote(have));
+}
+
+function versionsNote(have) {
   const one = have.length === 1;
-  setText(
-    versionsNoteEl,
-    `Your own ${one ? "version" : "versions"} of ${andList.format(have.map(postureName))} ${one ? "is" : "are"} in use here, not the built-in ${one ? "one" : "ones"}. ${one ? "It is" : "They are"} on this device only. To go back to the built-in ${one ? "one" : "ones"}, use Edit this posture, in the base postures.`,
-  );
+  return `Your own ${one ? "version" : "versions"} of ${andList.format(have.map(postureName))} ${one ? "is" : "are"} in use here, not the built-in ${one ? "one" : "ones"}. ${one ? "It is" : "They are"} on this device only. To go back to the built-in ${one ? "one" : "ones"}, use Edit this posture, in the base postures.`;
 }
 
 // While recording, in the Creator: what to do, and how many milestones there are, or why nothing can be recorded now.
@@ -2597,6 +2652,7 @@ function render() {
     renderChapter();
     return keepFocus();
   }
+  if (partShown) leaveChapter();
   renderVersionsNote();
   renderRecordNote();
   if (state.mode === "base") followPosture(sectionBases[state.section][index]);
