@@ -6,7 +6,7 @@ import { test } from "node:test";
 import { skeleton } from "../site/js/figure.js";
 import { PRESETS } from "../site/js/library.js";
 import { buildTimeline, poseAt, resolvePose, samePose } from "../site/js/phrase.js";
-import { bladeOf, ownBody, touch } from "./contact.js";
+import { asDrawn, bladeOf, ownBody, touch } from "./contact.js";
 
 const sceneOf = (id) => PRESETS.find((preset) => preset.id === id).phrase;
 const [WHOLE, NO_GUEST] = ["book-salute", "book-salute-no-guest"].map((id) => buildTimeline(sceneOf(id)));
@@ -66,9 +66,9 @@ test("without a guest the fourth and the fifth step are left out, and nothing el
 });
 
 test("the salute keeps the blade off the one who makes it", () => {
-  for (const { steps, duration, ...rest } of [WHOLE, NO_GUEST]) {
-    for (let ms = 0; ms <= duration; ms += 40) {
-      const { A } = poseAt({ steps, duration, ...rest }, ms);
+  for (const timeline of [WHOLE, NO_GUEST]) {
+    for (let ms = 0; ms <= timeline.duration; ms += 40) {
+      const { A } = poseAt(asDrawn(timeline), ms);
       const { deepest } = touch(bladeOf("A", A), ownBody("A", A), 4);
       assert.ok(deepest > 2, `at ${ms} ms it is ${deepest.toFixed(1)} cm off`);
     }

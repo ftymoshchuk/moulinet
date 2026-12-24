@@ -9,12 +9,28 @@ import { Vector3 } from "../site/vendor/three.module.min.js";
 import { readBodies } from "../site/js/bodies.js";
 import { gripFrame, skeleton } from "../site/js/figure.js";
 import { poseAt, samePose } from "../site/js/phrase.js";
-import { bladeSection, createFigure, poseRig } from "../site/js/rig.js";
+import { createFigure, planArms, poseRig } from "../site/js/rig.js";
+import { bladeSection } from "../site/js/sabre.js";
 
 export const bufferOf = (bytes) => bytes.buffer.slice(bytes.byteOffset, bytes.byteOffset + bytes.byteLength);
 export const bodies = readBodies(bufferOf(gunzipSync(readFileSync(new URL("../site/models/fencers.bin", import.meta.url)))));
 export const figures = { A: createFigure(bodies, "A"), B: createFigure(bodies, "B") };
 export const DIR = { A: 1, B: -1 };
+
+const planned = new WeakMap();
+/** A scene as the page draws it, with the sword arms planned: its poses say where each elbow is, and are else as they were. */
+export function asDrawn(timeline) {
+  if (!planned.has(timeline)) planned.set(timeline, planArms({ A: figures.A.rig, B: figures.B.rig }, timeline));
+  return planned.get(timeline);
+}
+
+/** How far the sword arm is bent at the elbow as it is drawn (degrees), 180 when it is straight. */
+export function elbowOf(who, p) {
+  const { rig } = figures[who];
+  const { at } = poseRig(rig, p);
+  const [shoulder, elbow, wrist] = ["upperarm01.L", "lowerarm01.L", "wrist.L"].map((name) => at[rig.at[name]]);
+  return (shoulder.clone().sub(elbow).angleTo(wrist.clone().sub(elbow)) * 180) / Math.PI;
+}
 
 const boneOf = (v) => bodies.bones[bodies.skinIndex[4 * v]].name;
 const garmentOf = (who, v) => bodies.garments[bodies.figures[who].garment[v]];
@@ -114,13 +130,47 @@ export function touch(blade, points, step = 1) {
   return { edge, deepest };
 }
 
-/** How far a place is outside the bell of a sabre, negative inside it: the shallow dome over the fist, as rig.js draws it. */
-export function outsideBell(blade, place) {
+// The sheet of the guard as sabre.js makes it, in the sabre's frame: some of its places, the way it faces there, and whether each
+// is on its rim.
+const SHEET = (() => {
+  const { position, normal } = figures.A.sabre.children.find((part) => part.name === "guard").geometry.attributes;
+  const across = Array.from({ length: position.count }, (_, i) => i).findIndex((i) => i > 0 && position.getZ(i) < position.getZ(i - 1));
+  const along = position.count / across;
+  const places = [];
+  for (let i = 0; i < position.count; i++) {
+    const [k, j] = [Math.floor(i / across), i % across];
+    if (k % 3 || j % 2) continue;
+    places.push({ p: new Vector3().fromBufferAttribute(position, i), n: new Vector3().fromBufferAttribute(normal, i), rim: [0, across - 1].includes(j) || [0, along - 1].includes(k) });
+  }
+  return places;
+})();
+// Half of a blade where it can meet a guard; the middle of the room for the hand behind it, and how far from there that room and
+// the guard itself reach.
+const HALF_BLADE = 0.3;
+const HOLLOW = new Vector3(-3.8, 1.6, 0);
+const HOLLOW_REACH = 8;
+const GUARD_REACH = 10.7;
+
+/**
+ * Where a place is against the guard of the sabre `blade` is of, as { off, out, rim }: how far it is from the nearest of the
+ * sheet, whether it is on the outside of the sheet there, and whether that is on the rim; or, when it is further than any of the
+ * guard is, just how far.
+ */
+export function atGuard(blade, place) {
   const along = blade.middle(1).sub(blade.middle(0));
   const from = place.clone().sub(blade.middle(0));
-  const [x, y, z] = [from.dot(along) + 3.8, from.dot(blade.edge) - 1.6, from.dot(along.clone().cross(blade.edge)) / 0.85];
-  // In front of the rim it is a ball; behind it there is only the rim, and the hand.
-  return x > 0 ? Math.hypot(x, y, z) - 6.9 : Math.max(-x, Math.hypot(y, z) - 6.9, 0.5);
+  const at = new Vector3(from.dot(along), from.dot(blade.edge), from.dot(along.clone().cross(blade.edge)));
+  const hollow = at.distanceTo(HOLLOW);
+  if (hollow > GUARD_REACH + 1) return { off: hollow - GUARD_REACH, out: true, rim: true };
+  const near = SHEET.reduce((best, s) => (s.p.distanceToSquared(at) < best.p.distanceToSquared(at) ? s : best));
+  // Off over the wrist it is not in the basket either.
+  return { off: near.p.distanceTo(at), out: hollow > HOLLOW_REACH || at.clone().sub(near.p).dot(near.n) >= 0, rim: near.rim, at };
+}
+
+/** How far a place on the middle of a blade is outside another sabre's guard, negative inside it. */
+export function outsideBell(blade, place) {
+  const { off, out, rim } = atGuard(blade, place);
+  return out || rim ? off - HALF_BLADE : -off;
 }
 
 /**
@@ -159,6 +209,7 @@ function comesNear(blade, who, p) {
  */
 export function assertClear(timeline, where, seen = new Set()) {
   const { steps } = timeline;
+  const drawn = asDrawn(timeline);
   const still = {};
   const bodyOf = (who, p) => {
     if (!still[who] || !samePose(still[who].p, p)) still[who] = { p, body: bodySurface(who, p) };
@@ -171,7 +222,7 @@ export function assertClear(timeline, where, seen = new Set()) {
     seen.add(move);
     let before = null;
     for (let ms = step.start; ms <= step.holdStart; ms += 2) {
-      const now = poseAt(timeline, ms);
+      const now = poseAt(drawn, ms);
       const blades = { A: bladeOf("A", now.A), B: bladeOf("B", now.B) };
       const at = `${where} at ${ms} ms, ${step.label}`;
       const passing = crossing(blades.A, blades.B);
@@ -205,8 +256,9 @@ const LANDS = {
   "the arm, on the outside": ({ bone, n }) => ARM.test(bone) && n.z < -0.7,
 };
 
-/** That a cut, at the end of its lunge, lands edge first on what its step names, with the outer part of the blade and without going in; the name of the target is returned. */
-export function assertLands(cut, where) {
+/** That a cut of a scene, at the end of its lunge, lands edge first on what its step names, with the outer part of the blade and without going in; the name of the target is returned. */
+export function assertLands(timeline, step, where) {
+  const cut = asDrawn(timeline).steps[timeline.steps.indexOf(step)];
   const target = cut.label.match(/^A lunges: cut to (.+?)(?: \(|$)/)[1];
   const blade = bladeOf("A", cut.A);
   const { edge, deepest } = touch(blade, bodySurface("B", cut.B));

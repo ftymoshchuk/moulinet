@@ -13,6 +13,7 @@ import {
   Color,
   ColorManagement,
   DepthTexture,
+  DoubleSide,
   LinearSRGBColorSpace,
   Matrix4,
   Mesh,
@@ -25,12 +26,13 @@ import {
   ShaderMaterial,
   Vector2,
   Vector3,
+  Vector4,
   WebGLRenderer,
   WebGLRenderTarget,
 } from "../vendor/three.module.min.js";
 import { loadBodies } from "./bodies.js";
 import { PIVOT, lightsFor } from "./figure.js";
-import { createFigure } from "./rig.js";
+import { createFigure, planArms } from "./rig.js";
 
 const RAD = Math.PI / 180;
 // The colours are the page's own, as they are written, with no conversion.
@@ -50,8 +52,10 @@ const COLOURS = {
     B: { jacket: "#e4dece", breeches: "#8a8578", stocking: "#8a8578", shoe: "#2f2a26", glove: "#f1ead9", skin: "#ead9c4", hair: "#5b534a", eye: "#fbf8f1" },
   },
 };
+// The hem of the glove's cuff is this much darker than the glove, which draws its seam.
+const GLOVE_HEM = 0.9;
 // The sabre: a steel blade, the guard and pommel bright, the grip dark.
-const SABRE = { blade: "#bdb6a8", guard: "#eceae4", grip: "#3a352f", pommel: "#eceae4" };
+const SABRE = { blade: "#c9c4b8", fuller: "#a39d90", guard: "#dcd9d1", lining: "#8f897d", rim: "#f4f2ec", grip: "#3a352f", pommel: "#e6e3dc" };
 // Each fencer's edge in the colour of his blade's path on the stage (--trail-a and --trail-b in the page's styles), so the
 // way it faces shows even where the blade is thin on the page.
 const EDGE = { A: "#9a3a27", B: "#2f4f7f" };
@@ -145,7 +149,8 @@ const FRAGMENT = `
       outline += 0.5 * (figure && inside(there) && inside(across) ? smoothstep(2.0, 4.5, jump) : smoothstep(1.5, 3.0, jump));
       if (figure && inside(there)) {
         fold += smoothstep(0.35, 0.6, 1.0 - dot(n, normalAt(uv + o * 0.8)));
-        seam += smoothstep(0.06, 0.14, length(c.rgb - c0.rgb)) * step(abs(over(c.a) - over(c0.a)), 0.05);
+        // Where the one steel of a sabre meets the other, no line is drawn.
+        seam += smoothstep(0.06, 0.14, length(c.rgb - c0.rgb) - 0.24 * sabre) * step(abs(over(c.a) - over(c0.a)), 0.05);
       }
     }
     float edge = smoothstep(0.03, 0.3, outline / float(RING));
@@ -165,7 +170,10 @@ const FRAGMENT = `
     float dark = 1.0 - smoothstep(0.3, 0.55, dot(colour, vec3(0.3, 0.6, 0.1)));
     float lit = smoothstep(0.24, 0.3, light);
     if (isSabre(c0.a)) {
-      colour *= mix(0.82, 1.0, lit);
+      // Polished steel is dark where it is turned from the light, and gleams where it faces it; the grip does so less.
+      float steel = 1.0 - dark;
+      colour *= mix(mix(0.82, 0.76, steel), 1.0, lit);
+      colour = mix(colour, vec3(1.0), 0.75 * steel * smoothstep(0.8, 0.86, light));
     } else if (hair > 0.5) {
       // The young man's hair dark, with a gleam where the light is on it, the older man's in close strokes, combed back.
       colour = second ? mix(hairB, ink, 0.5 * rule(h.y + 0.35 * h.x, 2.6 * detail)) : hairA * mix(1.0, 1.7, smoothstep(0.78, 0.84, light));
@@ -177,16 +185,26 @@ const FRAGMENT = `
     gl_FragColor = vec4(mix(colour, ink, edge), 1.0);
   }`;
 
-// The jacket, whose edges are smooth curves so; and the face, painted on the head as it is at rest (cm: across the face, up, and forward), since a pen that follows the
+// The jacket, whose edges are smooth curves so; the seams of the glove; and the face, painted on the head as it is at rest (cm: across the face, up, and forward), since a pen that follows the
 // surface can only scratch at features this small: the brows, the lids, the eyes, the nostrils and the mouth; and the
 // moustache the book's fencers wear.
 const FACE = `
   varying vec3 vRest;
   varying float vJacket;
   uniform float moustache, fringe, hairAlpha;
-  uniform vec3 hairColour, jacketColour;
+  uniform vec3 hairColour, jacketColour, wrist, along, across, palm;
+  uniform vec4 seams;
   float stroke(float off, float half_) { float aa = max(fwidth(off), 0.02); return 1.0 - smoothstep(half_ - aa, half_ + aa, abs(off)); }
   float between(float v, float lo, float hi) { return smoothstep(lo - 0.25, lo + 0.25, v) * (1.0 - smoothstep(hi - 0.25, hi + 0.25, v)); }
+  // The three seams on the back of the glove, from between the knuckles toward the wrist.
+  vec4 paintGlove(vec4 on) {
+    vec3 p = vRest - wrist;
+    float up = dot(p, along);
+    float side = dot(p, across);
+    if (length(p) > 12.0 || dot(p, palm) > 0.6) return on;
+    float line = max(stroke(side - seams.x, 0.07), max(stroke(side - seams.y, 0.07), stroke(side - seams.z, 0.07)));
+    return vec4(mix(on.rgb, vec3(0.13, 0.11, 0.10), 0.5 * line * between(up, 2.6, seams.w)), on.a);
+  }
   vec4 paintHead(vec4 on) {
     vec3 p = vRest;
     vec3 c = on.rgb;
@@ -215,12 +233,21 @@ const FACE = `
     return vec4(c, on.a);
   }`;
 
-// A flat material that has the jacket and the face painted on it, by the uniforms `paint`.
+// Where the seams of the glove are on the sword hand at rest: between one knuckle and the next, across it, and as far as those.
+function seamsOf({ hands, heads, at }) {
+  const { wrist, out, across, palm } = hands.L;
+  const knuckles = [2, 3, 4, 5].map((f) => heads[at[`finger${f}-1.L`]].clone().sub(wrist));
+  const between = [0, 1, 2].map((k) => (knuckles[k].dot(across) + knuckles[k + 1].dot(across)) / 2);
+  const far = knuckles.reduce((sum, k) => sum + k.dot(out), 0) / knuckles.length;
+  return { wrist: { value: wrist }, along: { value: out }, across: { value: across }, palm: { value: palm }, seams: { value: new Vector4(...between, far - 0.4) } };
+}
+
+// A flat material that has the jacket, the face and the glove's seams painted on it, by the uniforms `paint`.
 function painted(material, paint) {
   material.onBeforeCompile = (shader) => {
     Object.assign(shader.uniforms, paint);
     shader.vertexShader = shader.vertexShader.replace("#include <common>", "#include <common>\nattribute float jacket;\nvarying vec3 vRest;\nvarying float vJacket;").replace("#include <begin_vertex>", "#include <begin_vertex>\nvRest = position;\nvJacket = jacket;");
-    shader.fragmentShader = shader.fragmentShader.replace("#include <common>", `#include <common>\n${FACE}`).replace("#include <color_fragment>", "#include <color_fragment>\nif (vJacket > 0.0) diffuseColor.rgb = jacketColour;\nelse diffuseColor = paintHead(diffuseColor);");
+    shader.fragmentShader = shader.fragmentShader.replace("#include <common>", `#include <common>\n${FACE}`).replace("#include <color_fragment>", "#include <color_fragment>\nif (vJacket > 0.0) diffuseColor.rgb = jacketColour;\nelse diffuseColor = paintGlove(paintHead(diffuseColor));");
   };
   return material;
 }
@@ -424,6 +451,7 @@ export async function createStage3d(canvas) {
   // In flat colour, unblended, so the alpha is kept as it is.
   const flat = (options) => new MeshBasicMaterial({ ...options, blending: NoBlending });
   const normals = new MeshNormalMaterial();
+  const bothSides = new MeshNormalMaterial({ side: DoubleSide });
   const smooth = new MeshNormalMaterial();
   smooth.onBeforeCompile = (shader) => {
     shader.vertexShader = shader.vertexShader.replace("#include <common>", "#include <common>\nattribute vec3 drawn;").replace("#include <beginnormal_vertex>", "vec3 objectNormal = drawn;");
@@ -457,9 +485,14 @@ export async function createStage3d(canvas) {
       hairAlpha: { value: WHO[who] + HAIR },
       hairColour: { value: new Color(COLOURS.class[who].hair) },
       jacketColour: { value: new Color(COLOURS.class[who].jacket) },
+      ...seamsOf(figure.rig),
     };
     figure.mesh.userData.flat = painted(flat({ vertexColors: true }), figure.paint);
     figure.mesh.userData.normal = smooth;
+    for (const band of figure.glove) {
+      band.userData.flat = flat({ opacity: WHO[who], side: DoubleSide });
+      band.userData.normal = bothSides;
+    }
     for (const part of figure.sabre.children) {
       part.userData.flat = flat({ color: new Color(part.name === "edge" ? EDGE[who] : (SABRE[part.name] ?? INK)), opacity: WHO[who] + SABRE_OF });
       part.userData.normal = normals;
@@ -468,6 +501,8 @@ export async function createStage3d(canvas) {
     fencers[who] = figure;
   }
   stage.fencers = fencers;
+  /** The scene with its sword arms planned for these fencers, as it is to be drawn. */
+  stage.plan = (timeline) => planArms({ A: fencers.A.rig, B: fencers.B.rig }, timeline);
   const meshes = [];
   scene.traverse((o) => {
     if (o.isMesh) meshes.push(o);
@@ -532,9 +567,10 @@ export async function createStage3d(canvas) {
 
     if (look !== worn) {
       worn = look;
-      for (const [who, { mesh, dress, paint }] of Object.entries(fencers)) {
+      for (const [who, { mesh, glove, dress, paint }] of Object.entries(fencers)) {
         mesh.geometry.setAttribute("color", dress[look]);
         paint.jacketColour.value.set(COLOURS[look][who].jacket);
+        for (const band of glove) band.userData.flat.color.set(COLOURS[look][who].glove).multiplyScalar(band.name === "hem" ? GLOVE_HEM : 1);
         paint.hairColour.value.set(COLOURS[look][who].hair);
         composite.uniforms[`hair${who}`].value.set(COLOURS[look][who].hair);
         paint.moustache.value = look === "book" ? 1 : 0;

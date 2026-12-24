@@ -10,7 +10,7 @@ import { gripFrame, skeleton } from "../site/js/figure.js";
 import { PRESETS } from "../site/js/library.js";
 import { INVITATIONS, MOVEMENTS } from "../site/js/movements.js";
 import { buildTimeline, poseAt, resolvePose, samePose } from "../site/js/phrase.js";
-import { bladeOf, ownBody, touch } from "./contact.js";
+import { asDrawn, bladeOf, ownBody, touch } from "./contact.js";
 
 const translation = (file, from, to) => {
   const text = readFileSync(new URL(`../sources/kardvivas-1906/en/${file}`, import.meta.url), "utf8");
@@ -75,7 +75,7 @@ test("in no movement does the blade touch the fencer's own body, as the page dra
     for (const { start, holdStart, label } of timeline.steps) {
       // Up to where the step is reached: while it is held nothing moves.
       for (let t = start; t <= holdStart; t += 20) {
-        const { A } = poseAt(timeline, t);
+        const { A } = poseAt(asDrawn(timeline), t);
         const { deepest } = touch(bladeOf("A", A), ownBody("A", A), 4);
         assert.ok(deepest > 2, `${id}, ${label}, at ${t} ms: the blade is ${deepest.toFixed(1)} cm from the body`);
       }

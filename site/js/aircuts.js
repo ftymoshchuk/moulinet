@@ -6,7 +6,7 @@
 // The book lists which cuts are made from which position, and with which swing. It says that they are "identical with the
 // sabre swings described above", and gives no times; the times here are this page's own.
 
-import { COUNTERS, COVERED, FOOT, HALF_COUNTERS, INVITATIONS, LUNGE, STANCE, inTheBook, named, solo } from "./movements.js";
+import { COUNTERS, COVERED, FOOT, HALF_COUNTERS, INVITATIONS, LUNGE, PRIME_ON_THE_WAY, STANCE, inTheBook, named, solo } from "./movements.js";
 
 // Where each cut lands, in the lunge: on the opponent of the pair exercises, who stands a lunge away. The hand is as the book
 // has it at the end of the swing to each target (§10): the edge down for the head, out to the right for the outer face, up and
@@ -19,7 +19,7 @@ export const LANDING = {
   outerFace: { ...LUNGE, lean: 5, turn: 72, arm: 15, fore: 15, blade: 15, yaw: 8, hand: -90 },
   innerFace: { ...LUNGE, lean: 10, turn: 69, arm: 12, armYaw: 2, fore: 16, foreYaw: 3, blade: 25, yaw: -3, hand: 90 },
   chest: { ...LUNGE, lean: 14, turn: 65, arm: 2, fore: 6, foreYaw: 1, blade: 17, yaw: -4, hand: 45 },
-  belly: { ...LUNGE, lean: 12, turn: 63, arm: 0, fore: 1, foreYaw: -5, blade: -7, yaw: -4, hand: 45 },
+  belly: { ...LUNGE, lean: 12, turn: 63, arm: -3, armYaw: -1, fore: 0, foreYaw: -5, blade: -7, yaw: -4, hand: 45 },
 };
 const TARGETS = { head: "head", side: "side", outerFace: "outer-face", innerFace: "inner-face", chest: "chest", belly: "belly" };
 
@@ -34,55 +34,55 @@ const TARGETS = { head: "head", side: "side", outerFace: "outer-face", innerFace
 export const CIRCULAR = {
   inner: {
     head: [
-      ["The point sinks", 240, { arm: -35, armYaw: -4, fore: -13, foreYaw: 84, blade: -63, yaw: 42, hand: -113 }],
-      ["Round in front of the left hip", 200, { arm: -1, armYaw: 14, fore: -95, foreYaw: 45, blade: -130, yaw: 66, hand: -149 }],
-      ["Past the chest, the point behind the body", 180, { arm: -9, armYaw: 22, fore: 177, foreYaw: 39, blade: 175, yaw: 59, hand: -54 }],
-      ["Up past the face", 160, { arm: 2, armYaw: 9, fore: 121, foreYaw: 33, blade: 124, yaw: 39, hand: -54 }],
-      ["Over and forward, and the front foot goes out", 140, { arm: 16, armYaw: -1, fore: 45, foreYaw: 4, blade: 88, yaw: 11, hand: -10 }],
+      ["The point sinks", 240, { arm: -35, armYaw: -4, fore: -13, foreYaw: 84, blade: -63, yaw: 42, hand: 150 }],
+      ["Round in front of the left hip", 200, { arm: -1, armYaw: 14, fore: -95, foreYaw: 45, blade: -130, yaw: 66, hand: 150 }],
+      ["Past the chest, the point behind the body", 180, { arm: -9, armYaw: 22, fore: 177, foreYaw: 39, blade: 175, yaw: 59, hand: 45 }],
+      ["Up past the face", 160, { arm: 2, armYaw: 9, fore: 121, foreYaw: 33, blade: 124, yaw: 39, hand: -30 }],
+      ["Over and forward, and the front foot goes out", 140, { arm: 16, armYaw: -1, fore: 45, foreYaw: 4, blade: 88, yaw: 11, hand: -30 }],
     ],
     side: [
-      ["The point rises and comes back", 240, { arm: 1, armYaw: 27, fore: 9, foreYaw: 35, blade: 75, yaw: 10, hand: -106 }],
-      ["Past the face", 190, { arm: 5, armYaw: 46, fore: 8, foreYaw: 49, blade: 117, yaw: 39, hand: -164 }],
-      ["Past the left shoulder, the point behind the body", 170, { arm: 3, armYaw: -11, fore: 123, foreYaw: 50, blade: -165, yaw: 49, hand: -180 }],
-      ["Down past the left hip", 150, { arm: -5, armYaw: 11, fore: -76, foreYaw: 78, blade: -109, yaw: 56, hand: -180 }],
-      ["Forward and up, and the front foot goes out", 140, { arm: -1, armYaw: -4, fore: -18, foreYaw: 24, blade: -63, yaw: 25, hand: -140 }],
+      ["The point rises and comes back", 240, { arm: 1, armYaw: 27, fore: 9, foreYaw: 35, blade: 75, yaw: 10, hand: -15 }],
+      ["Past the face", 190, { arm: 5, armYaw: 46, fore: 8, foreYaw: 49, blade: 117, yaw: 39, hand: 45 }],
+      ["Past the left shoulder, the point behind the body", 170, { arm: 3, armYaw: -11, fore: 123, foreYaw: 50, blade: -165, yaw: 49, hand: 45 }],
+      ["Down past the left hip", 150, { arm: -5, armYaw: 11, fore: -76, foreYaw: 78, blade: -109, yaw: 56, hand: 150 }],
+      ["Forward and up, and the front foot goes out", 140, { arm: -1, armYaw: -4, fore: -18, foreYaw: 24, blade: -63, yaw: 25, hand: -165 }],
     ],
     outerFace: [
-      ["The point rises and comes back", 240, { arm: 5, armYaw: 17, fore: 2, foreYaw: 39, blade: 53, yaw: 28, hand: -30 }],
-      ["Past the face", 190, { arm: 14, armYaw: 13, fore: 62, foreYaw: 72, blade: 135, yaw: 41, hand: 12 }],
+      ["The point rises and comes back", 240, { arm: 5, armYaw: 17, fore: 2, foreYaw: 39, blade: 53, yaw: 28, hand: -15 }],
+      ["Past the face", 190, { arm: 14, armYaw: 13, fore: 62, foreYaw: 72, blade: 135, yaw: 41, hand: 30 }],
       ["Past the left shoulder, the point behind the body", 170, { arm: 6, armYaw: 10, fore: 173, foreYaw: 49, blade: 178, yaw: 44, hand: 70 }],
-      ["Round by the left, at the height of the shoulder", 150, { arm: 6, armYaw: 9, fore: 62, foreYaw: 76, blade: 97, yaw: 81, hand: 27 }],
-      ["Forward, level, and the front foot goes out", 140, { arm: 7, armYaw: 1, fore: -3, foreYaw: 36, blade: 2, yaw: 47, hand: -70 }],
+      ["Round by the left, at the height of the shoulder", 150, { arm: 6, armYaw: 9, fore: 62, foreYaw: 76, blade: 97, yaw: 81, hand: -60 }],
+      ["Forward, level, and the front foot goes out", 140, { arm: 7, armYaw: 1, fore: -3, foreYaw: 36, blade: 2, yaw: 47, hand: -30 }],
     ],
   },
   outer: {
     head: [
-      ["The point goes to the right", 240, { lean: -2, arm: -14, armYaw: -5, fore: 5, foreYaw: -37, blade: -30, yaw: -44, hand: 36 }],
-      ["Right and back, the body arching", 190, { lean: -5, arm: -52, armYaw: 9, fore: 116, foreYaw: -57, blade: -100, yaw: -68, hand: 83 }],
-      ["The point behind the body", 170, { lean: -7, arm: -30, armYaw: -5, fore: 161, foreYaw: -56, blade: -177, yaw: -53, hand: 18 }],
-      ["Up beside the right side of the face", 160, { lean: -5, arm: 14, armYaw: -20, fore: 106, foreYaw: -14, blade: 130, yaw: -26, hand: 5 }],
-      ["Over and forward, and the front foot goes out", 140, { arm: 17, armYaw: -3, fore: 39, foreYaw: -5, blade: 86, yaw: -6, hand: -11 }],
+      ["The point goes to the right", 240, { lean: -2, arm: -14, armYaw: 0, fore: 4, foreYaw: -36, blade: -28, yaw: -51, hand: 114 }],
+      ["Right and back, the body arching", 190, { lean: -5, arm: -38, armYaw: 24, fore: 124, foreYaw: -69, blade: -124, yaw: -70, hand: -90 }],
+      ["The point behind the body", 170, { lean: -7, arm: -24, armYaw: 5, fore: 147, foreYaw: -66, blade: -187, yaw: -53, hand: -75 }],
+      ["Up beside the right side of the face", 160, { lean: -5, arm: 14, armYaw: -20, fore: 106, foreYaw: -14, blade: 130, yaw: -26, hand: -30 }],
+      ["Over and forward, and the front foot goes out", 140, { arm: 17, armYaw: 1, fore: 38, foreYaw: -8, blade: 88, yaw: -8, hand: -27 }],
     ],
     innerFace: [
-      ["The forearm raises the sabre", 250, { lean: -1, arm: 13, armYaw: 8, fore: 17, foreYaw: 3, blade: 80, yaw: 2, hand: -33 }],
-      ["To the right temple, the point behind the body", 230, { lean: -5, arm: 7, armYaw: -9, fore: 113, foreYaw: -19, blade: 160, yaw: -36, hand: -154 }],
-      ["Outward, the body arching", 190, { lean: -7, arm: 16, armYaw: -18, fore: 96, foreYaw: -45, blade: 144, yaw: -66, hand: -41 }],
+      ["The forearm raises the sabre", 250, { lean: -1, arm: 13, armYaw: 8, fore: 17, foreYaw: 3, blade: 80, yaw: 2, hand: -15 }],
+      ["To the right temple, the point behind the body", 230, { lean: -5, arm: 7, armYaw: -9, fore: 113, foreYaw: -19, blade: 160, yaw: -36, hand: -15 }],
+      ["Outward, the body arching", 190, { lean: -7, arm: 16, armYaw: -18, fore: 96, foreYaw: -45, blade: 144, yaw: -66, hand: 0 }],
       ["Round by the right", 150, { lean: -4, arm: 16, armYaw: -14, fore: 49, foreYaw: -52, blade: 70, yaw: -76, hand: 1 }],
-      ["Forward, toward the face, and the front foot goes out", 130, { arm: 14, armYaw: -6, fore: 23, foreYaw: -24, blade: 18, yaw: -52, hand: 42 }],
+      ["Forward, toward the face, and the front foot goes out", 130, { arm: 14, armYaw: -6, fore: 23, foreYaw: -24, blade: 18, yaw: -52, hand: 90 }],
     ],
     chest: [
-      ["The forearm raises the sabre", 250, { lean: -1, arm: 10, armYaw: 2, fore: 15, foreYaw: 2, blade: 77, yaw: -3, hand: -40 }],
-      ["To the right temple, the point behind the body", 230, { lean: -5, arm: 4, armYaw: 2, fore: 112, foreYaw: -23, blade: 165, yaw: -35, hand: -132 }],
-      ["Outward, the body arching", 190, { lean: -7, arm: 0, armYaw: -17, fore: 94, foreYaw: -49, blade: 154, yaw: -66, hand: -35 }],
+      ["The forearm raises the sabre", 250, { lean: -1, arm: 20, armYaw: 12, fore: 10, foreYaw: -17, blade: 75, yaw: 2, hand: -30 }],
+      ["To the right temple, the point behind the body", 230, { lean: -5, arm: 2, armYaw: 2, fore: 113, foreYaw: -21, blade: 162, yaw: -39, hand: -15 }],
+      ["Outward, the body arching", 190, { lean: -7, arm: 0, armYaw: -12, fore: 94, foreYaw: -45, blade: 159, yaw: -66, hand: -19 }],
       ["Round by the right", 150, { lean: -4, arm: -1, armYaw: -8, fore: 41, foreYaw: -54, blade: 59, yaw: -80, hand: -5 }],
-      ["Forward, toward the chest, and the front foot goes out", 130, { arm: 0, armYaw: -7, fore: 11, foreYaw: -24, blade: 12, yaw: -53, hand: 44 }],
+      ["Forward, toward the chest, and the front foot goes out", 130, { arm: 0, armYaw: -7, fore: 11, foreYaw: -24, blade: 12, yaw: -53, hand: 90 }],
     ],
     belly: [
-      ["The forearm raises the sabre", 250, { lean: -1, arm: 12, armYaw: 7, fore: 16, foreYaw: 2, blade: 77, yaw: 3, hand: -33 }],
-      ["To the right temple, the point behind the body", 230, { lean: -5, arm: -2, armYaw: -2, fore: 113, foreYaw: -18, blade: 166, yaw: -36, hand: -156 }],
-      ["Outward, the body arching", 190, { lean: -7, arm: -6, armYaw: -16, fore: 91, foreYaw: -52, blade: 159, yaw: -68, hand: -40 }],
-      ["Round by the right, lower", 150, { lean: -4, arm: -7, armYaw: -13, fore: 22, foreYaw: -54, blade: -20, yaw: -78, hand: 63 }],
-      ["Forward, toward the belly, and the front foot goes out", 130, { arm: -3, armYaw: -5, fore: 0, foreYaw: -26, blade: -7, yaw: -54, hand: 90 }],
+      ["The forearm raises the sabre", 250, { lean: -1, arm: -2, armYaw: 7, fore: 34, foreYaw: 2, blade: 74, yaw: 3, hand: -15 }],
+      ["To the right temple, the point behind the body", 230, { lean: -5, arm: -2, armYaw: -2, fore: 113, foreYaw: -18, blade: 166, yaw: -36, hand: -15 }],
+      ["Outward, the body arching", 190, { lean: -7, arm: -6, armYaw: -16, fore: 91, foreYaw: -52, blade: 159, yaw: -68, hand: -30 }],
+      ["Round by the right, lower", 150, { lean: -4, arm: -7, armYaw: -13, fore: 22, foreYaw: -54, blade: -20, yaw: -78, hand: 105 }],
+      ["Forward, toward the belly, and the front foot goes out", 130, { arm: -3, armYaw: -5, fore: 0, foreYaw: -26, blade: -7, yaw: -54, hand: 75 }],
     ],
   },
 };
@@ -100,19 +100,19 @@ export const SHORT = {
   },
   side: {
     on: [
-      ["The forearm swings in across the body", 260, { arm: -15, armYaw: 9, fore: 0, foreYaw: 57, blade: -32, yaw: 52, hand: -62 }],
-      ["The blade goes round by the left", 180, { arm: 3, armYaw: 13, fore: 60, foreYaw: 84, blade: 90, yaw: 82, hand: -71 }],
+      ["The forearm swings in across the body", 260, { arm: -15, armYaw: 9, fore: 0, foreYaw: 57, blade: -32, yaw: 52, hand: -165 }],
+      ["The blade goes round by the left", 180, { arm: 3, armYaw: 13, fore: 60, foreYaw: 84, blade: 90, yaw: 82, hand: -15 }],
     ],
     back: ["The blade slants across the body, the elbow as high as the shoulder", 200, { arm: 1, armYaw: 10, fore: 179, foreYaw: 46, blade: -155, yaw: 44, hand: 82 }],
-    hands: [7, -101],
+    hands: [15, -150],
   },
   outerFace: {
     on: [
-      ["The forearm bends in toward the left shoulder", 260, { arm: -14, armYaw: 8, fore: 11, foreYaw: 52, blade: -19, yaw: 53, hand: -63 }],
-      ["The blade goes round by the left, level", 180, { arm: 3, armYaw: 4, fore: 60, foreYaw: 84, blade: 89, yaw: 82, hand: -19 }],
+      ["The forearm bends in toward the left shoulder", 260, { arm: -14, armYaw: 8, fore: 11, foreYaw: 52, blade: -19, yaw: 53, hand: -120 }],
+      ["The blade goes round by the left, level", 180, { arm: 3, armYaw: 4, fore: 60, foreYaw: 84, blade: 89, yaw: 82, hand: 0 }],
     ],
-    back: ["Shoulder, elbow and blade in one level plane, the point backward", 200, { arm: 2, armYaw: 7, fore: 177, foreYaw: 46, blade: -180, yaw: 43, hand: 75 }],
-    hands: [14, -99],
+    back: ["Shoulder, elbow and blade in one level plane, the point backward", 200, { arm: 2, armYaw: 7, fore: 177, foreYaw: 46, blade: -180, yaw: 43, hand: 60 }],
+    hands: [30, -135],
   },
   innerFace: {
     on: [
@@ -123,14 +123,14 @@ export const SHORT = {
   },
   chest: {
     on: [
-      ["The forearm raises the sabre", 240, { arm: 3, armYaw: -2, fore: 53, foreYaw: -3, blade: 81, yaw: -15, hand: -22 }],
+      ["The forearm raises the sabre", 240, { arm: 3, armYaw: -2, fore: 53, foreYaw: -3, blade: 81, yaw: -15, hand: 0 }],
     ],
     back: ["Back past the right temple, the point behind the body", 220, { arm: 4, armYaw: -10, fore: 115, foreYaw: -14, blade: 165, yaw: -34, hand: -22 }],
     hands: [-25],
   },
   belly: {
     on: [
-      ["The forearm raises the sabre", 240, { arm: 1, armYaw: -2, fore: 47, foreYaw: -5, blade: 75, yaw: -20, hand: -24 }],
+      ["The forearm raises the sabre", 240, { arm: 1, armYaw: -2, fore: 47, foreYaw: -5, blade: 75, yaw: -20, hand: 0 }],
     ],
     back: ["Back past the right temple, the point behind the body", 220, { arm: 4, armYaw: -10, fore: 115, foreYaw: -14, blade: 165, yaw: -34, hand: -26 }],
     hands: [-20],
@@ -176,20 +176,21 @@ const EDGE = {
 // Back from the lunge on “Position!”: the front leg pushes off, and the arm comes by way of HOMEWARD into the position or the
 // invitation the next cut starts from.
 const HOMEWARD = {
-  tierce: { arm: 14, armYaw: -2, fore: 14, foreYaw: -4, blade: 50, yaw: 9, hand: -22 },
+  tierce: { arm: 14, armYaw: -2, fore: 14, foreYaw: -4, blade: 50, yaw: 9, hand: 0 },
   seconde: { arm: -14, armYaw: 4, fore: 14, foreYaw: 4, blade: 2, yaw: 18, hand: -80 },
-  prime: { arm: -28, armYaw: 10, fore: 16, foreYaw: 32, blade: 31, yaw: -11, hand: 43 },
-  quarte: { arm: -13, armYaw: 12, fore: 3, foreYaw: 17, blade: 29, yaw: 44, hand: -11 },
-  quinte: { arm: 32, armYaw: 5, fore: 55, foreYaw: 10, blade: 45, yaw: 43, hand: -25 },
+  prime: { arm: -28, armYaw: 10, fore: 16, foreYaw: 32, blade: 31, yaw: 11, hand: -60 },
+  quarte: { arm: -13, armYaw: 12, fore: 3, foreYaw: 17, blade: 29, yaw: 44, hand: -45 },
+  quinte: { arm: 32, armYaw: 5, fore: 55, foreYaw: 10, blade: 45, yaw: 43, hand: -75 },
 };
 const inPosition = (position, x) => ({ pose: position, x });
 const inInvitation = (position, x, adj) => ({ pose: position, x, adj: { ...INVITATIONS[position], ...adj } });
 const recover = (x, command, A) => [
   { label: `“${command}” The front leg pushes off, and the body comes back`, ms: 260, A: inStance(x, { ...HOMEWARD[A.pose], hipX: 62, hipY: 67, footF: 118, liftF: 4, lean: 5, turn: 66 }) },
+  ...(A.pose === "prime" ? [{ label: "The hand comes back in front of the chest, the point sinking", ms: 220, A: { pose: "prime", x, adj: PRIME_ON_THE_WAY } }] : []),
   { label: `In the ${A.pose} ${A.adj ? "invitation" : "position"}`, ms: 280, hold: 450, A },
 ];
-// From prime the forearm, upright in front of the chest, first comes down as the hand goes forward.
-const outOfPrime = (x, command) => ({ label: `${command} The hand comes out in front`, ms: 200, A: { pose: "prime", x, adj: { arm: -70, armYaw: 16, fore: 58, foreYaw: 68, blade: -37, yaw: 40 } } });
+// From prime the forearm, folded in front of the chest, first opens as the hand goes forward.
+const outOfPrime = (x, command) => ({ label: `${command} The hand comes out in front`, ms: 200, A: { pose: "prime", x, adj: PRIME_ON_THE_WAY } });
 // The step forward of §14, the sabre staying in its position.
 const stepForward = (x, position, command) => [
   { label: `${command} The front foot steps forward`, ms: 200, A: { pose: position, x, adj: { hipX: 46, footF: STANCE + 18, liftF: 5 } } },
@@ -272,10 +273,10 @@ const airCuts = (position) => {
 const straightOn = (kind) => `Straight on, with ${kind} swing:`;
 const commanded = (parry, target) => `“${named(parry)} and ${TARGETS[target]} cut – one!”`;
 const covers = (position) => `${COVERED[position]} ${position === "quinte" ? "is" : "are"} covered`;
-const cutFrom = (x, [kind, target]) => swing(x, kind, target, straightOn(kind));
+const cutFrom = (x, [kind, target], position) => (position === "prime" ? [outOfPrime(x, straightOn(kind)), ...swing(x, kind, target)] : swing(x, kind, target, straightOn(kind)));
 const simple = (into, [kind, target]) => [
   { label: `${commanded(into, target)} The parry swing: ${covers(into)}`, ms: 320, hold: 120, A: inInvitation(into, CUT_AT) },
-  ...cutFrom(CUT_AT, [kind, target]),
+  ...cutFrom(CUT_AT, [kind, target], into),
 ];
 // The circles of movements.js, their first step under the command given here.
 const circling = (x, position, steps, command) =>
@@ -283,7 +284,7 @@ const circling = (x, position, steps, command) =>
 const counter = (x, position, cut) => [
   ...circling(x, position, COUNTERS[position], commanded(`counter-${position}`, cut[1])),
   { label: `The circle is complete: ${covers(position)}`, ms: 140, hold: 120, A: inInvitation(position, x) },
-  ...cutFrom(x, cut),
+  ...cutFrom(x, cut, position),
 ];
 const halfTheCircle = (x, from, into, command) => {
   const { half, last } = HALF_COUNTERS.find((one) => one.from === from && one.into === into);
@@ -292,7 +293,7 @@ const halfTheCircle = (x, from, into, command) => {
 const halfCounter = (from, into, cut) => [
   ...halfTheCircle(CUT_AT, from, into, commanded(`half-counter-${into}`, cut[1])),
   { label: `The shortest way into ${into}: ${covers(into)}`, ms: 190, hold: 120, A: inInvitation(into, CUT_AT) },
-  ...cutFrom(CUT_AT, cut),
+  ...cutFrom(CUT_AT, cut, into),
 ];
 // A step back under a parry swing: the back foot goes as the sabre does.
 const backInto = (x, into, label, ms) => [
@@ -302,10 +303,17 @@ const backInto = (x, into, label, ms) => [
 // The invitation a row starts from: the scene opens in the first, and goes on into the others.
 const invited = (position, i) => ({ label: `${named(position)} invitation`, ...(i ? { ms: 450, hold: 500 } : { hold: 700 }), A: inInvitation(position, CUT_AT) });
 const again = (A) => recover(A.x, "Position!", A);
-const intoPosition = (position) =>
-  position === "prime"
-    ? [{ ...outOfPrime(CUT_AT, "“Prime position!”"), ms: 380 }, { label: "And in front of the chest", ms: 300, hold: 500, A: inPosition(position, CUT_AT) }]
-    : [{ ...startsIn(position), ms: 450, hold: 500 }];
+const intoPosition = (position, before) => {
+  if (position !== "prime" && before !== "prime") return [{ ...startsIn(position), ms: 450, hold: 500 }];
+  const command = `“${named(position)} position!”`;
+  if (position === "prime") return [{ ...outOfPrime(CUT_AT, command), ms: 380 }, { label: "And in front of the chest", ms: 300, hold: 500, A: inPosition(position, CUT_AT) }];
+  return [
+    outOfPrime(CUT_AT, command),
+    // The hand turns back the way it came, and not on round.
+    { label: "The thumb turns up again", ms: 180, A: { pose: position, x: CUT_AT, adj: { arm: -50, armYaw: 8, fore: -4, foreYaw: 46, blade: -10, yaw: 56, hand: -70 } } },
+    { label: `In the ${position} position`, ms: 220, hold: 500, A: inPosition(position, CUT_AT) },
+  ];
+};
 const BACK_TWICE = CUT_AT + 2 * FOOT;
 
 const parryAndCut = (id, name, pages, note, steps) => solo(PARRY_AND_CUT, `book-parry-cuts-${id}`, name, inTheBook(16, pages), note, CUT_CAMERA, steps);
@@ -327,7 +335,7 @@ const PARRY_CUTS = [
     "p. 18",
     `One fencer alone. The book prints three lists side by side: the position, the parry swing into another, and the cut after it. It does not say how they go together, and any swing can go with any cut; here they are read straight across, a swing and a cut from each of the five positions. ${THEN}`,
     [["tierce", "seconde", ["inner", "head"]], ["seconde", "prime", ["short", "side"]], ["prime", "quarte", ["short", "chest"]], ["quarte", "quinte", ["outer", "belly"]], ["quinte", "tierce", ["short", "outerFace"]]].flatMap(
-      ([from, into, cut], i) => [...(i ? intoPosition(from) : [startsIn(from)]), ...simple(into, cut), ...again(inPosition(from, CUT_AT))],
+      ([from, into, cut], i, rows) => [...(i ? intoPosition(from, rows[i - 1][0]) : [startsIn(from)]), ...simple(into, cut), ...again(inPosition(from, CUT_AT))],
     ),
   ),
   ...[

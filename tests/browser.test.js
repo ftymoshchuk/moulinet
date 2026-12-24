@@ -518,12 +518,12 @@ test("in a browser, the Creator edits a copy of a scene the way the page always 
     line: `${third}"B":{"pose":"parry3","x":200,"adj":{"blade":100}}},`,
     said: "100°",
   });
-  // One joint at a time. Parry 3 gives the blade 95° and the hips 78 cm. A joint that has been moved says so and offers to go
+  // One joint at a time. Parry 3 gives the blade 92° and the hips 78 cm. A joint that has been moved says so and offers to go
   // back, and says to what; one that has not keeps the place of its button, but does not show it; the position has no pose to
   // go back to, so no button.
   const idle = (said, title, label) => ({ said, adjusted: false, reset: { shown: false, title, label } });
   const moved = (said, title, label) => ({ said, adjusted: true, reset: { shown: true, title, label } });
-  const blade = (said, was) => (was ? moved : idle)(said, "Back to the pose: 95°", "Reset blade angle to the pose");
+  const blade = (said, was) => (was ? moved : idle)(said, "Back to the pose: 92°", "Reset blade angle to the pose");
   const hips = (said, was) => (was ? moved : idle)(said, "Back to the pose: 78 cm", "Reset hip height to the pose");
   assert.deepEqual(seen.joints.moved, {
     blade: blade("100°", true),
@@ -534,14 +534,14 @@ test("in a browser, the Creator edits a copy of a scene the way the page always 
   // Putting one back leaves the other where it was, and the focus on the slider it belonged to.
   assert.deepEqual(seen.joints.putBack, {
     line: `${third}"B":{"pose":"parry3","x":200,"adj":{"hipY":70}}},`,
-    blade: blade("95°", false),
+    blade: blade("92°", false),
     hipY: hips("70 cm", true),
-    slider: "95",
+    slider: "92",
     focus: "joint-blade",
   });
   assert.deepEqual(seen.joints.allBack, { line: `${third}"B":{"pose":"parry3","x":200}},`, hipY: hips("78 cm", false) }, "the last one takes the adjustments with it");
   assert.equal(seen.reset, `${third}"B":{"pose":"parry3","x":200}},`);
-  assert.deepEqual(seen.joints.resetAll, { blade: blade("95°", false), hipY: hips("78 cm", false) }, "resetting the step puts back what is left");
+  assert.deepEqual(seen.joints.resetAll, { blade: blade("92°", false), hipY: hips("78 cm", false) }, "resetting the step puts back what is left");
 
   assert.match(seen.broken.status, /^Not applied: /);
   assert.equal(seen.broken.isError, true);

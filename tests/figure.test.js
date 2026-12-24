@@ -798,15 +798,7 @@ test("the hand position turns the hand about the blade: the edge down in the thi
   assert.equal(bladeTip(resolvePose({ pose: "guard", adj: { hand: -90 } }), 1, 25), bladeTip(resolvePose({ pose: "guard", adj: { hand: 90 } }), 1, 25));
 });
 
-test("no scene bends a sword wrist further than a wrist goes, nor passes a blade through its own fencer's head", () => {
-  // The bend at the wrist: the angle between the forearm and the blade, in three dimensions. The most any step asks of
-  // it is parry 5 turned toward the cut, 104.6°.
-  const bend = (pose) => {
-    const J = skeleton(pose);
-    const fore = [0, 1, 2].map((i) => J.hn[i] - J.el[i]);
-    const blade = [0, 1, 2].map((i) => J.at(1)[i] - J.hn[i]);
-    return (Math.acos(fore.reduce((sum, v, i) => sum + v * blade[i], 0) / Math.hypot(...fore)) * 180) / Math.PI;
-  };
+test("no scene passes a blade through its own fencer's head", () => {
   // Side on, the closest the blade comes to the middle of the head. The books' swings, the circles and its air cuts go round
   // the head and the body and not only past them, and so do the salute and the cuts with a swing from the bind, so side on they
   // cross it: movements.test.js, aircuts.test.js, salute.test.js, bindcuts.test.js and arlow.test.js hold those to the body itself.
@@ -823,7 +815,6 @@ test("no scene bends a sword wrist further than a wrist goes, nor passes a blade
     for (let t = 0; t <= timeline.duration; t += 5) {
       const at = poseAt(timeline, t);
       for (const who of timeline.solo ? ["A"] : ["A", "B"]) {
-        assert.ok(bend(at[who]) <= 105, `${phrase.name}, ${who} at ${t} ms: the wrist bends ${bend(at[who]).toFixed(0)}°`);
         if (!round.has(phrase)) assert.ok(clear(at[who]) >= 25, `${phrase.name}, ${who} at ${t} ms: the blade comes ${clear(at[who]).toFixed(1)} cm from the middle of the head`);
       }
     }

@@ -106,17 +106,17 @@ test("the built-in phrases have the lengths the page reports", () => {
     [32, 11610],
     [49, 16990],
     [28, 9500],
-    [67, 21680],
-    [19, 6600],
+    [74, 23220],
+    [21, 7040],
     [17, 6060],
     [42, 16150],
     [49, 16990],
     [28, 9500],
     [55, 19770],
-    [49, 20310],
-    [43, 13220],
+    [53, 20880],
+    [45, 13640],
     [44, 13430],
-    [47, 16750],
+    [48, 16950],
     [38, 13980],
     [17, 9590],
     [12, 6360],
@@ -133,15 +133,15 @@ test("the built-in phrases have the lengths the page reports", () => {
     [22, 9840],
     [31, 13200],
     [31, 13200],
-    [12, 4990],
-    [12, 4990],
-    [12, 4990],
-    [12, 4990],
-    [12, 4990],
-    [15, 6350],
+    [12, 5020],
+    [12, 5020],
+    [14, 5340],
+    [12, 5020],
+    [12, 5020],
+    [15, 6380],
     [46, 18400],
     [32, 13530],
-    [23, 9350],
+    [24, 9550],
     [23, 9360],
     [23, 9340],
     [59, 20740],
@@ -151,8 +151,8 @@ test("the built-in phrases have the lengths the page reports", () => {
     [56, 20140],
     [40, 15040],
     [53, 19860],
-    [25, 9810],
-    [25, 9740],
+    [25, 9840],
+    [27, 10110],
     [6, 6100],
     [11, 10870],
     [7, 6910],
@@ -535,14 +535,15 @@ test("the hand turns through its positions in order, never the short way round p
 test("the hand position's slider steps onto the positions the books name, and says which it is on", () => {
   const slider = JOINTS.find(({ key }) => key === "hand");
   assert.equal(slider.names, HAND_POSITIONS);
-  // The four positions a quarter turn apart, from the first to the fourth, and the halves between them, the last past the fourth.
+  // The four positions a quarter turn apart, from the first to the fourth, and the halves between them, the last past the
+  // fourth. Before the first, the hand turned on the other way about has the edge where the 4/1 and the fourth have it.
   const named = Object.entries(HAND_POSITIONS).map(([value, name]) => [Number(value), name]).sort((a, b) => a[0] - b[0]);
-  assert.deepEqual(named, [[-180, "1st"], [-135, "1/2"], [-90, "2nd"], [-45, "2/3"], [0, "3rd"], [45, "3/4"], [90, "4th"], [135, "4/1"]]);
+  assert.deepEqual(named, [[-270, "4th"], [-225, "4/1"], [-180, "1st"], [-135, "1/2"], [-90, "2nd"], [-45, "2/3"], [0, "3rd"], [45, "3/4"], [90, "4th"], [135, "4/1"]]);
   for (const [value, name] of Object.entries(HAND_POSITIONS)) {
     assert.ok(Number(value) >= slider.min && Number(value) <= slider.max, `${name} is on the slider`);
     assert.ok(Number(value) % slider.step === 0, `and the slider steps onto ${name}`);
   }
-  assert.deepEqual([slider.min, slider.max], [-180, 135], "from the first position to past the fourth");
+  assert.deepEqual([slider.min, slider.max], [-270, 135], "from the fourth by way of the first to past the fourth");
   // Every pose holds the sabre in a position the books name.
   for (const name of Object.keys(POSES)) assert.ok(HAND_POSITIONS[resolvePose({ pose: name }).hand], `${name}: a named position`);
 });

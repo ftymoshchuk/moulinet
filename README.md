@@ -141,7 +141,7 @@ every posture but the stance at ease, which the book does not picture. The camer
 starts where the book's photographer stood, nearly in front of the fencer and a
 little on his chest side (−78°), since from there each position has a shape of its
 own, and he is dressed as in the photographs, in a dark jersey, breeches and
-stockings with a pale glove on the sword hand.
+stockings with a pale, cuffed glove on the sword hand.
 
 **Book knowledge: the chapters.** The book itself, to read, as far as it is
 translated. Of the 1906 book that is the foreword, the introduction and the first
@@ -481,18 +481,33 @@ knee bending the skeleton's way, and the foot lies flat or tips up at the toe as
 it lifts. The rear hand goes where the skeleton has it, on the hip. The sword
 hand closes round the grip, the fingers curled round it, the forefinger least,
 and the thumb along its back, its tip just behind the guard; the sabre is
-exactly where the skeleton has it. A hand that would have to bend further at
-the wrist, or turn further about the forearm, than an arm can goes only so far,
-and the sabre turns between thumb and forefinger for the rest, as it does in a
-moulinet. The shoulder comes forward on the collarbone to let the hand reach,
-and in the few moments of a moulinet it still cannot, the hand falls short by
-a few centimetres and the sabre goes with it. The blade is drawn as a blade, broad at
-the guard and narrowing to the point, the back sweeping down to meet the edge there,
-and the edge, ground thin, in the colour of its fencer's blade path, so that which way
-it faces shows in every cut and parry, even where the blade is thin on the page. An arm or a leg all but straight
+exactly where the skeleton has it. The shoulder comes forward on the collarbone to
+let the hand reach, and is drawn back where a pose holds the arm out straight, since
+the hand on its grip makes the body's arm longer than the skeleton's and the elbow
+would sag. In the few moments of a moulinet the hand still cannot reach, it falls short
+by a few centimetres and the sabre goes with it. An arm or a leg all but straight
 turns its elbow or knee the way the skeleton's would bend, or failing that the
 way the hand or the foot has it, so a limb passing through straight never turns
 over: no bone turns more than 25° in 4 ms.
+
+**The sword arm.** Where the sabre is and which way its edge faces come from the pose.
+How the arm holds it there is worked out in `site/js/arm.js`, by what gives in an arm:
+the elbow swings round the line from the shoulder to the wrist, the forearm turns, the
+wrist bends, and the grip lies across the palm in a fist and along it as the arm is
+stretched out, as the fingers close on it or open. Of all the ways to hold the sabre
+it takes the easiest, each joint near the middle of what it can do and the arm outside
+the body. Before a scene plays, the elbow is planned from step to step through the whole
+of it, so that it goes smoothly from one to the next and does not jump from hanging
+down to standing out at the side. The planning moves only the elbow, never the blade.
+
+**The sabre and the glove.** The blade is broad at the guard and narrows to the point,
+with a blunt back, a groove along each side and the last part of the back ground down to
+meet the edge; the edge is in the colour of its fencer's blade path, so that which way it
+faces shows in every cut and parry, even where the blade is thin on the page. The guard
+is one sheet of steel, a shell in front of the hand that narrows into the knuckle bow and
+runs down to the pommel, bright outside, dark inside, with a rolled rim. The grip is
+ribbed, with a back strap for the thumb. The glove has its seams and a flared cuff over
+the sleeve, which follows the forearm.
 
 In the skeleton's own frame, the fencer facing left stands as the skeleton has
 him, which is the one facing right turned round: his sword arm is on your side,
@@ -731,7 +746,11 @@ internal moulinet going all the way round from the elbow, inside the arm and in 
 of the body, before the hand pushes forward into the cut on the head, B's circular cut
 made the same way, and each cut of the exercise level and edge first on the outside of
 the glove or the raised forearm, with no blade going into an arm and the blades
-passing each other, never through each other), the salute and the pair exercises made from the 1906
+passing each other, never through each other), the sword arm (in every scene the elbow never
+jumping, the forearm turning and the grip lying in the hand no further than they can, the hand
+turning the short way through a run of steps, a stretched arm drawn stretched, and the planning
+moving nothing but the elbow), the sabre and the glove (the parts of the one, its edge and its guard,
+the hand never through the guard nor the arm through the cuff), the salute and the pair exercises made from the 1906
 book (the salute held to its six steps, the thrusts, the cuts and their order to the tables in the
 translation, the photographed ones to the captions, each invitation outside the line, each bind
 made with the strong of one blade on the weak of the other and ending in its invitation, the
@@ -810,7 +829,9 @@ Project layout:
 - `site/js/handles.js`: the parts of a fencer that can be dragged on the stage in the Creator, and the joint values that put one where it is taken
 - `site/js/marks.js`: where each of a posture's numbered notes stands, beside its part and clear of the hand, the face and the others
 - `site/js/stage3d.js`: the figures drawn in ink on a canvas over the stage
-- `site/js/rig.js`: the bodies on their bones, posed from a pose's skeleton, and the sabre
+- `site/js/rig.js`: the bodies on their bones, posed from a pose's skeleton
+- `site/js/arm.js`: how the sword arm holds the sabre, and where its elbow goes through a scene
+- `site/js/sabre.js`: the sabre; `site/js/glove.js`: the cuff of the glove
 - `site/js/bodies.js`: reads the bodies from `site/models/fencers.bin`
 - `site/models/`: the bodies, with their licence; `site/vendor/`: three.js, with its licence
 - `site/fonts/`: Inter and JetBrains Mono, with their licences

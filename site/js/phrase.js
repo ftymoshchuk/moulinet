@@ -128,9 +128,15 @@ function onPiste(pose, dir) {
   return { ...pose, footF: pose.x + dir * pose.footF, hipX: pose.x + dir * pose.hipX };
 }
 
-// How far a joint goes from one value to the next: an angle the short way round.
-function change(key, from, to) {
-  return ANGLES.has(key) ? ((((to - from) % 360) + 540) % 360) - 180 : to - from;
+// An angle's difference, the short way round.
+const shortWay = (d) => (((d % 360) + 540) % 360) - 180;
+
+// How far a joint goes from one value to the next: an angle the short way round. The hand turns through its positions in
+// order, from the first to the fourth and back, as its numbers say; but in a movement that runs on through its steps, where
+// each is only a moment after the one before (`runs`), it too goes the short way, since a hand that goes right round with the
+// blade, as in a moulinet, comes back to where it began.
+function change(key, from, to, runs = false) {
+  return ANGLES.has(key) || (runs && key === "hand") ? shortWay(to - from) : to - from;
 }
 
 /**
@@ -143,7 +149,7 @@ function change(key, from, to) {
  * past either step on the way); one that turns back, or is still on either side,
  * stops there.
  */
-function passThrough(steps) {
+export function passThrough(steps) {
   const span = (k) => steps[k].holdStart - steps[k].start;
   for (let k = 1; k < steps.length - 1; k++) {
     const step = steps[k];
@@ -153,8 +159,8 @@ function passThrough(steps) {
       const [before, at, after] = [steps[k - 1], step, steps[k + 1]].map((s) => onPiste(s[who], FACING[who]));
       const speed = {};
       for (const key of Object.keys(at)) {
-        const into = change(key, before[key], at[key]) / span(k);
-        const out = change(key, at[key], after[key]) / span(k + 1);
+        const into = change(key, before[key], at[key], true) / span(k);
+        const out = change(key, at[key], after[key], true) / span(k + 1);
         speed[key] = into * out > 0 ? (2 * into * out) / (into + out) : 0;
       }
       step.through[who] = speed;
@@ -177,10 +183,10 @@ export function samePose(a, b) {
   return keys.length === Object.keys(b).length && keys.every((key) => a[key] === b[key]);
 }
 
-/** `amount` of the way from one pose to the other, every joint alike: an angle the short way round. */
-export function mixPoses(from, to, amount) {
+/** `amount` of the way from one pose to the other, every joint alike, each as `change` has it. */
+export function mixPoses(from, to, amount, runs) {
   const out = {};
-  for (const key of Object.keys(to)) out[key] = from[key] + change(key, from[key], to[key]) * amount;
+  for (const key of Object.keys(to)) out[key] = from[key] + change(key, from[key], to[key], runs) * amount;
   return out;
 }
 
@@ -260,9 +266,10 @@ function between(from, to, who, u, span) {
   const dir = FACING[who];
   const own = from[who];
   const [a, b] = [onPiste(own, dir), onPiste(to[who], dir)];
-  const eased = mixPoses(a, b, ease(u, to.ease));
-  const [leave, arrive] = easeSpeeds(to.ease);
   const [v0, v1] = [from.through?.[who], to.through?.[who]];
+  const runs = Boolean(v0 || v1);
+  const eased = mixPoses(a, b, ease(u, to.ease), runs);
+  const [leave, arrive] = easeSpeeds(to.ease);
   // How much the speed at either end adds or takes away, for a difference of 1 per move in that speed.
   const early = u * (1 - u) ** 2;
   const late = -(u ** 2) * (1 - u);
@@ -270,7 +277,7 @@ function between(from, to, who, u, span) {
   const moved = {};
   for (const key of Object.keys(b)) {
     let m = eased[key] - a[key];
-    const d = change(key, a[key], b[key]);
+    const d = change(key, a[key], b[key], runs);
     if (v0) m += (v0[key] * span - d * leave) * early;
     if (v1) m += (v1[key] * span - d * arrive) * late;
     moved[key] = m;
