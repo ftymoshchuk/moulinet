@@ -353,12 +353,13 @@ export function poseRig(rig, p) {
   set("spine02", qPelvis.clone().slerp(qChest, 0.85));
   set("spine01", qChest);
   // The neck leans as the skeleton's does, turning from the shoulders toward the opponent; the head faces the
-  // opponent, nodding a little with the lean.
-  const headLeft = new Vector3(0, 0, -1);
+  // opponent, or as far to the side as the pose's `look` turns it, nodding a little with the lean.
+  const look = (p.look ?? 0) * RAD;
+  const headLeft = new Vector3(Math.sin(look), 0, -Math.cos(look));
   const qNeck = turnTo(rig.restNeck, X, V([J.nu[0], J.nu[1], 0]), mix(shoulderLeft, headLeft, 0.6));
   for (const name of ["neck01", "neck02", "neck03"]) set(name, qNeck);
   const nod = J.lean * 0.15 * RAD;
-  set("head", turnTo(Y, X, new Vector3(Math.sin(nod), Math.cos(nod), 0), headLeft));
+  set("head", turnTo(Y, X, new Vector3(Math.sin(nod) * Math.cos(look), Math.cos(nod), Math.sin(nod) * Math.sin(look)), headLeft));
   settle();
 
   // The middle of the hip joints where the skeleton has the hips.

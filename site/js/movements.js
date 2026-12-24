@@ -1,7 +1,7 @@
 // The movements one fencer practises alone in Leszák Károly's Kardvívás (1906), as solo scenes for the practice library: the
 // sabre swings (§10), the parry swings (§12) and the foot and body movements (§14), from the translation in
 // sources/kardvivas-1906. Here too is what these scenes share with the air cuts (aircuts.js) and with the book's pair
-// exercises (library.js): the lunge, the sabre positions with the point outside the line, and the circles of the parry swings.
+// exercises (pairs.js and binds.js): the lunge, the sabre positions with the point outside the line, and the circles of the parry swings.
 //
 // The steps are poses as library.js has them (see there for what each number means), in the book's order and named with its
 // words. The book describes each movement without saying how long it takes; the times here are this page's own.

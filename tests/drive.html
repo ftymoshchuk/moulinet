@@ -1741,7 +1741,7 @@
         // The kinds of scene stand under headings, as live knowledge's do not; and the photographs have the note that is about them.
         seen.bookList = [...$("#scenes-builtin").children].map((item) => (item.matches("h4") ? `# ${item.textContent}` : item.querySelector(".scene-button__title").textContent));
         seen.figureNotes = {};
-        for (const [who, card] of [["pair", $$("#scenes-builtin .scene-button").at(-1)], ["solo", $$(".scene-button")[2]]]) {
+        for (const [who, card] of [["pair", $$("#scenes-builtin .scene-button").find((card) => card.textContent.includes("Direct cuts at the quinte"))], ["solo", $$(".scene-button")[2]]]) {
           card.click();
           seen.figureNotes[who] = text(".book-figures__note");
         }

@@ -1,7 +1,7 @@
-// The pair exercises made from the book: the direct cuts at the five invitations, §21 of Leszák Károly's Kardvívás (1906), as
+// The direct cuts at the five invitations made from the book, §21 of Leszák Károly's Kardvívás (1906), as
 // sources/kardvivas-1906/en/05-chapter-3-school-fencing-in-pairs.md has it. A is the pupil and B the master. Which cuts go
 // with which invitation is held to the book's table, the invitations and the movement to its words, and where each cut lands
-// to the bodies as the page draws them.
+// to the bodies as the page draws them. That a step of any pair exercise can be read as it is played is also held to here.
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { test } from "node:test";
@@ -9,7 +9,7 @@ import { test } from "node:test";
 import { skeleton } from "../site/js/figure.js";
 import { POSES, PRESETS } from "../site/js/library.js";
 import { buildTimeline, playOn, poseAt, readingPace, resolvePose, samePose } from "../site/js/phrase.js";
-import { bladeOf, bodySurface, touch } from "./contact.js";
+import { assertClear, assertLands, bodySurface } from "./contact.js";
 
 const INVITATIONS = ["tierce", "seconde", "prime", "quarte", "quinte"];
 const EXERCISES = INVITATIONS.map((invitation) => {
@@ -55,17 +55,23 @@ test("the exercises are the book's table, row by row: at each invitation its cut
   assert.equal(EXERCISES.flatMap(({ landing }) => landing).length, 20);
 });
 
-test("at half speed every step of the exercises is on show long enough for its title to be read, and at a quarter for twice that", () => {
-  assert.deepEqual(PRESETS.filter(({ readable }) => readable).map(({ phrase }) => phrase), EXERCISES.map(({ phrase }) => phrase), "the pair exercises, and no other scene");
+test("at half speed every step of the pair exercises is on show long enough for its title to be read, and at a quarter for twice that", () => {
+  const readable = PRESETS.filter((preset) => preset.readable);
+  assert.deepEqual(readable, PRESETS.filter(({ group }) => group?.startsWith("Pair exercises")), "the pair exercises, and no other scene");
   const FRAME = 1000 / 60;
-  for (const { invitation, timeline } of EXERCISES) {
+  for (const { id, phrase } of readable) {
+    const timeline = buildTimeline(phrase);
     const pace = readingPace(timeline);
     // Played as the page plays it, a frame at a time.
     const shown = timeline.steps.map(() => 0);
-    for (let time = 0; time < timeline.duration; time = playOn(pace, time, FRAME * 0.5)) shown[poseAt(timeline, time).index] += FRAME;
+    let now = 0;
+    for (let time = 0; time < timeline.duration; time = playOn(pace, time, FRAME * 0.5)) {
+      while (time >= timeline.steps[now].end) now += 1;
+      shown[now] += FRAME;
+    }
     for (const [i, { label }] of timeline.steps.entries()) {
-      assert.ok(shown[i] >= 1000, `${invitation}, "${label}": ${Math.round(shown[i])} ms`);
-      assert.ok(shown[i] >= 300 + 45 * label.length - 2 * FRAME, `${invitation}, "${label}": ${Math.round(shown[i])} ms for ${label.length} letters`);
+      assert.ok(shown[i] >= 1000, `${id}, "${label}": ${Math.round(shown[i])} ms`);
+      assert.ok(shown[i] >= 300 + 45 * label.length - 2 * FRAME, `${id}, "${label}": ${Math.round(shown[i])} ms for ${label.length} letters`);
     }
   }
 });
@@ -129,70 +135,19 @@ test("a direct cut is made from the distance the lunge reaches (§17): standing,
   }
 });
 
-// Where on the master each cut must land: the part of the body, and the side of it. `n` is the way the surface faces in the
-// master's own frame, forward, up and toward the chest side, which is the inside; `up` is how far the place is above the hips.
-const ARM = /^(upperarm|lowerarm)\d+\.L$/;
-const TRUNK = /^(spine|clavicle|root)/;
-const LANDS = {
-  "the head": ({ bone, n }) => bone === "head" && n.y > 0.45,
-  "the outer face": ({ bone, n }) => bone === "head" && n.z < -0.5,
-  "the inner face": ({ bone, n }) => bone === "head" && n.z > 0.5,
-  "the chest": ({ bone, n, up }) => TRUNK.test(bone) && n.z > 0.35 && up > 30,
-  "the belly": ({ bone, n, up }) => TRUNK.test(bone) && n.z > 0.35 && up > 5 && up < 27,
-  "the side": ({ bone, n, up }) => TRUNK.test(bone) && n.z < -0.35 && up > 5 && up < 35,
-  "the arm, from above": ({ bone, n }) => ARM.test(bone) && n.y > 0.7,
-  "the arm, from below": ({ bone, n }) => ARM.test(bone) && n.y < -0.7,
-  "the arm, on the outside": ({ bone, n }) => ARM.test(bone) && n.z < -0.7,
-};
-
 // The hand each target is cut with, where the book says how the edge faces at the end of the swing to it (§10); the chest and
-// the belly share one. The page turns the hand further for the inner face, which is said in library.js.
+// the belly share one. The page turns the hand further for the inner face, which is said in pairs.js.
 const HANDS = { "the head": 0, "the outer face": -90, "the side": -135, "the chest": 45, "the belly": 45 };
 
+const seen = new Set();
 for (const { invitation, timeline, landing } of EXERCISES) {
   test(`at the ${invitation} invitation each cut lands edge first on what it is named for, and no blade goes into a body or through the other blade at any moment`, () => {
     for (const cut of landing) {
-      const target = cut.label.match(/^A lunges: cut to (.+?)(?: \(|$)/)[1];
-      const where = `${invitation}, ${target}`;
-      const blade = bladeOf("A", cut.A);
-      const { edge, deepest } = touch(blade, bodySurface("B", cut.B));
-      const at = { bone: edge.bone, n: { y: edge.n.y, z: -edge.n.z }, up: edge.p.y - cut.B.hipY };
-      assert.ok(LANDS[target](at), `${where}: it lands on ${JSON.stringify(at)}`);
-      assert.ok(edge.signed > -0.1 && edge.signed < 0.6, `${where}: the edge touches it, ${edge.signed.toFixed(2)} cm off`);
-      assert.ok(deepest > -0.1, `${where}: and nothing goes into it (${deepest.toFixed(2)})`);
-      assert.ok(edge.k > 60 && edge.k < 86, `${where}: on the middle of the blade or beyond, ${edge.k} cm out`);
-      assert.ok(blade.edge.dot(edge.n) < -0.8, `${where}: edge first (${blade.edge.dot(edge.n).toFixed(2)})`);
-      if (target in HANDS) assert.equal(cut.A.hand, HANDS[target], `${where}: the hand`);
+      const where = `${invitation}: ${cut.label}`;
+      const target = assertLands(cut, where);
+      if (target in HANDS) assert.equal(cut.A.hand, HANDS[target], `${where}, the hand`);
     }
 
-    // Every 10 ms that anyone moves, no blade goes into the other fencer. The master is still for most of it.
-    let master = null;
-    let body = null;
-    for (let ms = 0; ms <= timeline.duration; ms += 10) {
-      const now = poseAt(timeline, ms);
-      const step = timeline.steps[now.index];
-      if (ms > step.holdStart && ms < step.end) continue;
-      if (!master || !samePose(master, now.B)) [master, body] = [now.B, bodySurface("B", now.B)];
-      const { deepest: cut } = touch(bladeOf("A", now.A), body, 2);
-      assert.ok(cut > -0.1, `${invitation} at ${ms} ms, ${step.label}: A's blade goes ${(-cut).toFixed(2)} cm into B`);
-      const { deepest: back } = touch(bladeOf("B", now.B), bodySurface("A", now.A), 4);
-      assert.ok(back > -0.1, `${invitation} at ${ms} ms, ${step.label}: B's blade goes ${(-back).toFixed(2)} cm into A`);
-    }
-
-    // Every 2 ms, which side of the one blade the other passes, where they cross: it never changes while they do.
-    let before = null;
-    for (let ms = 0; ms <= timeline.duration; ms += 2) {
-      const now = poseAt(timeline, ms);
-      const [a, b] = [bladeOf("A", now.A), bladeOf("B", now.B)];
-      const [p, q] = [a.middle(5), b.middle(5)];
-      const [u, v] = [a.middle(88).sub(p), b.middle(88).sub(q)];
-      const w = p.clone().sub(q);
-      const [uu, uv, vv, uw, vw] = [u.dot(u), u.dot(v), v.dot(v), u.dot(w), v.dot(w)];
-      const [s, r] = [(uv * vw - vv * uw) / (uu * vv - uv * uv), (uu * vw - uv * uw) / (uu * vv - uv * uv)];
-      const crossing = s > 0 && s < 1 && r > 0 && r < 1;
-      const side = Math.sign(u.clone().cross(v).dot(w));
-      if (crossing && before?.crossing) assert.equal(side, before.side, `${invitation} at ${ms} ms: one blade goes through the other`);
-      before = { crossing, side };
-    }
+    assertClear(timeline, `the direct cuts at the ${invitation} invitation`, seen);
   });
 }

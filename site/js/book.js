@@ -66,6 +66,7 @@ const movement = (id, name) => ({ scene: `book-${id}`, ...(name && { name }) });
 const exercise = (invitation) => movement(`direct-cuts-${invitation}`, `At ${invitation}`);
 const motions = (...targets) => ({ motions: targets });
 const INVITATIONS = ["tierce", "seconde", "prime", "quarte", "quinte"];
+const eachBind = (kind, binds = INVITATIONS) => binds.map((bind) => movement(`${kind}-${bind}`, `At ${bind}`));
 const POSITIONS = ["tierce", "seconde", "prime", "quinte", "quarte", "lowTierce", "lowQuarte1", "lowQuarte2", "sixte", "septime"];
 
 export const CHAPTERS = [
@@ -630,6 +631,7 @@ export const CHAPTERS = [
         hungarian: "Tisztelgés",
         pages: "21",
         body: [
+          motions(movement("salute", "The salute"), movement("salute-no-guest", "Without a guest")),
           "Before school fencing begins, the pupil salutes:",
           {
             steps: [
@@ -673,6 +675,7 @@ export const CHAPTERS = [
               ["d) Evading thrust (cavazione in's tempó)", "In §50, not translated yet."],
             ],
           },
+          motions(...eachBind("simple-thrust"), movement("simple-thrust-commands", "With a step")),
           { title: "The simple thrust" },
           "It can be practised against every invitation and from any sabre position. It has three movements:",
           {
@@ -766,6 +769,7 @@ export const CHAPTERS = [
         hungarian: "A kötés",
         pages: "26–27",
         body: [
+          motions(movement("binds-own", "Your own bind"), movement("binds-opponent", "The opponent's bind")),
           "In a bind you push the opponent's sabre, held in the line, out of the line with your own, and your sabre comes into an invitation. That opens some part of the opponent to you. As far as possible, press with the strong of your blade on the weak of the opponent's.",
           "An invitation is made without touching the other blade; a bind is made in contact with it.",
           {
@@ -785,6 +789,7 @@ export const CHAPTERS = [
         hungarian: "Váltószúrás (cavazione)",
         pages: "27",
         body: [
+          motions(...eachBind("disengage-thrust"), movement("disengage-thrust-forward", "With a step forward")),
           "It can be made only from the opponent's bind. The point passes in a spiral to the other side of the opponent's arm while your own arm stretches forward, and you thrust into the opening that is uncovered.",
           "Joined to a step “Forward”, the sabre does not leave the opponent's as you step. Lower your point and push it forward first, without pushing the opponent's sabre out of its place, and only then make the spiral and thrust with a lunge.",
           {
@@ -808,6 +813,7 @@ export const CHAPTERS = [
         hungarian: "Váltóvágás",
         pages: "27–28",
         body: [
+          motions(...eachBind("disengage-cuts")),
           "This too can be made only from the opponent's bind. Go round the opponent's basket with a movement like that of the disengage thrust, and cut in on the opposite side of the blade.",
           {
             table: {
@@ -831,6 +837,7 @@ export const CHAPTERS = [
         hungarian: "Lendített vágás",
         pages: "28",
         body: [
+          motions(...eachBind("swung-cuts")),
           "It is like the direct cut made with a circular swing, but it starts from the opponent's bind. It differs from the disengage cut only in its larger arc.",
           {
             table: {
@@ -854,6 +861,7 @@ export const CHAPTERS = [
         hungarian: "Szögvágás (kupé)",
         pages: "29",
         body: [
+          motions(...eachBind("angle-cuts", ["tierce", "quarte", "seconde", "prime"])),
           "Also from the opponent's bind. Lift the sabre across, above or below the opponent's blade, at an acute angle, and strike down on the opposite side of the opponent's basket. It is the same as the cut with a short swing (§10), except that it starts from a bind.",
           {
             table: {

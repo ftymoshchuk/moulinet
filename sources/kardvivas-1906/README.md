@@ -163,7 +163,11 @@ What the app chose, where the book leaves it open:
 
 ## Exercises made from it
 
-The same practice library has five exercises in pairs, one for each row of the table in §21, the direct cuts at the five invitations (`book-direct-cuts-…` in `site/js/library.js`). `tests/exercises.test.js` holds the cuts, their order and the figure numbers to the table and the captions of the translation, and measures where each cut lands.
+The same practice library has the exercises of Chapter III: the salute, and every table and example of §§20–26, thirty-five scenes.
+
+### The direct cuts, §21
+
+Five exercises in pairs, one for each row of the table in §21, the direct cuts at the five invitations (`book-direct-cuts-…` in `site/js/pairs.js`). `tests/exercises.test.js` holds the cuts, their order and the figure numbers to the table and the captions of the translation, and measures where each cut lands.
 
 | Exercise | Book | Cuts, in the book's order | Photographed |
 |---|---|---|---|
@@ -181,9 +185,35 @@ What the app chose, where the book leaves it open or the model cannot follow it:
 - The cut to the arm at the quarte invitation lands on its outside. The book says only "arm".
 - For the inner face the hand turns a step beyond the 4th position, so that the edge lands flat on the face.
 - After a cut to the belly or the inner face the pupil takes the blade off on the side it came from before coming back, so that it does not drag across the master.
-- The commands "Forward and …" are not made yet.
+- The commands "Forward and …" are made for the thrust (§20) and not for the direct cuts.
 
 The steps cite the figures by number, and the page shows the photographs beside each exercise, as printed. In Figs. 19, 21 and 22 the master stands on the left; on the stage the master is always B, on the right.
+
+### The salute, the thrusts, the binds and the attacks from them, §§18, 20, 22–26
+
+`tests/salute.test.js`, `tests/binds.test.js` and `tests/bindcuts.test.js` hold these to the translation: the six steps of the salute, the tables row by row, the five commands of §20, and what the text says of each movement. They measure where each thrust and cut arrives, that a bind is made with the strong of one blade on the weak of the other, and that no blade goes into a body or a basket or through the other blade.
+
+| Scenes | Book | What they show | Made in |
+|---|---|---|---|
+| The salute (2) | §18, p. 21 | the six steps; the same without steps 4 and 5, when there is no guest | `site/js/salute.js` |
+| Simple thrusts (6) | §20, pp. 21–22 | the thrust at each of the five invitations; the five commands with a step, one after another | `site/js/pairs.js` |
+| Binds (2) | §22, pp. 26–27 | the five binds as your own, and as the opponent's | `site/js/binds.js` |
+| Disengage thrusts (6) | §23, p. 27 | from each of the five binds; joined to a step forward | `site/js/binds.js` |
+| Disengage cuts (5) | §24, pp. 27–28 | from each of the five binds, the 13 cuts of the table | `site/js/binds.js` |
+| Swung cuts (5) | §25, p. 28 | from each of the five binds, the 15 cuts of the table | `site/js/binds.js` |
+| Angle cuts, or coupés (4) | §26, p. 29 | from the tierce, quarte, seconde and prime binds, the ten cuts and the thrust of the table | `site/js/binds.js` |
+
+What the app chose, where the book leaves it open:
+
+- The timing, and the way of the sabre between the places the book names. Those ways were found by measuring, so that the blades and the bodies keep clear of each other.
+- The salute is made in the fencing stance, and the inner swing that ends it is the one to the side, which ends nearest to seconde.
+- "Inside", "outside", "above" and "below" for a thrust are taken from the master's sword arm: the side of it on which the blade goes in. The point goes to the trunk, between the armpit and the hip, but for the thrust above, which goes in over the arm.
+- In the scene of the five commands the master gives ground or follows, so that the lunge reaches each time.
+- Each bind is started from a position on the other side of the line. Which positions a bind can start from is in §27, which is not translated yet.
+- The step forward in §23 is shown at the tierce bind only.
+- The angle cuts at tierce and quarte go back past the body, as the short swings of §10 do. At seconde and prime, and to the arm at quarte, such a swing would go through the master's arm or basket, so the sabre is drawn back a shorter way there.
+- The cuts the translation marks as doubtful are made as they are printed: the outer face at the tierce bind (§§24, 26), and the inner face at quarte, the side at seconde and the belly at prime (§26). The notes of the scenes say so.
+- The "arm" at the prime bind in §25, without a side, is cut from below, as §24 has it there.
 
 ## The chapters on the page
 
@@ -192,6 +222,5 @@ The Book knowledge tab has the book to read, section by section (`site/js/book.j
 ## Suggested next steps
 
 - Translate Chapters IV–V (§§27–35, book pp. 30–46): the blade attacks, which start from the binds of §22, and the parries proper, which §12 B points to (§33, counter-parry).
-- Go on with the exercises in pairs from Chapter III: the thrusts (§20), and the attacks from the binds (§§22–26).
 - Make the parry swings of the auxiliary positions (§12), which are the last of the movements in Chapters I and II not made yet.
 - Derive postures and exercises from the translation by citing sections and figures, for example "Leszák, *Kardvívás* (1906), §11 IV, Fig. 10".
