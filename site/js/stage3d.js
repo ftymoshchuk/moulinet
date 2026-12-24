@@ -403,7 +403,8 @@ function beyondJacket(bodies, garment) {
 /**
  * Sets up the 3D figures on `canvas` and loads their bodies. Resolves to `draw(view)`, which draws the fencers for
  * `view`: { poses: { A, B }, solo, frame: [x, y, w, h] as the stage's viewBox, camera in degrees, ink, whether the pen
- * wavers a little along its lines, and look, how they are dressed: "class" or "book" }; `lost`, true once the browser has taken the drawing away; and
+ * wavers a little along its lines, look, how they are dressed: "class" or "book", and size, [w, h] in pixels of the page,
+ * if it is not the canvas's own }; `lost`, true once the browser has taken the drawing away; and
  * `fencers`, the figures as rig.js makes them.
  */
 export async function createStage3d(canvas) {
@@ -514,12 +515,12 @@ export async function createStage3d(canvas) {
     return out.set(((ndc.x + 1) / 2) * size[0], ((ndc.y + 1) / 2) * size[1]);
   };
 
-  stage.draw = ({ poses, solo, frame, camera: angle, ink = true, look = "class" }) => {
+  stage.draw = ({ poses, solo, frame, camera: angle, ink = true, look = "class", size: shown = [canvas.clientWidth, canvas.clientHeight] }) => {
     if (stage.lost) return;
-    // As many pixels as the canvas has on the page, times the detail.
+    // As many pixels as it takes on the page, times the detail.
     const detail = Math.min(DETAIL[1], Math.max(DETAIL[0], window.devicePixelRatio || 1));
-    const w = Math.max(1, Math.round(canvas.clientWidth * detail));
-    const h = Math.max(1, Math.round(canvas.clientHeight * detail));
+    const w = Math.max(1, Math.round(shown[0] * detail));
+    const h = Math.max(1, Math.round(shown[1] * detail));
     if (w !== size[0] || h !== size[1]) {
       size = [w, h];
       renderer.setPixelRatio(1);

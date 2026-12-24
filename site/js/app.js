@@ -10,7 +10,7 @@
 // Book knowledge has the chapters of its book as well, to read in the stage's place.
 import { MAX_BACKUP, backupName, makeBackup, readBackup } from "./backup.js";
 import { placeNotes } from "./marks.js";
-import { BASE_BLADE, BASE_SECTIONS, FIGURE_NOTE, MARK_PLACES, basePhrase, basesOf, postureScene } from "./bases.js";
+import { BASE_BLADE, BASE_SECTIONS, BOOK_CAMERA, FIGURE_NOTE, MARK_PLACES, basePhrase, basesOf, postureScene } from "./bases.js";
 import { CHAPTERS, FIGURE_DIR, SCENE_FIGURES, sectionNumber, sectionPlace } from "./book.js";
 import { CAMERA_LIMIT, DEFAULT_FRAME, bladePaths, floorPath, frameFrom, frameOf, groundPath, handFrame, planFigure, planFloorPath, planFrame, stickFigure } from "./figure.js";
 import { HANDLES, jointsOf, placeOf, shareOf, solve, stagePoint } from "./handles.js";
@@ -29,7 +29,9 @@ import {
   newPhrase,
   parsePhrase,
   phraseToText,
+  playOn,
   poseAt,
+  readingPace,
   removeStep,
   resolvePose,
   samePose,
@@ -60,7 +62,9 @@ import {
 } from "./postures.js";
 import { PRACTICE_KEY, clearTicks, forgetNote, postureNoteKey, readPractice, sceneNoteKey, setNote, setTick } from "./practice.js";
 import { milestoneLabel, moveTime, pauseTime, recordNote } from "./record.js";
+import { createMotion } from "./motion.js";
 import { STORAGE_KEY, deleteScene, readSaved, referenceUrl, restoreScenes, saveScene, sceneSummary } from "./scenes.js";
+import { makeTurnable, wrapCamera } from "./turn.js";
 
 const SVG_NS = "http://www.w3.org/2000/svg";
 // Four motion ghosts, each this far behind the one before.
@@ -108,6 +112,7 @@ const versionsNoteEl = document.getElementById("versions-note");
 const recordNoteEl = document.getElementById("record-note");
 const stepCountEl = document.getElementById("step-count");
 const stepLabelEl = document.getElementById("step-label");
+const stepLabelRoomEl = document.getElementById("step-label-room");
 const timecodeEl = document.getElementById("timecode");
 const floorEl = document.getElementById("floor");
 const ghostsEl = document.getElementById("ghosts");
@@ -128,6 +133,7 @@ const speedButtons = document.querySelectorAll("[data-speed]");
 const toggleButtons = document.querySelectorAll("[data-toggle]");
 const cameraEl = document.getElementById("camera");
 const cameraValueEl = document.getElementById("camera-value");
+const cameraResetEl = document.getElementById("camera-reset");
 const timelineEl = document.getElementById("timeline");
 const stepsEl = document.getElementById("steps");
 const announcerEl = document.getElementById("announcer");
@@ -174,8 +180,7 @@ const readPlaceEl = document.getElementById("read-place");
 const readTitleEl = document.getElementById("read-title");
 const readHungarianEl = document.getElementById("read-hungarian");
 const readBodyEl = document.getElementById("read-body");
-const readSeeEl = document.getElementById("read-see");
-const readSeeButtonsEl = document.getElementById("read-see-buttons");
+const readVersionsNoteEl = document.getElementById("read-versions-note");
 const readFiguresEl = document.getElementById("read-figures");
 const readPrevButton = document.getElementById("read-prev");
 const readNextButton = document.getElementById("read-next");
@@ -324,7 +329,7 @@ function getStorage() {
 function setSaved(list) {
   saved = list;
   scenes = [
-    ...PRESETS.map(({ id, section, group, phrase }) => ({ key: id, builtin: true, section, group, phrase })),
+    ...PRESETS.map(({ id, section, group, readable, phrase }) => ({ key: id, builtin: true, section, group, readable, phrase })),
     // A saved scene has no section of its own yet, so it stays in the practice library of live knowledge, where it always was.
     ...saved.map(({ id, phrase }) => ({ key: `saved:${id}`, id, builtin: false, section: "live", phrase })),
   ];
@@ -362,7 +367,7 @@ function editingFencer() {
   return state.fencer === "B" && !timeline.solo ? "B" : "A";
 }
 
-// A camera angle held to the camera slider's range, which a pasted phrase is held to as well.
+// A camera angle held to the camera's range, a half turn either way, which a pasted phrase is held to as well.
 function clampCamera(value) {
   return typeof value === "number" && Number.isFinite(value) ? Math.max(-CAMERA_LIMIT, Math.min(CAMERA_LIMIT, value)) : 0;
 }
@@ -1011,11 +1016,20 @@ function update() {
   }
 }
 
+// How the scene on stage is slowed below full speed: a readable one from the library, until its steps' titles can be read;
+// any other, and every scene in the Creator, where times are being set, not at all.
+let paced = { timeline: null, pace: [] };
+function paceNow() {
+  if (state.speed >= 1 || state.mode !== "library" || !scenes.find(({ key }) => key === state.scene)?.readable) return [];
+  if (paced.timeline !== timeline) paced = { timeline, pace: readingPace(timeline) };
+  return paced.pace;
+}
+
 function tick(now) {
   frame = 0;
   if (!state.playing) return;
   if (lastTick !== null) {
-    const time = state.time + Math.min(MAX_FRAME_MS, now - lastTick) * state.speed;
+    const time = playOn(paceNow(), state.time, Math.min(MAX_FRAME_MS, now - lastTick) * state.speed);
     if (time < timeline.duration) {
       state.time = time;
     } else if (state.loop) {
@@ -1342,6 +1356,24 @@ function endDrag(event) {
   if (drag && event.pointerId === drag.pointer) stopDrag();
 }
 
+// ---------- Turning the stage (turn.js) ----------
+
+// The angle the camera goes back to: the one the scene or the posture on stage opens with.
+function homeCamera() {
+  return state.mode === "creator" ? state.baselineCamera : clampCamera(state.phrase?.camera);
+}
+
+// Anywhere but on a dot or a note, which are taken by themselves.
+makeTurnable(frameEl, {
+  camera: () => state.camera,
+  turn(angle) {
+    state.camera = angle;
+    // A scene that plays is drawn at the next frame anyway.
+    if (!state.playing) update();
+  },
+  free: (event) => !drag && !event.target.closest("#handles, #marks"),
+});
+
 // The poses, in groups as the sections of the page keep their base postures: each section's postures are its own poses.
 const poseGroups = SECTIONS.map(({ id, name }) => ({ name, keys: sectionBases[id].map(({ pose }) => pose) }));
 const grouped = new Set(poseGroups.flatMap(({ keys }) => keys));
@@ -1459,6 +1491,14 @@ function renderSceneList() {
   setText(scenesEmptyEl, state.section === "live" ? NOTHING_SAVED : `The scenes you save are in the practice library of ${SECTION_NAMES.live}.`);
   const sources = [...new Set(scenes.map((scene) => sceneText(scene.phrase, "source")).filter(Boolean))].sort();
   sourceListEl.replaceChildren(...sources.map((source) => Object.assign(document.createElement("option"), { value: source })));
+}
+
+// The titles of all the steps, unseen under the one on show, which keep its place as tall as the tallest of them needs.
+let roomFor = null;
+function renderLabelRoom() {
+  if (roomFor === timeline) return;
+  roomFor = timeline;
+  stepLabelRoomEl.replaceChildren(...[...new Set(timeline.steps.map(({ label }) => label))].map((label) => element("span", "", label)));
 }
 
 // The step buttons follow the phrase, so they are rebuilt when its steps change. Each has a drawing of the fencers in the
@@ -1619,6 +1659,11 @@ cameraEl.addEventListener("input", () => {
   update();
 });
 
+cameraResetEl.addEventListener("click", () => {
+  state.camera = homeCamera();
+  update();
+});
+
 timelineEl.addEventListener("input", () => {
   Object.assign(state, { time: Number(timelineEl.value), playing: false, pin: null });
   update();
@@ -1697,6 +1742,8 @@ window.addEventListener("storage", (event) => {
   if (postures) {
     useVersions(readVersions(getStorage()));
     usePhrase(state.phrase);
+    // The motions in the chapters are in the postures too.
+    if (partShown) leaveChapter();
     if (!scenesToo) return update();
   }
   setSaved(readSaved(getStorage()));
@@ -1793,11 +1840,10 @@ function wholeFrame() {
 // left with his chest toward you, as the book's fencer does in its photographs.
 const SCENE_SIDE = 180;
 const POSTURE_SIDE = 0;
-// The camera angle for a scene in the Creator that looks from where the postures' camera slider, at `postureCamera`, looks from.
-// A scene's own is counted from the side the scenes are looked at from, and is held to the slider's range, so past either end is
-// the same view from the other way round.
+// The camera angle for a scene in the Creator that looks from where the postures' camera, at `postureCamera`, looks from. A
+// scene's own is counted from the side the scenes are looked at from.
 function sceneCamera(postureCamera) {
-  return ((((postureCamera + POSTURE_SIDE - SCENE_SIDE + 180) % 360) + 360) % 360) - 180;
+  return wrapCamera(postureCamera + POSTURE_SIDE - SCENE_SIDE);
 }
 function sideOf() {
   return state.mode === "base" ? POSTURE_SIDE : SCENE_SIDE;
@@ -1994,8 +2040,8 @@ function renderFigures(index) {
 
 // ---------- The chapters ----------
 //
-// The book, one part at a time: what it says (book.js says what a part is made of), its pictures, and what of it can be
-// seen on the stage.
+// The book, one part at a time: what it says (book.js says what a part is made of), with what of it can be seen in motion
+// (motion.js) and its pictures beside the words.
 
 // The parts of the open section's book, a button each under its chapter.
 let chapterButtons = [];
@@ -2079,34 +2125,121 @@ function bookBlock(block) {
   return list;
 }
 
+// The motions of the part that is open.
+let motions = [];
+const motionSettings = {
+  get speed() {
+    return state.speed;
+  },
+  set speed(speed) {
+    state.speed = speed;
+  },
+  get trail() {
+    return state.trail;
+  },
+  get ink() {
+    return state.ink;
+  },
+};
+
+// The 3D figures for a motion: drawn where the stage's are, which is not on show meanwhile, and copied to its own canvas.
+function drawMotionFencers(canvas, view) {
+  if (!showing3d()) return performance.now() < waitFor3d ? "waiting" : "none";
+  const [width, height] = [canvas.parentElement.clientWidth, canvas.parentElement.clientHeight];
+  if (!width || !height) return "waiting";
+  stage3d.draw({ ...view, look: "book", size: [width, height] });
+  if (canvas.width !== canvas3dEl.width || canvas.height !== canvas3dEl.height) Object.assign(canvas, { width: canvas3dEl.width, height: canvas3dEl.height });
+  const page = canvas.getContext("2d");
+  page.clearRect(0, 0, canvas.width, canvas.height);
+  page.drawImage(canvas3dEl, 0, 0);
+  return "drawn";
+}
+
+// What a motion shows, looked at as it is on the stage: a posture, by itself, or a scene of the practice library.
+function motionChoice({ pose, scene, name }) {
+  if (pose) {
+    const title = POSE_NAMES[pose];
+    return { name: title, title, phrase: postureScene(pose, BOOK_CAMERA), side: POSTURE_SIDE, blade: BASE_BLADE, target: { pose } };
+  }
+  const { phrase, readable } = scenes.find(({ key }) => key === scene);
+  return { name, title: sceneName(phrase), phrase, readable, side: SCENE_SIDE, target: { scene } };
+}
+
+function createBookMotion(targets) {
+  const motion = createMotion(targets.map(motionChoice), {
+    settings: motionSettings,
+    drawFencers: drawMotionFencers,
+    open: openFromBook,
+    changed: () => motions.forEach((other) => other.draw()),
+  });
+  motions.push(motion);
+  return motion.el;
+}
+
+// A part's words in passages, each with what stands beside it: a motion, or the part's pictures, which go with its motion if
+// it has one and with its first passage if not. On a narrow page they come among the words: a motion straight after the
+// heading or the first lines of its passage, but after them all where pictures come with it.
+function bookPassages(part) {
+  const passages = [];
+  for (const block of part.body) {
+    if (block.motions) passages.push({ motions: block.motions, blocks: [] });
+    else if (passages.length) passages.at(-1).blocks.push(block);
+    else passages.push({ blocks: [block] });
+  }
+  const pictured = part.figures && (passages.find((passage) => passage.motions) ?? passages[0]);
+  return passages.map((passage) => {
+    const el = element("div", "passage");
+    const blocks = passage.blocks.map(bookBlock);
+    el.append(...blocks);
+    // On a wide page each block has a row, and what stands beside them has them all (`.passage` in styles.css).
+    el.style.setProperty("--blocks", blocks.length);
+    if (!passage.motions && passage !== pictured) return el;
+    const side = element("div", "passage__side");
+    if (passage.motions) side.append(createBookMotion(passage.motions));
+    if (passage === pictured) {
+      side.append(readFiguresEl);
+      el.append(side);
+    } else {
+      side.classList.add("passage__side--follows");
+      blocks[0].after(side);
+    }
+    return el;
+  });
+}
+
+// The motions stop and go as the chapters leave the stage's place.
+function leaveChapter() {
+  for (const motion of motions) motion.stop();
+  motions = [];
+  partShown = "";
+}
+
 function renderChapter() {
   renderChapterList();
   const parts = partsOf(state.section);
   const index = Math.max(0, parts.findIndex(({ id }) => id === state.read));
   const part = parts[index];
   for (const { id, button } of chapterButtons) setPressed(button, id === part.id);
-  if (partShown === part.id) return;
+  // As when the 3D figures have loaded.
+  if (partShown === part.id) return motions.forEach((motion) => motion.draw());
+  leaveChapter();
   partShown = part.id;
   setText(readPlaceEl, sectionPlace(part));
   setText(readTitleEl, part.title);
   setText(readHungarianEl, part.hungarian);
-  readBodyEl.replaceChildren(...part.body.map(bookBlock));
   const figures = part.figures ?? [];
   readFiguresEl.replaceChildren(...figures.map(figureCard));
   readFiguresEl.classList.toggle("hidden", figures.length === 0);
   // Many small pictures stand two by two.
   readFiguresEl.classList.toggle("book-figures--many", figures.length > 6);
-  const see = part.see ?? [];
-  readSeeEl.classList.toggle("hidden", see.length === 0);
-  readSeeButtonsEl.replaceChildren(
-    ...see.map((target) => {
-      const scene = scenes.find(({ key }) => key === target.scene);
-      const button = element("button", "outline-button", target.pose ? POSE_NAMES[target.pose] : sceneName(scene.phrase));
-      button.type = "button";
-      button.addEventListener("click", () => openFromBook(target));
-      return button;
-    }),
-  );
+  const passages = bookPassages(part);
+  readBodyEl.replaceChildren(...passages, ...(figures.length ? [] : [readFiguresEl]));
+  readBodyEl.classList.toggle("reading--beside", figures.length > 0 || motions.length > 0);
+  // They are drawn at the size they have, now that they are on the page.
+  for (const motion of motions) motion.draw();
+  const have = motions.length ? versionedPostures() : [];
+  readVersionsNoteEl.classList.toggle("hidden", have.length === 0);
+  if (have.length) setText(readVersionsNoteEl, versionsNote(have));
   const [before, after] = [parts[index - 1], parts[index + 1]];
   readPrevButton.classList.toggle("hidden", !before);
   readNextButton.classList.toggle("hidden", !after);
@@ -2175,11 +2308,12 @@ function renderVersionsNote() {
   const show = state.mode !== "base" && have.length > 0;
   versionsNoteEl.classList.toggle("hidden", !show);
   if (!show) return;
+  setText(versionsNoteEl, versionsNote(have));
+}
+
+function versionsNote(have) {
   const one = have.length === 1;
-  setText(
-    versionsNoteEl,
-    `Your own ${one ? "version" : "versions"} of ${andList.format(have.map(postureName))} ${one ? "is" : "are"} in use here, not the built-in ${one ? "one" : "ones"}. ${one ? "It is" : "They are"} on this device only. To go back to the built-in ${one ? "one" : "ones"}, use Edit this posture, in the base postures.`,
-  );
+  return `Your own ${one ? "version" : "versions"} of ${andList.format(have.map(postureName))} ${one ? "is" : "are"} in use here, not the built-in ${one ? "one" : "ones"}. ${one ? "It is" : "They are"} on this device only. To go back to the built-in ${one ? "one" : "ones"}, use Edit this posture, in the base postures.`;
 }
 
 // While recording, in the Creator: what to do, and how many milestones there are, or why nothing can be recorded now.
@@ -2518,13 +2652,18 @@ function render() {
     renderChapter();
     return keepFocus();
   }
+  if (partShown) leaveChapter();
   renderVersionsNote();
   renderRecordNote();
   if (state.mode === "base") followPosture(sectionBases[state.section][index]);
   drawStage(shown);
   setText(stepCountEl, `${twoDigits(index + 1)} / ${twoDigits(steps.length)}`);
   setText(stepLabelEl, step.label);
-  setText(timecodeEl, `${seconds(time)} / ${seconds(timeline.duration)} s`);
+  renderLabelRoom();
+  const length = `${seconds(timeline.duration)} s`;
+  setText(timecodeEl, `${seconds(time)} / ${length}`);
+  // As wide for the first second as for the last, so that what stands beside it stays where it is.
+  timecodeEl.style.minWidth = `${2 * length.length + 1}ch`;
 
   setAttr(playButton, "aria-label", state.playing ? "Pause" : "Play");
   pauseIconEl.classList.toggle("hidden", !state.playing);
@@ -2534,6 +2673,7 @@ function render() {
   setValue(cameraEl, state.camera);
   setText(cameraValueEl, `${state.camera}°`);
   setAttr(cameraEl, "aria-valuetext", `${state.camera}°`);
+  setDisabled(cameraResetEl, state.camera === homeCamera(), cameraEl);
   // The maximum first, or the browser would clamp the new value to the old one.
   setAttr(timelineEl, "max", Math.round(timeline.duration));
   setValue(timelineEl, Math.round(time));

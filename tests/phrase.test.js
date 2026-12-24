@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 
+import { AIR_CUTS } from "../site/js/aircuts.js";
 import { HAND_POSITIONS, JOINTS, POSES, PRESETS } from "../site/js/library.js";
 import { MOVEMENTS } from "../site/js/movements.js";
 import {
@@ -19,7 +20,9 @@ import {
   newPhrase,
   parsePhrase,
   phraseToText,
+  playOn,
   poseAt,
+  readingPace,
   removeStep,
   resolvePose,
   samePose,
@@ -97,6 +100,22 @@ test("the built-in phrases have the lengths the page reports", () => {
     [10, 3780],
     [32, 14060],
     [15, 12840],
+    [57, 19680],
+    [32, 11610],
+    [49, 16990],
+    [28, 9500],
+    [67, 21680],
+    [19, 6600],
+    [17, 6060],
+    [42, 16150],
+    [49, 16990],
+    [28, 9500],
+    [55, 19770],
+    [49, 20310],
+    [43, 13220],
+    [44, 13430],
+    [47, 16750],
+    [38, 13980],
     [26, 11690],
     [20, 9590],
     [25, 10090],
@@ -115,6 +134,8 @@ test("each built-in scene says where it is from: live learning and which class, 
       ...["§10, p. 5", "§10, pp. 5–6", "§10, pp. 6–7"],
       ...[...Array(5).fill("§12, p. 12"), "§12, p. 13", "§12, p. 13"],
       ...["§14, p. 15", "§14, pp. 15–16", "§14, p. 16", "§14, p. 16", "§14, p. 16"],
+      ...["p. 17", "p. 17", "pp. 17–18", "p. 18", "p. 18"].flatMap((pages) => Array(2).fill(`§15, ${pages}`)),
+      ...["§16, p. 19", "§16, p. 18", ...Array(4).fill("§16, p. 19")],
       ...["§21, p. 23", "§21, pp. 23–24", "§21, p. 24", "§21, p. 25", "§21, pp. 25–26"],
     ].map((where) => `Leszák Károly, Kardvívás (1906), ${where}`),
   ]);
@@ -131,9 +152,9 @@ test("every built-in scene can be opened and saved in the Creator: its texts fit
   }
 });
 
-test("the built-in phrases, and the retired ones kept as test data, use only library poses, and only the moulinets and the book's movements are solo", () => {
+test("the built-in phrases, and the retired ones kept as test data, use only library poses, and only the moulinets and the book's movements and air cuts are solo", () => {
   const moulinets = ["Moulinet to the head", "Internal moulinet, the hand pushed forward to finish the cut on the head"];
-  const movements = MOVEMENTS.map(({ phrase }) => phrase.name);
+  const movements = [...MOVEMENTS, ...AIR_CUTS].map(({ phrase }) => phrase.name);
   for (const { phrase } of LIBRARY) {
     const timeline = buildTimeline(phrase);
     assert.deepEqual(timeline.unknown, [], phrase.name);
@@ -271,6 +292,35 @@ test("a step with no hold is passed through: the body runs on through it, and co
     const step = scene.steps.find((s) => s.label === label);
     assert.ok(speedAt(scene, step.holdStart, "A", hips) > 0.02, `${label}: the hips go on through it`);
   }
+});
+
+test("at a slow speed a scene can be slowed until each step's title can be read: a movement as one, and a step that is long enough not at all", () => {
+  const arm = (value) => ({ pose: "tierce", adj: { arm: value } });
+  // Two letters take 390 ms to read, which at half speed is 195 ms of the scene's own time; twenty-two take 1290, which is 645.
+  const [short, long] = ["AB", "A title of 22 letters."];
+  const scene = buildTimeline({
+    steps: [
+      { label: short, hold: 400, A: arm(0) },
+      { label: short, ms: 100, A: arm(30) },
+      { label: long, ms: 215, A: arm(60) },
+      { label: short, ms: 100, hold: 50, A: arm(90) },
+      { label: long, ms: 300, hold: 69, A: arm(0) },
+    ],
+  });
+  const pace = readingPace(scene);
+  assert.deepEqual(pace.map(({ until }) => until), [0, 400, 815, 865, 1165, 1234], "a movement through its steps is one stretch, and so is each stop");
+  near(pace[1].slower, 1, 1e-9, "a step that is long enough");
+  near(pace[2].slower, 3, 1e-9, "the movement, as much as its shortest step needs, 645 ms in 215");
+  near(pace[3].slower, 1, 1e-9, "the stop it ends in, which is on show for long enough as it moves in");
+  near(pace[4].slower, 645 / 369, 1e-9, "a move and its stop alike");
+  near(pace[5].slower, 645 / 369, 1e-9);
+  // Played at that pace, the time each step is on show at half speed is at least what its title takes to read.
+  near(playOn(pace, 0, 400), 400, 1e-9);
+  near(playOn(pace, 400, 300), 500, 1e-9, "the first step passed through is on show for 300");
+  near(playOn(pace, 350, 350), 500, 1e-9, "and a frame that crosses into it is slowed only from there");
+  near(playOn(pace, 1200, 10_000), 1234 + 10_000 - 34 * (645 / 369), 1e-9, "past the end it runs on, for the loop to take up");
+  assert.equal(playOn([], 350, 350), 700, "with no pace it plays as it is");
+  assert.deepEqual(readingPace(buildTimeline({ steps: [] })).filter(({ slower }) => !Number.isFinite(slower)), [], "an empty scene");
 });
 
 test("a joint that turns back at a step it passes through stops there, and nothing goes past the steps either side of a move", () => {
