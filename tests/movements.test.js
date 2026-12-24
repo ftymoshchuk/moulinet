@@ -36,7 +36,7 @@ function within(value, low, high, message) {
   assert.ok(value >= low && value <= high, `${message}: ${value.toFixed(1)} is not from ${low} to ${high}`);
 }
 
-test("the movements come first, then the air cuts and the pair exercises, in the book's order and under a heading for each kind, and one fencer makes them", () => {
+test("the movements come first, then the air cuts, the salute and the pair exercises, in the book's order and under a heading for each kind, and one fencer makes them", () => {
   const book = PRESETS.filter(({ section }) => section === "book");
   assert.deepEqual(book.slice(0, MOVEMENTS.length), MOVEMENTS);
   assert.deepEqual(book.map(({ id }) => id.replace("book-", "")), [
@@ -46,11 +46,18 @@ test("the movements come first, then the air cuts and the pair exercises, in the
     ...["steps", "lunges", "jumps", "footwork-combined", "knees-and-lean"],
     ...POSITIONS.flatMap((from) => [`air-cuts-${from}-circular`, `air-cuts-${from}-short`]),
     ...["seconde", "simple", "counter-1", "counter-2", "half-counter", "with-a-step"].map((name) => `parry-cuts-${name}`),
+    ...["salute", "salute-no-guest"],
+    ...[...POSITIONS, "commands"].map((name) => `simple-thrust-${name}`),
     ...POSITIONS.map((invitation) => `direct-cuts-${invitation}`),
+    ...["binds-own", "binds-opponent"],
+    ...[...POSITIONS, "forward"].map((name) => `disengage-thrust-${name}`),
+    ...["disengage-cuts", "swung-cuts"].flatMap((cuts) => POSITIONS.map((bind) => `${cuts}-${bind}`)),
+    ...["tierce", "quarte", "seconde", "prime"].map((bind) => `angle-cuts-${bind}`),
   ]);
+  const PAIRS = ["simple thrusts", "direct cuts", "binds", "disengage thrusts", "disengage cuts", "swung cuts", "angle cuts (coupé)"];
   // Each group is one run in the list, so that its heading stands over all of it.
   const runs = book.map(({ group }) => group).filter((group, i, all) => group !== all[i - 1]);
-  assert.deepEqual(runs, ["Sabre swings", "Parry swings", "Foot and body movements", "Air cuts", "Parry swings with cuts", "Pair exercises"]);
+  assert.deepEqual(runs, ["Sabre swings", "Parry swings", "Foot and body movements", "Air cuts", "Parry swings with cuts", "The salute", ...PAIRS.map((kind) => `Pair exercises: ${kind}`)]);
   for (const { id, phrase } of MOVEMENTS) assert.equal(buildTimeline(phrase).solo, true, id);
   // The swings are made in the basic stance, and all the rest in the fencing stance, on two feet that stand still unless it is
   // the feet that are practised.

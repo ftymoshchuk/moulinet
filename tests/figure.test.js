@@ -3,9 +3,11 @@ import { test } from "node:test";
 
 import { AIR_CUTS } from "../site/js/aircuts.js";
 import { BASE_BLADE, basePhrase } from "../site/js/bases.js";
+import { BOUND_EXERCISES } from "../site/js/binds.js";
 import { CAMERA_LIMIT, DEFAULT_FRAME, PIVOT, SHOE, bladePaths, bladeTip, floorPath, footDirections, frameFrom, frameOf, gripFrame, groundPath, handFrame, knee, knee3, kneeBehind, lightsFor, planFigure, planFloorPath, planFrame, projector, skeleton, stickFigure, topProjector } from "../site/js/figure.js";
 import { POSES, PRESETS } from "../site/js/library.js";
 import { buildTimeline, poseAt, resolvePose } from "../site/js/phrase.js";
+import { SALUTES } from "../site/js/salute.js";
 import { boxOf, readPath } from "./path-data.js";
 import { RETIRED } from "./retired-scenes.js";
 
@@ -806,9 +808,9 @@ test("no scene bends a sword wrist further than a wrist goes, nor passes a blade
     return (Math.acos(fore.reduce((sum, v, i) => sum + v * blade[i], 0) / Math.hypot(...fore)) * 180) / Math.PI;
   };
   // Side on, the closest the blade comes to the middle of the head. The book's swings, its circles and its air cuts go round
-  // the head and the body and not only past them, so side on they cross it: movements.test.js and aircuts.test.js hold those
-  // to the body itself.
-  const ROUND = ["book-inner-swings", "book-outer-swings", "book-short-swings", "book-counter-parry-swings", ...AIR_CUTS.map(({ id }) => id)];
+  // the head and the body and not only past them, and so do the salute and the cuts with a swing from the bind, so side on they
+  // cross it: movements.test.js, aircuts.test.js, salute.test.js and bindcuts.test.js hold those to the body itself.
+  const ROUND = ["book-inner-swings", "book-outer-swings", "book-short-swings", "book-counter-parry-swings", ...[...AIR_CUTS, ...SALUTES, ...BOUND_EXERCISES.filter(({ id }) => /-(swung|angle)-cuts-/.test(id))].map(({ id }) => id)];
   const round = new Set(PRESETS.filter(({ id }) => ROUND.includes(id)).map(({ phrase }) => phrase));
   assert.equal(round.size, ROUND.length);
   const clear = (pose) => {

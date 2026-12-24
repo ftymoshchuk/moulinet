@@ -32,6 +32,7 @@ import {
   setSolo,
   setStepField,
 } from "../site/js/phrase.js";
+import { SALUTES } from "../site/js/salute.js";
 import { RETIRED } from "./retired-scenes.js";
 
 // The scenes the library lists, and the ones it no longer does, which the tests keep for the longer runs of poses.
@@ -116,11 +117,41 @@ test("the built-in phrases have the lengths the page reports", () => {
     [44, 13430],
     [47, 16750],
     [38, 13980],
+    [17, 9590],
+    [12, 6360],
+    [8, 4920],
+    [8, 4920],
+    [10, 5040],
+    [8, 4920],
+    [8, 4920],
+    [41, 22250],
     [26, 11690],
     [20, 9590],
     [25, 10090],
     [17, 7870],
     [22, 9840],
+    [31, 13200],
+    [31, 13200],
+    [12, 4990],
+    [12, 4990],
+    [12, 4990],
+    [12, 4990],
+    [12, 4990],
+    [15, 6350],
+    [46, 18400],
+    [32, 13530],
+    [23, 9350],
+    [23, 9360],
+    [23, 9340],
+    [59, 20740],
+    [41, 15090],
+    [43, 15190],
+    [16, 5600],
+    [56, 20140],
+    [40, 15040],
+    [53, 19860],
+    [25, 9810],
+    [25, 9740],
   ]);
 });
 
@@ -136,7 +167,11 @@ test("each built-in scene says where it is from: live learning and which class, 
       ...["§14, p. 15", "§14, pp. 15–16", "§14, p. 16", "§14, p. 16", "§14, p. 16"],
       ...["p. 17", "p. 17", "pp. 17–18", "p. 18", "p. 18"].flatMap((pages) => Array(2).fill(`§15, ${pages}`)),
       ...["§16, p. 19", "§16, p. 18", ...Array(4).fill("§16, p. 19")],
+      ...["§18, p. 21", "§18, p. 21"],
+      ...[...Array(5).fill("§20, pp. 21–22"), "§20, p. 22"],
       ...["§21, p. 23", "§21, pp. 23–24", "§21, p. 24", "§21, p. 25", "§21, pp. 25–26"],
+      ...["§22, pp. 26–27", "§22, pp. 26–27"],
+      ...[...Array(6).fill("§23, p. 27"), ...Array(5).fill("§24, pp. 27–28"), ...Array(5).fill("§25, p. 28"), ...Array(4).fill("§26, p. 29")],
     ].map((where) => `Leszák Károly, Kardvívás (1906), ${where}`),
   ]);
 });
@@ -152,9 +187,9 @@ test("every built-in scene can be opened and saved in the Creator: its texts fit
   }
 });
 
-test("the built-in phrases, and the retired ones kept as test data, use only library poses, and only the moulinets and the book's movements and air cuts are solo", () => {
+test("the built-in phrases, and the retired ones kept as test data, use only library poses, and only the moulinets and the book's movements, air cuts and salute are solo", () => {
   const moulinets = ["Moulinet to the head", "Internal moulinet, the hand pushed forward to finish the cut on the head"];
-  const movements = [...MOVEMENTS, ...AIR_CUTS].map(({ phrase }) => phrase.name);
+  const movements = [...MOVEMENTS, ...AIR_CUTS, ...SALUTES].map(({ phrase }) => phrase.name);
   for (const { phrase } of LIBRARY) {
     const timeline = buildTimeline(phrase);
     assert.deepEqual(timeline.unknown, [], phrase.name);

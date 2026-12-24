@@ -1,7 +1,7 @@
 // The air cuts of Leszák Károly's Kardvívás (1906), and the parry swings that go before them, as solo scenes for the practice
 // library: §15 and §16 of the translation in sources/kardvivas-1906. An air cut is one of the sabre swings (§10, in
 // movements.js), started from a sabre position and made with a lunge at an opponent who is not there. Here too is where each
-// cut lands, which the pair exercises in library.js share.
+// cut lands, which the pair exercises (pairs.js) share.
 //
 // The book lists which cuts are made from which position, and with which swing. It says that they are "identical with the
 // sabre swings described above", and gives no times; the times here are this page's own.
@@ -31,7 +31,7 @@ const TARGETS = { head: "head", side: "side", outerFace: "outer-face", innerFace
 // again; the foot leaves as it does, so that the cut lands with the lunge.
 //
 // The book gives the belly no swing of its own in §10: here it is the one to the chest, coming round lower.
-const CIRCULAR = {
+export const CIRCULAR = {
   inner: {
     head: [
       ["The point sinks", 240, { arm: -35, armYaw: -4, fore: -13, foreYaw: 84, blade: -63, yaw: 42, hand: -113 }],
@@ -90,7 +90,7 @@ const CIRCULAR = {
 // describes the ones to the head, the side and the outer face (§10). From quarte it also lists short swings to the inner face,
 // the chest and the belly (§15 IV), and does not describe them: here they go back past the right temple and come forward from
 // there, since those cuts land from the right.
-const SHORT = {
+export const SHORT = {
   head: {
     on: [
       ["The elbow rises and the forearm bends back", 240, { arm: 10, armYaw: -4, fore: 58, foreYaw: -3, blade: 89, yaw: -7, hand: -14 }],
@@ -140,7 +140,7 @@ const SHORT = {
 // The shoulders give with the arm, as in the sabre swings of movements.js; `SHOULDERS` is how far they are turned in the
 // stance.
 const SHOULDERS = 58;
-const givingWith = ({ armYaw = 0, foreYaw = 0 }) => Math.round(Math.min(10, Math.max(-10, 0.4 * armYaw + 0.15 * foreYaw)));
+export const givingWith = ({ armYaw = 0, foreYaw = 0 }) => Math.round(Math.min(10, Math.max(-10, 0.4 * armYaw + 0.15 * foreYaw)));
 const inStance = (x, adj) => ({ pose: "tierce", x, adj });
 
 /** The passing steps of a swing at a target, from wherever the sabre is, and the cut it ends in. */

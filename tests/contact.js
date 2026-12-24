@@ -1,12 +1,14 @@
 // Where a blade touches a body: the two bodies as the page bakes them, skinned for a pose as it draws them, and the blades as
 // it draws those, all on the piste, so that a test can say where a cut lands, with the edge or not, and whether a blade goes
 // into anything on the way.
+import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { gunzipSync } from "node:zlib";
 
 import { Vector3 } from "../site/vendor/three.module.min.js";
 import { readBodies } from "../site/js/bodies.js";
 import { gripFrame, skeleton } from "../site/js/figure.js";
+import { poseAt, samePose } from "../site/js/phrase.js";
 import { bladeSection, createFigure, poseRig } from "../site/js/rig.js";
 
 export const bufferOf = (bytes) => bytes.buffer.slice(bytes.byteOffset, bytes.byteOffset + bytes.byteLength);
@@ -110,4 +112,109 @@ export function touch(blade, points, step = 1) {
     if (line === "edge" && (!edge || nd < edge.nd)) edge = { nd, k, signed, p: near.p, n: near.n, bone: near.bone, glove: near.glove };
   }
   return { edge, deepest };
+}
+
+/** How far a place is outside the bell of a sabre, negative inside it: the shallow dome over the fist, as rig.js draws it. */
+export function outsideBell(blade, place) {
+  const along = blade.middle(1).sub(blade.middle(0));
+  const from = place.clone().sub(blade.middle(0));
+  const [x, y, z] = [from.dot(along) + 3.8, from.dot(blade.edge) - 1.6, from.dot(along.clone().cross(blade.edge)) / 0.85];
+  // In front of the rim it is a ball; behind it there is only the rim, and the hand.
+  return x > 0 ? Math.hypot(x, y, z) - 6.9 : Math.max(-x, Math.hypot(y, z) - 6.9, 0.5);
+}
+
+/**
+ * Where two blades pass each other, each taken as its middle line and that line made longer both ways: how far out along each
+ * they are nearest (`a` and `b`, in cm from the hand), on which side of the one the other is, how far apart the blades
+ * themselves are, and whether they cross, seen from where the lines are nearest.
+ */
+export function crossing(first, second) {
+  const [p, q] = [first.middle(0), second.middle(0)];
+  const [u, v] = [first.middle(1).sub(p), second.middle(1).sub(q)];
+  const w = p.clone().sub(q);
+  const [uv, uw, vw] = [u.dot(v), u.dot(w), v.dot(w)];
+  const across = Math.max(1e-9, 1 - uv * uv);
+  const [a, b] = [(uv * vw - uw) / across, (vw - uv * uw) / across];
+  const on = (k) => Math.max(0, Math.min(88, k));
+  const near = on(uv * on(a) + vw);
+  return { a, b, side: Math.sign(u.clone().cross(v).dot(w)), apart: first.middle(on(uv * near - uw)).distanceTo(second.middle(near)), cross: a > 5 && a < 88 && b > 5 && b < 88 };
+}
+
+// Whether a blade comes anywhere near a body, by the lines of its skeleton: most of the time it does not, and then the body
+// need not be skinned.
+function comesNear(blade, who, p) {
+  const J = skeleton(p);
+  const at = ([x, y, z = 0]) => new Vector3(p.x + DIR[who] * x, y, DIR[who] * z);
+  const joints = [J.hip, J.nk, J.hd, J.sh, J.el, J.hn, J.rs, J.re, J.rh].map(at);
+  const middles = [[0, 1], [3, 4], [4, 5], [6, 7], [7, 8]].map(([i, j]) => joints[i].clone().lerp(joints[j], 0.5));
+  const from = blade.middle(0);
+  const along = blade.middle(1).sub(from);
+  return [...joints, ...middles].some((q) => q.distanceTo(blade.middle(Math.max(0, Math.min(88, along.dot(q.clone().sub(from)))))) < 32);
+}
+
+/**
+ * That in a scene for two no blade goes into the other fencer or the other's basket, and no blade through the other blade, at
+ * any moment that anyone moves. A move that is made again just as it was is looked at once: `seen` keeps those of every scene
+ * it is given for.
+ */
+export function assertClear(timeline, where, seen = new Set()) {
+  const { steps } = timeline;
+  const still = {};
+  const bodyOf = (who, p) => {
+    if (!still[who] || !samePose(still[who].p, p)) still[who] = { p, body: bodySurface(who, p) };
+    return still[who].body;
+  };
+  for (const [i, step] of steps.entries()) {
+    // What a move looks like depends on the steps before and after it where it runs on through them.
+    const move = JSON.stringify(steps.slice(Math.max(0, i - 2), i + 2).map(({ A, B, start, holdStart, end, ease, through }) => [A, B, holdStart - start, end - holdStart, ease, through]));
+    if (i === 0 || seen.has(move)) continue;
+    seen.add(move);
+    let before = null;
+    for (let ms = step.start; ms <= step.holdStart; ms += 2) {
+      const now = poseAt(timeline, ms);
+      const blades = { A: bladeOf("A", now.A), B: bladeOf("B", now.B) };
+      const at = `${where} at ${ms} ms, ${step.label}`;
+      const passing = crossing(blades.A, blades.B);
+      if (passing.cross && before?.cross) assert.equal(passing.side, before.side, `${at}: one blade goes through the other`);
+      before = passing;
+      if ((ms - step.start) % 10 && ms + 2 <= step.holdStart) continue;
+      for (const [who, other] of [["A", "B"], ["B", "A"]]) {
+        for (let k = 88; k > 24; k -= 4) assert.ok(outsideBell(blades[other], blades[who].middle(k)) > 0, `${at}: ${who}'s blade is in ${other}'s basket`);
+        if (!comesNear(blades[who], other, now[other])) continue;
+        const { deepest } = touch(blades[who], bodyOf(other, now[other]), 2);
+        assert.ok(deepest > -0.1, `${at}: ${who}'s blade goes ${(-deepest).toFixed(2)} cm into ${other}`);
+      }
+    }
+  }
+}
+
+// Where on the master each cut must land: the part of the body, and the side of it. `n` is the way the surface faces in the
+// master's own frame, forward, up and toward the chest side, which is the inside; `up` is how far the place is above the hips.
+const ARM = /^(upperarm|lowerarm)\d+\.L$/;
+const TRUNK = /^(spine|clavicle|root)/;
+const LANDS = {
+  "the head": ({ bone, n }) => bone === "head" && n.y > 0.45,
+  "the outer face": ({ bone, n }) => bone === "head" && n.z < -0.5,
+  "the inner face": ({ bone, n }) => bone === "head" && n.z > 0.5,
+  "the chest": ({ bone, n, up }) => TRUNK.test(bone) && n.z > 0.35 && up > 30,
+  "the belly": ({ bone, n, up }) => TRUNK.test(bone) && n.z > 0.35 && up > 5 && up < 27,
+  "the side": ({ bone, n, up }) => TRUNK.test(bone) && n.z < -0.35 && up > 5 && up < 35,
+  "the arm, from above": ({ bone, n }) => ARM.test(bone) && n.y > 0.7,
+  "the arm, from below": ({ bone, n }) => ARM.test(bone) && n.y < -0.7,
+  "the arm, on the inside": ({ bone, n }) => ARM.test(bone) && n.z > 0.7,
+  "the arm, on the outside": ({ bone, n }) => ARM.test(bone) && n.z < -0.7,
+};
+
+/** That a cut, at the end of its lunge, lands edge first on what its step names, with the outer part of the blade and without going in; the name of the target is returned. */
+export function assertLands(cut, where) {
+  const target = cut.label.match(/^A lunges: cut to (.+?)(?: \(|$)/)[1];
+  const blade = bladeOf("A", cut.A);
+  const { edge, deepest } = touch(blade, bodySurface("B", cut.B));
+  const at = { bone: edge.bone, n: { y: edge.n.y, z: -edge.n.z }, up: edge.p.y - cut.B.hipY };
+  assert.ok(LANDS[target](at), `${where}: it lands on ${JSON.stringify(at)}`);
+  assert.ok(edge.signed > -0.1 && edge.signed < 0.6, `${where}: the edge touches it, ${edge.signed.toFixed(2)} cm off`);
+  assert.ok(deepest > -0.1, `${where}: and nothing goes into it (${deepest.toFixed(2)})`);
+  assert.ok(edge.k > 60 && edge.k < 86, `${where}: on the middle of the blade or beyond, ${edge.k} cm out`);
+  assert.ok(blade.edge.dot(edge.n) < -0.8, `${where}: edge first (${blade.edge.dot(edge.n).toFixed(2)})`);
+  return target;
 }

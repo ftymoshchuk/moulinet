@@ -133,7 +133,7 @@ chapters, §§1–26. The list on the left has every section under its chapter; 
 section you pick takes the place of the stage, with the book's pictures of it
 beside the words, all twenty-three figures in all, and what the page has of it in
 motion: the swings beside the words that teach them, the positions, the footwork, the
-air cuts and the direct cuts in pairs. Each is a small stage of its own. **Play**, or a
+air cuts, the salute and every exercise in pairs. Each is a small stage of its own. **Play**, or a
 press on the picture, plays it round and round, with the name of each step under it;
 where a passage has several, the buttons over the picture choose one; dragging across
 it turns the view; and it has the timeline and the speeds of the big stage. One plays
@@ -146,7 +146,7 @@ book has it, and with what the book leaves open or prints by mistake in notes
 apart. Two buttons at the end go to the section before and the one after. The text is
 in `site/js/book.js`, which also says which motion goes with which passage.
 
-**Book knowledge: the practice library.** Thirty-six scenes made from the book, in its
+**Book knowledge: the practice library.** Sixty-six scenes made from the book, in its
 order and under a heading for each kind.
 
 The movements one fencer practises alone come first, fifteen scenes. The sabre swings
@@ -171,18 +171,33 @@ ease!”. Each cut lands where the same cut lands in the pair exercises. The boo
 swing to the belly, nor short ones to the inner face and the chest, and leaves open which swing
 follows a parry; what this page made of that is in the scenes' notes.
 
-Last the first exercises in pairs: the direct cuts at the five invitations (§21), one scene for each invitation,
-in tierce, seconde, prime, quarte and quinte, with the twenty cuts of the book's
-table in its order. B is the master and gives the invitation, the position of the
-same name with the point outside the line; A is the pupil, a lunge away in tierce
-position, and makes each cut the short way: the arm bends a little, goes out, the
-body follows and the foot lunges. “Position!” brings A back to tierce. A cut the
-book photographs says which figure it is (Figs. 18–23), and the photograph is beside
-the stage. The book gives no timings
-and leaves a few things open, so the timing, the short lunge for the cuts to the arm
-from above and below, the outside of the arm at the quarte invitation, and the hand
-turned a step further for the inner face are this page's choices. The scenes you save
-yourself are listed in live knowledge.
+Then the school fencing in pairs, the whole of the book's third chapter. It begins with the
+salute (§18), one fencer alone in the book's six steps, and the shorter one for when there is
+no guest. In the thirty-three exercises after it B is the master and A the pupil, a lunge away.
+In the first of them the blades do not meet: B gives an invitation, the position of its name with
+the point outside the line, in tierce, seconde, prime, quarte and quinte, and A answers it.
+
+- **The simple thrust** (§20): the thrust the book gives for each invitation, in its three
+  movements, and its five commands for the thrust with a step forward or back.
+- **The direct cuts** (§21): the twenty cuts of the book's table in its order, each made the short
+  way: the arm bends a little, goes out, the body follows and the foot lunges. A cut the book
+  photographs says which figure it is (Figs. 18–23), and the photograph is beside the stage.
+
+In the rest B binds A's blade, and A attacks from there.
+
+- **The bind** (§22): the strong of one blade pushes the weak of the other out of the line, and
+  arrives in an invitation; the five of them made by A, and the same five made on A.
+- **The disengage thrust** (§23) and **the disengage cuts** (§24): round B's basket to the other
+  side, at each of the five binds, and the thrust once more joined to a step forward.
+- **The swung cuts** (§25): the same with a large circular swing.
+- **The angle cuts, or coupés** (§26): the sabre drawn back clear of B's blade and forward again on
+  the other side, at the four binds the book lists.
+
+“Position!” brings A back to tierce each time. The book says what is done, from where and to which
+target, and gives no timings; the ways in between are this page's own, found so that no blade goes
+through a body, a basket or the other blade. Where the book leaves something open, or lists a
+target that the position should protect, the scene's note says so. The scenes you save yourself
+are listed in live knowledge.
 
 **Check yourself.** Each posture's points are a checklist to go through in front
 of a mirror: tick a point when it is right, and the count says how many are. Open
@@ -587,6 +602,7 @@ the side the chest turns to, as in **Which hand** above.
 | `yaw` | Blade turned toward the camera |
 | `hand` | The hand position, turned about the blade as the books number the positions: 0 is the third, thumb up and the edge down; -90 the second, palm down and the edge out; -180 the first, thumb down and the edge up; 90 the fourth, palm up and the edge in; and the halves between them, -45 the 2/3. A move between two goes through the ones between |
 | `rArm`, `rFore` | Rear arm, hand on the hip |
+| `look` | How far the head is turned to the side: 0 is toward the opponent, positive toward the camera; it has no slider |
 
 The poses. Each fills in what it leaves out from the guard. The **Base
 postures** describe each one in words, and let you change its numbers for this
@@ -673,11 +689,13 @@ internal moulinet going all the way round from the elbow, inside the arm and in 
 of the body, before the hand pushes forward into the cut on the head, B's circular cut
 made the same way, and each cut of the exercise level and edge first on the outside of
 the glove or the raised forearm, with no blade going into an arm and the blades
-passing each other, never through each other), the pair exercises made from the 1906
-book (the cuts and their order held to the table in the translation, the photographed
-ones to the captions, each invitation outside the line, and every cut edge first on
-the part it is named for, with no blade going into a body or through the other blade
-at any moment), and the published files (only relative links to
+passing each other, never through each other), the salute and the pair exercises made from the 1906
+book (the salute held to its six steps, the thrusts, the cuts and their order to the tables in the
+translation, the photographed ones to the captions, each invitation outside the line, each bind
+made with the strong of one blade on the weak of the other and ending in its invitation, the
+disengage going round the basket, every thrust in on the side the book gives and every cut edge
+first on the part it is named for, with no blade going into a body or a basket or through the
+other blade at any moment), and the published files (only relative links to
 files that exist, no outside requests, every element the scripts need, and the
 licences of what is bundled). Sixty-one more run in a real browser: headless
 Chrome or Chromium loads the page, then a driver page works every control of
@@ -729,6 +747,9 @@ Project layout:
 - `site/js/library.js`: the poses, the sections of the page, the built-in scenes and the sliders
 - `site/js/movements.js`: the movements of the 1906 book that one fencer practises alone, as scenes for the library
 - `site/js/aircuts.js`: its air cuts, and the parry swings with a cut after them, as scenes for the library, and where each cut lands
+- `site/js/salute.js`: its salute, as scenes for the library
+- `site/js/pairs.js`: its exercises in pairs in which the blades do not meet, the simple thrusts and the direct cuts, as scenes for the library, and what they share with the next
+- `site/js/binds.js`: its binds, and the thrusts and cuts made from them, as scenes for the library
 - `site/js/bases.js`: the base postures, in words, which section each belongs to, and where on the figure each point's note goes
 - `site/js/book.js`: the 1906 book: its pictures, and its chapters in this page's words
 - `site/js/motion.js`: the motions in those chapters, each a small stage beside the words
@@ -745,7 +766,7 @@ Project layout:
 - `site/models/`: the bodies, with their licence; `site/vendor/`: three.js, with its licence
 - `site/fonts/`: Inter and JetBrains Mono, with their licences
 - `scripts/serve.js`: the local server; `scripts/bake-fencers.js`: the bodies from MakeHuman's files; `scripts/protect-repo.sh`: repository settings
-- `sources/kardvivas-1906/`: the translation of the first three chapters of a Hungarian sabre book of 1906, with its glossary and figures; the last twelve base postures, the movements for one fencer and the air cuts are taken from the first two, and the pair exercises from the third (not part of the published site, except for its twenty-three figures, copied into `site/img/kardvivas-1906/`; the chapters on the page are told from it in other words)
+- `sources/kardvivas-1906/`: the translation of the first three chapters of a Hungarian sabre book of 1906, with its glossary and figures; the last twelve base postures, the movements for one fencer and the air cuts are taken from the first two, and the salute and the pair exercises from the third (not part of the published site, except for its twenty-three figures, copied into `site/img/kardvivas-1906/`; the chapters on the page are told from it in other words)
 - `tests/`
 
 ## Publishing
