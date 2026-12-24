@@ -19,7 +19,7 @@ export const BASE_SECTIONS = {
   book: {
     groups: ["Leszák, 1906"],
     intro: "From the base chapters of Leszák Károly's Kardvívás (1906). Each posture says where in the book it is, and what the book leaves open. Pick one here, or use the arrows under the stage.",
-    note: "The pair exercises made from the book are in this section's practice library, and everything the book says, as far as it is translated, is in its Chapters.",
+    note: "The book's movements and the pair exercises made from it are in this section's practice library, and everything the book says, as far as it is translated, is in its Chapters.",
   },
 };
 

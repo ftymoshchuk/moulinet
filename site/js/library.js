@@ -1,5 +1,7 @@
 // The poses, the built-in phrases, and the joints the sliders move.
-//
+
+import { BOOK, INVITATIONS, LUNGE, MOVEMENTS, inTheBook } from "./movements.js";
+
 // A pose is a handful of numbers for one fencer, seen side on, facing the
 // opponent, with the back foot at 0. Lengths are centimetres and angles are
 // degrees, where 0 points at the opponent and 90 straight up:
@@ -238,8 +240,7 @@ const backInGuard = (ms) => ({ label: "Both back in guard", ms, hold: 500, A: in
 // pupil, and each scene here is one row, with its cuts in the order the book lists them. A is the pupil and B the master.
 //
 // An invitation is the sabre position of the same name with the point outside the line (§19), so it is set over the
-// position's pose. The arm is held as the book's photographs of the invitations have it (Figs. 18 to 23): further out than
-// in the position for seconde, prime and quinte.
+// position's pose, as movements.js has it.
 //
 // The pupil starts in tierce position, at the distance from which the lunge reaches, and makes each cut the short way, the
 // book's "straight cut": the arm bends a little and the point goes a little out of the line, away from the side it will
@@ -257,20 +258,11 @@ const backInGuard = (ms) => ({ label: "Both back in guard", ms, hold: 500, A: in
 //
 // The master's body stands the same at every invitation, so each cut is the same wherever it is made. Every one lands
 // edge first on what it is named for, and no blade goes through an arm, a body or the other blade on the way there or back.
-const BOOK = "Book";
 const MASTER_AT = 300;
-const LUNGE = { hipX: 83.1, hipY: 54.6, footF: 133 };
 const SHORT_LUNGE = { hipX: 60, hipY: 67, footF: 106 };
 // The arm goes out first: the hips follow it forward, and the front foot has not left yet.
 const REACHING = { hipX: 50, hipY: 73, footF: POSES.guard.footF };
 const pupil = (adj) => (adj ? { pose: "tierce", x: 0, adj } : { pose: "tierce", x: 0 });
-const INVITATIONS = {
-  tierce: { arm: -32, fore: 6, blade: 40, yaw: -24 },
-  seconde: { arm: -30, fore: 12, blade: -14, yaw: -26 },
-  prime: { arm: -30, armYaw: 20, fore: 14, foreYaw: 26, blade: -55, yaw: 40 },
-  quarte: { yaw: 50 },
-  quinte: { arm: -20, fore: 66, blade: 20, yaw: 66 },
-};
 // From prime position the forearm, upright in front of the chest, comes down as the hand goes forward, and the blade hangs
 // all the while: the hand goes round by the left on the way, there and back, or the wrist would have to bend too far.
 const PRIME_ON_THE_WAY = { arm: -70, armYaw: 16, fore: 58, foreYaw: 68, blade: -37, yaw: 40 };
@@ -355,10 +347,11 @@ const atInvitation = (invitation, pages, cuts, note) => {
   return {
     id: `book-direct-cuts-${invitation}`,
     section: "book",
+    group: "Pair exercises",
     phrase: {
       name: `Direct cuts at the ${invitation} invitation`,
       source: BOOK,
-      event: `Leszák Károly, Kardvívás (1906), §21, ${pages}`,
+      event: inTheBook(21, pages),
       note,
       camera: 0,
       steps: [
@@ -395,7 +388,9 @@ export const SECTIONS = [
 // the page. Live knowledge has what was learned live: the drills from the classes,
 // each saying which class, as a scene may with a `source`, the kind of learning it
 // comes from, an `event`, where it was noted, and a `reference` link. Book knowledge
-// has the pair exercises made from the book, each saying which section and pages.
+// has the movements of the book for one fencer (movements.js) and then the pair
+// exercises made from it, each saying which section and pages, in the book's order
+// and each in a `group`, the heading it has in the list.
 // The page opens on the first.
 export const PRESETS = [
   {
@@ -524,6 +519,7 @@ export const PRESETS = [
       ],
     },
   },
+  ...MOVEMENTS,
   atInvitation(
     "tierce",
     "p. 23",

@@ -130,12 +130,25 @@ section you pick takes the place of the stage, with the book's pictures of it
 beside the words, all twenty-three figures in all. It is told in this page's own
 words, shorter than the book's, but with every table and every command as the
 book has it, and with what the book leaves open or prints by mistake in notes
-apart. **On the stage** opens the postures and the exercises a section speaks of,
+apart. **On the stage** opens the postures, the movements and the exercises a section speaks of,
 and two buttons at the end go to the section before and the one after. The text is
 in `site/js/book.js`.
 
-**Book knowledge: the practice library.** The first exercises in pairs made from the
-book: the direct cuts at the five invitations (§21), one scene for each invitation,
+**Book knowledge: the practice library.** Twenty scenes made from the book, in its
+order and under a heading for each kind.
+
+The movements one fencer practises alone come first, fifteen scenes. The sabre swings
+(§10): the three inner and the three outer circular swings, and the three short swings,
+which stop for a moment at the movement the book photographs, with the photographs
+(Figs. 4–6) beside the stage. The parry swings (§12): the twenty simple ones, a scene
+for each position they start from, the five counter-parry swings, and the four
+half-counter-parry swings. And the foot and body movements (§14), each named with its
+command: the steps, the lunges, the jumps, the four combined with the lunge, and the
+bending of the knees and the leaning in the lunge. The book gives the way each movement
+goes and where it ends, and no times or measures, so the timing, the size of the circles
+and how far the body leans are this page's choices, and each scene's note says so.
+
+Then the first exercises in pairs: the direct cuts at the five invitations (§21), one scene for each invitation,
 in tierce, seconde, prime, quarte and quinte, with the twenty cuts of the book's
 table in its order. B is the master and gives the invitation, the position of the
 same name with the point outside the line; A is the pupil, a lunge away in tierce
@@ -602,7 +615,10 @@ fencer in it at every camera angle all the way round, and every phrase and postu
 at every moment from eight camera angles, checked for broken path data), the
 postures of the 1906 book, each checked against what the book
 says of it, the chapters of that book (every section in its place and on its pages, and
-the tables, the commands and the pictures held to the translation), the figures (the bodies read back as they were baked, and posed in
+the tables, the commands and the pictures held to the translation), the movements made
+from that book (where each swing passes and how it ends, the twenty parry swings, which way
+each counter-parry's circle starts, which foot goes first and how the lunge stands, all held to the
+book's words, and the blade clear of the fencer's own body at every moment), the figures (the bodies read back as they were baked, and posed in
 every scene with the ankles, the rear hand and the blade's point where the
 skeleton has them, from any camera, the sabre in the left hand of both fencers,
 which the stage's mirror makes the right, the wrist bending no further than a wrist
@@ -667,6 +683,7 @@ Project layout:
 - `site/js/phrase.js`: phrases as data: timeline, in-betweens, text, edits
 - `site/js/figure.js`: a pose's skeleton, the hand on the blade, the camera, where the stage looks, the motion ghosts, the blade paths and the marks on the floor
 - `site/js/library.js`: the poses, the sections of the page, the built-in scenes and the sliders
+- `site/js/movements.js`: the movements of the 1906 book that one fencer practises alone, as scenes for the library
 - `site/js/bases.js`: the base postures, in words, which section each belongs to, and where on the figure each point's note goes
 - `site/js/book.js`: the 1906 book: its pictures, and its chapters in this page's words
 - `site/js/scenes.js`: reference links, and the scenes saved on this device
@@ -680,7 +697,7 @@ Project layout:
 - `site/models/`: the bodies, with their licence; `site/vendor/`: three.js, with its licence
 - `site/fonts/`: Inter and JetBrains Mono, with their licences
 - `scripts/serve.js`: the local server; `scripts/bake-fencers.js`: the bodies from MakeHuman's files; `scripts/protect-repo.sh`: repository settings
-- `sources/kardvivas-1906/`: the translation of the first three chapters of a Hungarian sabre book of 1906, with its glossary and figures; the last twelve base postures are taken from the first two, and the pair exercises from the third (not part of the published site, except for its twenty-three figures, copied into `site/img/kardvivas-1906/`; the chapters on the page are told from it in other words)
+- `sources/kardvivas-1906/`: the translation of the first three chapters of a Hungarian sabre book of 1906, with its glossary and figures; the last twelve base postures and the movements for one fencer are taken from the first two, and the pair exercises from the third (not part of the published site, except for its twenty-three figures, copied into `site/img/kardvivas-1906/`; the chapters on the page are told from it in other words)
 - `tests/`
 
 ## Publishing

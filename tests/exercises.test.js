@@ -35,7 +35,7 @@ const TARGETS = {
 test("the exercises are the book's table, row by row: at each invitation its cuts in its order, and the photographed ones with the number of the photograph", () => {
   const translation = readFileSync(new URL("../sources/kardvivas-1906/en/05-chapter-3-school-fencing-in-pairs.md", import.meta.url), "utf8");
   const table = translation.slice(translation.indexOf("### The direct cut"), translation.indexOf("## 22."));
-  assert.deepEqual(PRESETS.filter(({ section }) => section === "book").map(({ phrase }) => phrase), EXERCISES.map(({ phrase }) => phrase), "one for each invitation, in the book's order");
+  assert.deepEqual(PRESETS.filter(({ id }) => id.startsWith("book-direct-cuts-")).map(({ phrase }) => phrase), EXERCISES.map(({ phrase }) => phrase), "one for each invitation, in the book's order");
   for (const { invitation, phrase, landing } of EXERCISES) {
     const row = table.split("\n").find((line) => line.startsWith("|") && new RegExp(`"?${invitation}"? invitation`, "i").test(line));
     const cuts = row.split("|")[2].split("·").map((cell) => cell.trim());

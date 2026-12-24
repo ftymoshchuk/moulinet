@@ -39,8 +39,9 @@ export const FIGURES = Object.fromEntries([
 ]);
 const figures = (...numbers) => numbers.map((n) => FIGURES[n]);
 
-// The photographs of the pair exercises, beside each in the practice library, by the scene's id.
+// The photographs of the movements and the pair exercises, beside each in the practice library, by the scene's id.
 export const SCENE_FIGURES = {
+  "book-short-swings": figures(4, 5, 6),
   "book-direct-cuts-tierce": figures(18),
   "book-direct-cuts-seconde": figures(19),
   "book-direct-cuts-prime": figures(20),
@@ -59,7 +60,8 @@ export const SCENE_FIGURES = {
 // A section has its number or numbers in the book (`sections`), its name in English and in Hungarian, the book's pages, its
 // figures, and what it can be seen as on the stage (`see`): base postures by pose, and scenes of the practice library by id.
 const posture = (pose) => ({ pose });
-const exercise = (invitation) => ({ scene: `book-direct-cuts-${invitation}` });
+const movement = (name) => ({ scene: `book-${name}` });
+const exercise = (invitation) => movement(`direct-cuts-${invitation}`);
 const INVITATIONS = ["tierce", "seconde", "prime", "quarte", "quinte"];
 
 export const CHAPTERS = [
@@ -299,6 +301,7 @@ export const CHAPTERS = [
           },
           { note: "The book has no pictures of the circular swings, and does not say more about how the body arches." },
         ],
+        see: [movement("inner-swings"), movement("outer-swings")],
       },
       {
         id: "short-swings",
@@ -318,6 +321,7 @@ export const CHAPTERS = [
           { note: "The photographs show the first movement of each, the swing back." },
         ],
         figures: figures(4, 5, 6),
+        see: [movement("short-swings")],
       },
       {
         id: "positions",
@@ -406,7 +410,7 @@ export const CHAPTERS = [
           { commands: ["Half-counter-quinte – one!", "Half-counter-prime – one!", "Half-counter-seconde – one!", "Half-counter-quarte – one!"] },
           { note: "The book explains the counter-parry more fully in §33, which is not translated yet." },
         ],
-        see: INVITATIONS.map(posture),
+        see: [...INVITATIONS.map((from) => movement(`parry-swings-${from}`)), movement("counter-parry-swings"), movement("half-counter-parry-swings"), ...INVITATIONS.map(posture)],
       },
     ],
   },
@@ -472,6 +476,7 @@ export const CHAPTERS = [
           "The last two happen in fencing, so they can be practised too, but the others matter most.",
           { note: "The Italian words are spelt as the book prints them. It measures in foot-lengths and steps, and gives no other figures." },
         ],
+        see: ["steps", "lunges", "jumps", "footwork-combined", "knees-and-lean"].map(movement),
       },
       {
         id: "air-cuts",

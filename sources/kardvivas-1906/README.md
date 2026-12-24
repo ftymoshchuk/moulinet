@@ -121,9 +121,28 @@ convert pdf14-000.jpg -crop 666x921+421+385 +repage fig-01.jpg
 
 The captions of the figures are printed in the book as "(N. ábra)"; Hungarian captions are in the manifest exactly as printed.
 
+## Movements made from it
+
+The practice library of the Book knowledge tab has fifteen scenes of one fencer alone (`site/js/movements.js`). `tests/movements.test.js` holds them to the translation: where each swing passes and ends, the twenty simple parry swings and what each covers, the way each circle starts, the table of half-counters, and the commands of §14.
+
+| Scenes | Book | What they show |
+|---|---|---|
+| Sabre swings (3) | §10, pp. 5–7 | the inner circular swings; the outer ones; the short swings, held at the movement of Figs. 4–6 |
+| Parry swings (7) | §12, pp. 12–13 | the simple ones from tierce, seconde, prime, quarte and quinte; the counter-parry swings; the half-counter-parry swings |
+| Foot and body movements (5) | §14, pp. 15–16 | the steps; the lunges; the jumps; nos. 9–12, combined with the lunge; nos. 13 and 14 |
+
+What the app chose, where the book leaves it open:
+
+- The timing, the width of the counter-parry circles, how deeply the knees bend, and how far the body leans in the lunge.
+- "Arching the body" in the outer swings (§10) is a small lean backward. The book does not describe it further.
+- A foot-length is 28 cm, as the page draws the shoe; "about a step" is the length of the page's lunge, and "well back" two foot-lengths.
+- In the lunge the body is more upright than "in the extension of the left leg", as it is in the book's own photographs of the lunge.
+- The simple parry swings go the shortest way, which is what §32 (not translated yet) says of the simple parry.
+- The parry swings of the auxiliary positions (low tierce, the low quartes, sixte and septime), which §12 names but does not count among its twenty, are not made yet.
+
 ## Exercises made from it
 
-The practice library of the Book knowledge tab has five exercises in pairs, one for each row of the table in §21, the direct cuts at the five invitations (`book-direct-cuts-…` in `site/js/library.js`). `tests/exercises.test.js` holds the cuts, their order and the figure numbers to the table and the captions of the translation, and measures where each cut lands.
+The same practice library has five exercises in pairs, one for each row of the table in §21, the direct cuts at the five invitations (`book-direct-cuts-…` in `site/js/library.js`). `tests/exercises.test.js` holds the cuts, their order and the figure numbers to the table and the captions of the translation, and measures where each cut lands.
 
 | Exercise | Book | Cuts, in the book's order | Photographed |
 |---|---|---|---|
@@ -152,4 +171,5 @@ The Book knowledge tab has the book to read, section by section (`site/js/book.j
 
 - Translate Chapters IV–V (§§27–35, book pp. 30–46): the blade attacks, which start from the binds of §22, and the parries proper, which §12 B points to (§33, counter-parry).
 - Go on with the exercises in pairs from Chapter III: the thrusts (§20), and the attacks from the binds (§§22–26).
+- Animate the air cuts (§15) and the parry swings with cuts (§16), which put the swings and the footwork together.
 - Derive postures and exercises from the translation by citing sections and figures, for example "Leszák, *Kardvívás* (1906), §11 IV, Fig. 10".

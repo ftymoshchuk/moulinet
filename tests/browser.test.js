@@ -355,8 +355,8 @@ test("in a browser, book knowledge opens on the pair exercises made from the boo
   const { seen } = await drive();
   assert.deepEqual(seen.bookLibrary, {
     chosen: ["library"],
-    // The exercises are beside the book's photographs of them.
-    panels: ["library", "stage", "detail", "figures", "notes"],
+    // The book has no photographs of the first scene, so there is no panel for them.
+    panels: ["library", "stage", "detail", "notes"],
     controls: CONTROLS,
     tabs: ["book"],
     switchShown: true,
@@ -374,9 +374,16 @@ test("in a browser, book knowledge opens on the pair exercises made from the boo
       note: phrase.note,
       play: "Play",
       count: `01 / ${two(phrase.steps.length)}`,
-      figures: SCENE_FIGURES[id].map(figureCaption),
+      figures: (SCENE_FIGURES[id] ?? []).map(figureCaption),
     })),
   );
+  // Each kind has its heading in the list, over the first of its scenes; the scenes of live knowledge are one plain list.
+  const headed = BOOK_SCENES.flatMap(({ group, phrase }, i) => (group === BOOK_SCENES[i - 1]?.group ? [phrase.name] : [`# ${group}`, phrase.name]));
+  assert.deepEqual(seen.bookList, headed);
+  assert.equal(seen.liveHeadings, 0);
+  // What is said under the photographs is about the ones there: one fencer's swings, or a master and a pupil.
+  assert.match(seen.figureNotes.solo, /^As printed in the book\. Each photograph is the first movement of its swing/);
+  assert.match(seen.figureNotes.pair, /master/);
 });
 
 test("in a browser, the book's postures are behind its switch, with the book's photographs, and each tab keeps its place", { skip, timeout: 120_000 }, async () => {

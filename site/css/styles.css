@@ -1517,6 +1517,18 @@ code {
   gap: 6px;
 }
 
+/* Over each kind of scene, where a section's scenes come in groups. */
+.scene-list__group {
+  margin-top: 10px;
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--text-quiet);
+}
+
+.scene-list__group:first-child {
+  margin-top: 0;
+}
+
 .scene-button {
   width: 100%;
   min-height: 44px;
