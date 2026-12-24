@@ -11,10 +11,12 @@
 import { MAX_BACKUP, backupName, makeBackup, readBackup } from "./backup.js";
 import { placeNotes } from "./marks.js";
 import { BASE_BLADE, BASE_SECTIONS, BOOK_CAMERA, FIGURE_NOTE, MARK_PLACES, basePhrase, basesOf, postureScene } from "./bases.js";
-import { CHAPTERS, FIGURE_DIR, SCENE_FIGURES, sectionNumber, sectionPlace } from "./book.js";
+import { sectionNumber, sectionPlace } from "./book.js";
+import { BOOKS, BOOK_IDS, partsOf } from "./books.js";
+import { COMPARISONS, TOPICS } from "./compare.js";
 import { CAMERA_LIMIT, DEFAULT_FRAME, bladePaths, floorPath, frameFrom, frameOf, groundPath, handFrame, planFigure, planFloorPath, planFrame, stickFigure } from "./figure.js";
 import { HANDLES, jointsOf, placeOf, shareOf, solve, stagePoint } from "./handles.js";
-import { JOINTS, POSE_NAMES, POSES, PRESETS, SECTIONS } from "./library.js";
+import { JOINTS, POSE_NAMES, POSES, PRESETS, SECTIONS, TABS } from "./library.js";
 import {
   TEXT_KEYS,
   TEXT_LIMITS,
@@ -74,8 +76,10 @@ const GHOST_GAP_MS = 45;
 const NO_GHOST = { body: "", blade: "" };
 // The most one frame may advance, so a tab coming back does not leap ahead.
 const MAX_FRAME_MS = 64;
-const MODE_NAMES = { library: "Practice library", base: "Base postures", read: "Chapters", creator: "Creator" };
-const SECTION_NAMES = Object.fromEntries(SECTIONS.map(({ id, name }) => [id, name]));
+const MODE_NAMES = { library: "Practice library", base: "Base postures", read: "Chapters", compare: "Compare the books", creator: "Creator" };
+const TAB_NAMES = Object.fromEntries(TABS.map(({ id, name }) => [id, name]));
+// The tab each section is in.
+const TAB_OF = Object.fromEntries(SECTIONS.map(({ id, tab }) => [id, tab]));
 
 // The tabs, and the buttons that choose between a section's practice library, its base postures and its chapters.
 const tabButtons = document.querySelectorAll("[data-tab]");
@@ -85,9 +89,6 @@ const viewSwitchEl = document.getElementById("view-switch");
 const modePanels = [...document.querySelectorAll("[data-modes]")].map((el) => ({ el, modes: el.dataset.modes.split(" ") }));
 // The base postures of each section, in the order they are shown.
 const sectionBases = Object.fromEntries(SECTIONS.map(({ id }) => [id, basesOf(id)]));
-// The chapters of each section's book, if it has one, and their parts one after another, in the book's order.
-const sectionChapters = { book: CHAPTERS };
-const partsOf = (section) => (sectionChapters[section] ?? []).flatMap(({ sections }) => sections);
 
 const workspaceEl = document.getElementById("main");
 const stagePanelEl = document.getElementById("stage-panel");
@@ -174,6 +175,7 @@ const baseFiguresEl = document.getElementById("base-figures");
 
 // The chapters of the book.
 const skipLinkEl = document.getElementById("skip-link");
+const chaptersIntroEl = document.getElementById("chapters-intro");
 const chapterListEl = document.getElementById("chapter-list");
 const readPanelEl = document.getElementById("read-panel");
 const readPlaceEl = document.getElementById("read-place");
@@ -184,6 +186,20 @@ const readVersionsNoteEl = document.getElementById("read-versions-note");
 const readFiguresEl = document.getElementById("read-figures");
 const readPrevButton = document.getElementById("read-prev");
 const readNextButton = document.getElementById("read-next");
+
+// The books to choose from, and two of them side by side.
+const bookPickerEl = document.getElementById("book-picker");
+const topicListEl = document.getElementById("topic-list");
+const comparePanelEl = document.getElementById("compare-panel");
+const comparePlaceEl = document.getElementById("compare-place");
+const compareTitleEl = document.getElementById("compare-title");
+const compareSummaryEl = document.getElementById("compare-summary");
+const compareSidesEl = document.getElementById("compare-sides");
+const compareVersionsNoteEl = document.getElementById("compare-versions-note");
+const compareCountEl = document.getElementById("compare-count");
+const compareRowsEl = document.getElementById("compare-rows");
+const comparePrevButton = document.getElementById("compare-prev");
+const compareNextButton = document.getElementById("compare-next");
 
 // The person's own notes on the scene or the posture on show.
 const notesTextEl = document.getElementById("notes-text");
@@ -239,15 +255,16 @@ const posesEl = document.getElementById("poses");
 
 const state = {
   mode: "library",
-  // The section whose tab is open, "live" or "book"; with the Creator on show, the
-  // one it was opened from.
+  // The section that is open: live knowledge, or one of the books (SECTIONS in library.js). With the Creator on show it is
+  // the one it was opened from, and with two books side by side the one that was open last.
   section: "live",
   // The scene on stage in the practice library, by key, and the posture on
   // stage in the base postures, by number within its section.
   scene: PRESETS[0].id,
   base: 0,
-  // The part of the book on show in the chapters, by its id.
+  // The part of the book on show in the chapters, by its id, and what the books are compared on, by the topic's.
   read: "",
+  topic: TOPICS[0].id,
   phrase: null,
   time: 0,
   playing: false,
@@ -306,6 +323,8 @@ let parked = null;
 // library, its base postures or its chapters, and the scene, the posture and the
 // part of the book it was on. A section with no scenes of its own opens on its postures.
 const views = Object.fromEntries(SECTIONS.map(({ id }) => [id, { mode: "library", base: 0, scene: null, read: partsOf(id)[0]?.id ?? "" }]));
+// Which section each tab was last on, its first to begin with, and whether the books were being compared there.
+const tabs = Object.fromEntries(TABS.map(({ id }) => [id, { section: SECTIONS.find(({ tab }) => tab === id).id, comparing: false }]));
 
 // The scenes saved on this device, and every scene the library shows: the
 // built-in ones, then the saved ones. `libraryVersion` says when to redraw its list.
@@ -349,7 +368,7 @@ function sceneFor(section) {
 
 // The tab that is open: a section's, or the Creator's.
 function openTab() {
-  return state.mode === "creator" ? "creator" : state.section;
+  return state.mode === "creator" ? "creator" : TAB_OF[state.section];
 }
 
 function usePhrase(phrase) {
@@ -445,6 +464,12 @@ function showChapter(id) {
   update();
 }
 
+// What two books say of one thing, side by side. It takes the stage's place, as the chapters do.
+function showTopic(id) {
+  Object.assign(state, { mode: "compare", topic: id, playing: false });
+  update();
+}
+
 // The Creator, with the scene it had when another mode took the stage.
 function showCreator() {
   const view = parked;
@@ -464,6 +489,7 @@ function showCreator() {
 }
 
 function leaveMode() {
+  if (state.mode !== "creator") tabs[TAB_OF[state.section]] = { section: state.section, comparing: state.mode === "compare" };
   if (state.mode === "base") {
     state.base = currentIndex();
     views[state.section] = { ...views[state.section], mode: "base", base: state.base };
@@ -497,18 +523,45 @@ function pickMode(mode) {
   announce(MODE_NAMES[mode]);
 }
 
-// Opens a tab: a section, as it was when it was last on show, or the Creator.
+// Opens a tab: the section it was last on, as it was then, or the Creator.
 function pickTab(tab) {
   if (tab === "creator") return pickMode("creator");
-  if (tab === state.section && state.mode !== "creator") return;
+  if (tab === openTab()) return;
   leaveMode();
-  state.section = tab;
-  const scene = views[tab].mode === "library" ? sceneFor(tab) : null;
-  if (scene) showScene(scene.key);
-  else if (views[tab].mode === "read") showChapter(views[tab].read);
-  else showBase(views[tab].base);
-  announce(SECTION_NAMES[tab]);
+  const { section, comparing } = tabs[tab];
+  // The comparison is of all the books, but it is in their tab, with the book that was open before it.
+  state.section = section;
+  if (comparing) showTopic(state.topic);
+  else openSection(section);
+  announce(TAB_NAMES[tab]);
 }
+
+// A section, on the view it last had.
+function openSection(section) {
+  state.section = section;
+  const { mode, read, base } = views[section];
+  const scene = mode === "library" ? sceneFor(section) : null;
+  if (scene) showScene(scene.key);
+  else if (mode === "read") showChapter(read);
+  else showBase(base);
+}
+
+// Opens a book, as it was when it was last on show.
+function pickBook(id) {
+  if (state.mode !== "compare" && id === state.section) return;
+  leaveMode();
+  openSection(id);
+  announce(bookName(id));
+}
+
+function pickComparison() {
+  if (state.mode === "compare") return;
+  leaveMode();
+  showTopic(state.topic);
+  announce(MODE_NAMES.compare);
+}
+
+const bookName = (id) => `${BOOKS[id].author}, ${BOOKS[id].title}, ${BOOKS[id].year}`;
 
 // Turns to a part of the book, and says which. One long part may leave the page scrolled past the start of the next.
 function turnTo(id) {
@@ -517,11 +570,32 @@ function turnTo(id) {
   announce(readTitleEl.textContent);
 }
 
-// From the book to the stage: a posture, a movement or an exercise that a part of the book speaks of.
-function openFromBook({ pose, scene }) {
+// Turns to another topic that the books are compared on, and says which.
+function compareOn(id) {
+  showTopic(id);
+  bringBack(comparePanelEl);
+  announce(compareTitleEl.textContent);
+}
+
+// From the comparison to a part of one of the books. The heading takes the focus, as the button it was opened by is gone.
+function readInBook(section, id) {
   leaveMode();
-  if (pose) showBase(sectionBases[state.section].findIndex((base) => base.pose === pose));
-  else showScene(scene);
+  state.section = section;
+  turnTo(id);
+  readTitleEl.focus({ preventScroll: true });
+}
+
+// From a book to the stage: a posture, a movement or an exercise that a part of it speaks of. Of a scene that the page showed
+// some steps of, `part`, the stage opens on the first of them.
+function openFromBook({ pose, scene, part }) {
+  leaveMode();
+  if (pose) {
+    state.section = SECTIONS.find(({ id }) => sectionBases[id].some((base) => base.pose === pose)).id;
+    showBase(sectionBases[state.section].findIndex((base) => base.pose === pose));
+  } else {
+    showScene(scene);
+    if (part) jumpTo(part[0]);
+  }
   bringBack(stagePanelEl);
   announce(pose ? POSE_NAMES[pose] : sceneTitleEl.textContent);
 }
@@ -716,7 +790,7 @@ function save(asCopy) {
   // tab since it was opened. Saving over it would lose that work, so this is
   // kept as a new scene beside it.
   let target = asCopy ? null : state.editing;
-  let news = state.section === "live" ? "Saved to the practice library on this device." : `Saved to the practice library of ${SECTION_NAMES.live} on this device.`;
+  let news = state.section === "live" ? "Saved to the practice library on this device." : `Saved to the practice library of ${TAB_NAMES.live} on this device.`;
   if (target !== null) {
     const stored = readSaved(getStorage()).find((scene) => scene.id === target);
     if (!stored) {
@@ -845,7 +919,7 @@ async function restoreFrom(file) {
     said.push(`Restored ${whatIsIn(result.added, took)} from the backup${made}.`);
     if (result.already) said.push(`${result.already === 1 ? "1 of its scenes was" : `${result.already} of its scenes were`} here already.`);
     // Saved scenes are listed in one section's practice library.
-    if (result.added && state.section !== "live") said.push(`Saved scenes are in the practice library of ${SECTION_NAMES.live}.`);
+    if (result.added && state.section !== "live") said.push(`Saved scenes are in the practice library of ${TAB_NAMES.live}.`);
   } else said.push(differ.length ? `Nothing new was restored from the backup${made}.` : `Everything in the backup${made} is here already.`);
   if (differ.length && !replace) said.push(`Your own ${differ.length === 1 ? "version" : "versions"} of ${andList.format(differ.map(postureName))} ${differ.length === 1 ? "is" : "are"} kept.`);
   if (backup.left) said.push(`${backup.left === 1 ? "1 scene in it" : `${backup.left} scenes in it`} could not be read and ${backup.left === 1 ? "was" : "were"} left out.`);
@@ -1488,7 +1562,7 @@ function renderSceneList() {
   );
   scenesSavedEl.replaceChildren(...sceneButtons.filter((scene) => !scene.builtin).map((scene) => scene.button));
   scenesEmptyEl.classList.toggle("hidden", sceneButtons.some((scene) => !scene.builtin));
-  setText(scenesEmptyEl, state.section === "live" ? NOTHING_SAVED : `The scenes you save are in the practice library of ${SECTION_NAMES.live}.`);
+  setText(scenesEmptyEl, state.section === "live" ? NOTHING_SAVED : `The scenes you save are in the practice library of ${TAB_NAMES.live}.`);
   const sources = [...new Set(scenes.map((scene) => sceneText(scene.phrase, "source")).filter(Boolean))].sort();
   sourceListEl.replaceChildren(...sources.map((source) => Object.assign(document.createElement("option"), { value: source })));
 }
@@ -1621,6 +1695,20 @@ function drawThumb(thumb, poses, camera, frame) {
   }
 }
 
+// The books of the Book knowledge tab, the oldest first, and the button that sets them side by side.
+const bookButtons = BOOK_IDS.map((id) => {
+  const { author, title, year } = BOOKS[id];
+  const button = element("button", "book-button");
+  button.type = "button";
+  button.append(element("span", "mono book-button__year", String(year)), element("span", "book-button__author", author), element("span", "book-button__title", title));
+  button.addEventListener("click", () => pickBook(id));
+  return { id, button };
+});
+const compareButton = element("button", "book-button book-button--compare", MODE_NAMES.compare);
+compareButton.type = "button";
+compareButton.addEventListener("click", pickComparison);
+bookPickerEl.append(...bookButtons.map(({ button }) => button), compareButton);
+
 for (const button of tabButtons) button.addEventListener("click", () => pickTab(button.dataset.tab));
 for (const button of modeButtons) button.addEventListener("click", () => pickMode(button.dataset.mode));
 
@@ -1632,6 +1720,16 @@ for (const [button, by] of [[readPrevButton, -1], [readNextButton, 1]]) {
     if (!part) return;
     turnTo(part.id);
     readTitleEl.focus({ preventScroll: true });
+  });
+}
+
+// And the topic before and the one after, as the books are compared.
+for (const [button, by] of [[comparePrevButton, -1], [compareNextButton, 1]]) {
+  button.addEventListener("click", () => {
+    const topic = TOPICS[TOPICS.findIndex(({ id }) => id === state.topic) + by];
+    if (!topic) return;
+    compareOn(topic.id);
+    compareTitleEl.focus({ preventScroll: true });
   });
 }
 
@@ -1954,13 +2052,17 @@ function renderMode() {
   for (const { el, modes } of modePanels) el.classList.toggle("hidden", !modes.includes(state.mode));
   // The Creator has nothing to pick from, so its stage and its panels take the whole width.
   workspaceEl.classList.toggle("is-creating", state.mode === "creator");
-  // A part of the book takes the stage's room and that of the words beside it.
-  const reading = state.mode === "read";
+  // A part of a book takes the stage's room and that of the words beside it, and so do two books side by side.
+  const reading = state.mode === "read" || state.mode === "compare";
   workspaceEl.classList.toggle("is-reading", reading);
-  setAttr(skipLinkEl, "href", reading ? "#read-panel" : "#stage-panel");
+  setAttr(skipLinkEl, "href", state.mode === "read" ? "#read-panel" : reading ? "#compare-panel" : "#stage-panel");
   setText(skipLinkEl, reading ? "Skip to the text" : "Skip to the stage");
+  // The books are a choice in their tab.
+  bookPickerEl.classList.toggle("hidden", openTab() !== "book");
+  for (const { id, button } of bookButtons) setPressed(button, state.mode !== "compare" && id === state.section);
+  setPressed(compareButton, state.mode === "compare");
   // The library and the postures are a choice only in a section that has both, and the chapters only in one with a book.
-  viewSwitchEl.classList.toggle("hidden", state.mode === "creator" || scenesOf(state.section).length === 0);
+  viewSwitchEl.classList.toggle("hidden", state.mode === "creator" || state.mode === "compare" || scenesOf(state.section).length === 0);
   for (const button of modeButtons) if (button.dataset.mode === "read") button.classList.toggle("hidden", partsOf(state.section).length === 0);
   for (const button of tabButtons) setPressed(button, button.dataset.tab === openTab());
   for (const button of modeButtons) setPressed(button, button.dataset.mode === state.mode);
@@ -2005,10 +2107,10 @@ function renderLibrary() {
 let baseShown = "";
 
 // A picture from the book, with the number and caption it was printed with, and the page.
-function figureCard({ n, file, caption, page, width, height, kind }) {
+function figureCard({ n, dir, file, caption, page, width, height, kind }) {
   const card = element("figure", "book-figure");
   const image = element("img", "book-figure__image");
-  image.src = `${FIGURE_DIR}${file}`;
+  image.src = `${dir}${file}`;
   image.alt = `${kind} from the book: ${caption}`;
   image.width = width;
   image.height = height;
@@ -2017,10 +2119,9 @@ function figureCard({ n, file, caption, page, width, height, kind }) {
   return card;
 }
 
-// Said under the photographs of a pair exercise: who is who in them, as they do not all stand as the stage has them. And
-// under those of a movement of one fencer: which moment of it they are.
+// Said under the photographs of a pair exercise: who is who in them, as they do not all stand as the stage has them.
+// Under those of a movement of one fencer it is said which moment of it they are (`movementNote` in books.js).
 const EXERCISE_FIGURE_NOTE = "As printed in the book. The master, who gives the invitation, wears the mask, and is B on the stage, on the right. In some of the photographs the master is on the left.";
-const MOVEMENT_FIGURE_NOTE = "As printed in the book. Each photograph is the first movement of its swing, the swing-back, which the stage holds for a moment.";
 
 // The book's photographs of what is on stage, a posture, a movement or an exercise, beside it, and one line under them all about how they
 // differ from the stage. A posture of the book's that it has no photograph of says so.
@@ -2029,12 +2130,12 @@ let figuresShown = "";
 function renderFigures(index) {
   const bases = state.mode === "base" ? sectionBases[state.section] : [];
   const base = bases[index];
-  const figures = (base ? base.figures : state.mode === "library" ? SCENE_FIGURES[state.scene] : null) ?? [];
+  const figures = (base ? base.figures : state.mode === "library" ? BOOKS[state.section]?.sceneFigures[state.scene] : null) ?? [];
   figuresPanelEl.classList.toggle("hidden", figures.length === 0 && !bases.some((other) => other.figures?.length));
   const shown = `${state.mode}:${base ? base.pose : state.scene}`;
   if (figuresShown === shown) return;
   figuresShown = shown;
-  const note = figures.length ? element("p", "book-figures__note", base ? FIGURE_NOTE : timeline.solo ? MOVEMENT_FIGURE_NOTE : EXERCISE_FIGURE_NOTE) : element("p", "panel__intro", "The book has no photograph of this posture.");
+  const note = figures.length ? element("p", "book-figures__note", base ? FIGURE_NOTE : timeline.solo ? BOOKS[state.section].movementNote : EXERCISE_FIGURE_NOTE) : element("p", "panel__intro", "The book has no photograph of this posture.");
   baseFiguresEl.replaceChildren(...figures.map(figureCard), note);
 }
 
@@ -2046,20 +2147,28 @@ function renderFigures(index) {
 // The parts of the open section's book, a button each under its chapter.
 let chapterButtons = [];
 let chaptersShown = "";
+// The part that is open, or the topic the books are compared on.
 let partShown = "";
+
+// A button in a list of parts: its number in the book, if it has one, and its title.
+function partButton(part, open) {
+  const button = element("button", "chapter-button");
+  button.type = "button";
+  button.append(element("span", "chapter-button__number", sectionNumber(part)), element("span", "chapter-button__title", part.title));
+  button.addEventListener("click", open);
+  return button;
+}
 
 function renderChapterList() {
   if (chaptersShown === state.section) return;
   chaptersShown = state.section;
   chapterButtons = [];
+  setText(chaptersIntroEl, BOOKS[state.section].intro);
   chapterListEl.replaceChildren(
-    ...(sectionChapters[state.section] ?? []).map(({ title, sections }) => {
+    ...BOOKS[state.section].chapters.map(({ title, sections }) => {
       const row = element("div", "base-buttons");
       for (const part of sections) {
-        const button = element("button", "chapter-button");
-        button.type = "button";
-        button.append(element("span", "chapter-button__number", sectionNumber(part)), element("span", "chapter-button__title", part.title));
-        button.addEventListener("click", () => turnTo(part.id));
+        const button = partButton(part, () => turnTo(part.id));
         row.append(button);
         chapterButtons.push({ id: part.id, button });
       }
@@ -2156,13 +2265,15 @@ function drawMotionFencers(canvas, view) {
 }
 
 // What a motion shows, looked at as it is on the stage: a posture, by itself, or a scene of the practice library.
-function motionChoice({ pose, scene, name }) {
+// `part` is [first, last], the steps of a scene to show, if not all of it.
+function motionChoice({ pose, scene, name, part }) {
   if (pose) {
     const title = POSE_NAMES[pose];
-    return { name: title, title, phrase: postureScene(pose, BOOK_CAMERA), side: POSTURE_SIDE, blade: BASE_BLADE, target: { pose } };
+    return { name: name ?? title, title, phrase: postureScene(pose, BOOK_CAMERA), side: POSTURE_SIDE, blade: BASE_BLADE, target: { pose } };
   }
   const { phrase, readable } = scenes.find(({ key }) => key === scene);
-  return { name, title: sceneName(phrase), phrase, readable, side: SCENE_SIDE, target: { scene } };
+  const shown = part ? { ...phrase, steps: phrase.steps.slice(part[0], part[1] + 1) } : phrase;
+  return { name, title: sceneName(phrase), phrase: shown, readable, side: SCENE_SIDE, target: { scene, part } };
 }
 
 function createBookMotion(targets) {
@@ -2207,7 +2318,7 @@ function bookPassages(part) {
   });
 }
 
-// The motions stop and go as the chapters leave the stage's place.
+// The motions stop and go as the chapters, or the comparison, leave the stage's place.
 function leaveChapter() {
   for (const motion of motions) motion.stop();
   motions = [];
@@ -2220,31 +2331,148 @@ function renderChapter() {
   const index = Math.max(0, parts.findIndex(({ id }) => id === state.read));
   const part = parts[index];
   for (const { id, button } of chapterButtons) setPressed(button, id === part.id);
-  // As when the 3D figures have loaded.
-  if (partShown === part.id) return motions.forEach((motion) => motion.draw());
+  // As when the 3D figures have loaded. Two books may have a part of the same id.
+  const shown = `${state.section}:${part.id}`;
+  if (partShown === shown) return motions.forEach((motion) => motion.draw());
   leaveChapter();
-  partShown = part.id;
+  partShown = shown;
   setText(readPlaceEl, sectionPlace(part));
   setText(readTitleEl, part.title);
   setText(readHungarianEl, part.hungarian);
   const figures = part.figures ?? [];
   readFiguresEl.replaceChildren(...figures.map(figureCard));
   readFiguresEl.classList.toggle("hidden", figures.length === 0);
-  // Many small pictures stand two by two.
-  readFiguresEl.classList.toggle("book-figures--many", figures.length > 6);
+  // More than a few pictures stand two by two.
+  readFiguresEl.classList.toggle("book-figures--many", figures.length > 3);
   const passages = bookPassages(part);
   readBodyEl.replaceChildren(...passages, ...(figures.length ? [] : [readFiguresEl]));
   readBodyEl.classList.toggle("reading--beside", figures.length > 0 || motions.length > 0);
   // They are drawn at the size they have, now that they are on the page.
   for (const motion of motions) motion.draw();
+  renderMotionVersions(readVersionsNoteEl);
+  renderTurn(readPrevButton, parts[index - 1], readNextButton, parts[index + 1]);
+}
+
+// Whether any motion may be drawn in the person's own version of a posture, said under them.
+function renderMotionVersions(noteEl) {
   const have = motions.length ? versionedPostures() : [];
-  readVersionsNoteEl.classList.toggle("hidden", have.length === 0);
-  if (have.length) setText(readVersionsNoteEl, versionsNote(have));
-  const [before, after] = [parts[index - 1], parts[index + 1]];
-  readPrevButton.classList.toggle("hidden", !before);
-  readNextButton.classList.toggle("hidden", !after);
-  setText(readPrevButton, before ? `Previous: ${before.title}` : "");
-  setText(readNextButton, after ? `Next: ${after.title}` : "");
+  noteEl.classList.toggle("hidden", have.length === 0);
+  if (have.length) setText(noteEl, versionsNote(have));
+}
+
+// The buttons to what comes before and after, which are not there at the two ends.
+function renderTurn(prevEl, before, nextEl, after) {
+  prevEl.classList.toggle("hidden", !before);
+  nextEl.classList.toggle("hidden", !after);
+  setText(prevEl, before ? `Previous: ${before.title}` : "");
+  setText(nextEl, after ? `Next: ${after.title}` : "");
+}
+
+// ---------- Two books side by side ----------
+//
+// One topic at a time (compare.js): what changed in a few words, what each book teaches of it, in motion and in its pictures,
+// and the points one by one, each the same in both books or changed.
+
+let topicButtons = [];
+
+function renderTopicList() {
+  if (topicButtons.length) return;
+  topicListEl.replaceChildren(
+    ...COMPARISONS.map(({ title, topics }) => {
+      const row = element("div", "base-buttons");
+      for (const topic of topics) {
+        const button = element("button", "chapter-button chapter-button--plain");
+        button.type = "button";
+        button.append(element("span", "chapter-button__title", topic.title));
+        button.addEventListener("click", () => compareOn(topic.id));
+        row.append(button);
+        topicButtons.push({ id: topic.id, button });
+      }
+      const list = element("div", "list-group");
+      list.append(element("h3", "list-group__title", title), row);
+      return list;
+    }),
+  );
+}
+
+// What one book has on a topic: its motion, its pictures, and where to read it in the book's own chapters.
+function compareSide(section, { at, motions: targets = [], figures = [] }) {
+  const { author, title, year, figures: pictures } = BOOKS[section];
+  const side = element("section", "compare-side");
+  const head = element("h3", "compare-side__title", author);
+  head.append(element("span", "compare-side__book", `${title}, ${year}`));
+  side.append(head);
+  if (targets.length) side.append(createBookMotion(targets));
+  if (figures.length) {
+    const row = element("div", "book-figures compare-side__figures");
+    row.append(...figures.map((n) => figureCard(pictures[n])));
+    side.append(row);
+  }
+  const parts = partsOf(section);
+  const links = element("div", "compare-side__read");
+  links.append(element("p", "compare-side__label", "Read it in the chapters"));
+  for (const id of at) links.append(partButton(parts.find((part) => part.id === id), () => readInBook(section, id)));
+  side.append(links);
+  return side;
+}
+
+// What a point of a topic is: the same in both books, changed, or only in one of them.
+const ROW_KINDS = { same: "Same", changed: "Changed", gap: "In one book only" };
+const rowKind = ({ both, gap }) => (both !== undefined ? "same" : gap ? "gap" : "changed");
+
+// The points of a topic, a row each. One that both books teach alike has one cell for the two. The roles are said, as on a
+// phone the rows are laid out as blocks and would lose them.
+function compareTable(rows) {
+  const part = (tag, role, className, text) => {
+    const el = element(tag, className, text);
+    el.setAttribute("role", role);
+    return el;
+  };
+  const table = part("table", "table", "compare-table");
+  const top = part("tr", "row", "compare-table__head");
+  top.append(...["Point", ...BOOK_IDS.map((id) => `${BOOKS[id].author.split(" ")[0]}, ${BOOKS[id].year}`)].map((text) => part("th", "columnheader", "", text)));
+  const thead = part("thead", "rowgroup", "");
+  thead.append(top);
+  const tbody = part("tbody", "rowgroup", "");
+  for (const row of rows) {
+    const alike = row.both !== undefined;
+    const kind = rowKind(row);
+    const tr = part("tr", "row", `compare-table__row is-${kind}`);
+    const name = part("th", "rowheader", "compare-table__what");
+    name.append(element("span", "", row.what), element("span", "compare-table__tag", ROW_KINDS[kind]));
+    const cells = alike ? [part("td", "cell", "", row.both)] : BOOK_IDS.map((id) => part("td", "cell", "", row[id]));
+    if (alike) {
+      cells[0].colSpan = BOOK_IDS.length;
+      cells[0].setAttribute("aria-colspan", BOOK_IDS.length);
+    }
+    tr.append(name, ...cells);
+    tbody.append(tr);
+  }
+  table.append(thead, tbody);
+  return table;
+}
+
+function renderComparison() {
+  renderTopicList();
+  for (const { id, button } of topicButtons) setPressed(button, id === state.topic);
+  const shown = `compare:${state.topic}`;
+  if (partShown === shown) return motions.forEach((motion) => motion.draw());
+  leaveChapter();
+  partShown = shown;
+  const index = TOPICS.findIndex(({ id }) => id === state.topic);
+  const topic = TOPICS[index];
+  const count = (kind) => topic.rows.filter((row) => rowKind(row) === kind).length;
+  setText(comparePlaceEl, COMPARISONS.find(({ topics }) => topics.includes(topic)).title);
+  setText(compareTitleEl, topic.title);
+  setText(compareSummaryEl, topic.summary);
+  const counts = [[count("same"), "the same"], [count("changed"), "changed"], [count("gap"), "in one book only"]].filter(([n]) => n > 0);
+  setText(compareCountEl, `${topic.rows.length} points: ${counts.map(([n, what]) => `${n} ${what}`).join(", ")}.`);
+  compareSidesEl.replaceChildren(...BOOK_IDS.map((id) => compareSide(id, topic.sides[id])));
+  compareRowsEl.replaceChildren(compareTable(topic.rows));
+  // They are drawn at the size they have, now that they are on the page.
+  for (const motion of motions) motion.draw();
+  renderMotionVersions(compareVersionsNoteEl);
+  renderTurn(comparePrevButton, TOPICS[index - 1], compareNextButton, TOPICS[index + 1]);
 }
 
 // What a joint's slider says of a value: the number, its unit and the name of the position it is on, if it has one.
@@ -2647,9 +2875,10 @@ function render() {
   if (state.mode !== "creator") state.record = false;
   if (state.record && !wasRecording) recording = { count: 0, last: null };
   wasRecording = state.record;
-  // The chapters have no stage to draw.
-  if (state.mode === "read") {
-    renderChapter();
+  // The chapters and the comparison have no stage to draw.
+  if (state.mode === "read" || state.mode === "compare") {
+    if (state.mode === "read") renderChapter();
+    else renderComparison();
     return keepFocus();
   }
   if (partShown) leaveChapter();

@@ -357,6 +357,10 @@ code {
     order: -1;
   }
 
+  .book-picker {
+    order: -2;
+  }
+
   .workspace__side {
     order: 1;
   }
@@ -394,6 +398,7 @@ code {
     max-height: calc(100vh - 24px);
   }
 
+  .workspace.is-reading .book-picker,
   .workspace.is-reading .view-switch {
     flex: 0 0 auto;
   }
@@ -516,6 +521,7 @@ code {
 .pose-button,
 .scene-button,
 .base-button,
+.book-button,
 .chapter-button {
   border: 1px solid var(--panel-line);
   background: var(--panel);
@@ -529,6 +535,7 @@ code {
 .pose-button[aria-pressed="true"],
 .scene-button[aria-pressed="true"],
 .base-button[aria-pressed="true"],
+.book-button[aria-pressed="true"],
 .chapter-button[aria-pressed="true"] {
   border-color: var(--accent);
   box-shadow: inset 0 0 0 1px var(--accent);
@@ -539,6 +546,7 @@ code {
 .pose-button:not([aria-pressed="true"]):enabled:hover,
 .scene-button:not([aria-pressed="true"]):hover,
 .base-button:not([aria-pressed="true"]):hover,
+.book-button:not([aria-pressed="true"]):hover,
 .chapter-button:not([aria-pressed="true"]):hover,
 .icon-button:hover,
 .outline-button:enabled:hover {
@@ -1967,8 +1975,10 @@ code {
   gap: 6px;
 }
 
+/* As wide as its height leaves it, and not stretched to its column, which would squash a tall one. */
 .book-figure__image {
   display: block;
+  align-self: flex-start;
   width: auto;
   max-width: 100%;
   height: auto;
@@ -1993,6 +2003,47 @@ code {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
   align-items: start;
+}
+
+/* ---------- The books to choose from ---------- */
+
+/* Two books side by side, and under them the button that compares them. */
+.book-picker {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.book-button {
+  min-height: 44px;
+  padding: 10px 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.book-button__year {
+  font-size: 12px;
+  color: var(--muted);
+}
+
+.book-button__author {
+  font-weight: 600;
+  line-height: 1.3;
+}
+
+.book-button__title {
+  font-size: 13px;
+  font-style: italic;
+  line-height: 1.3;
+  color: var(--text-quiet);
+}
+
+.book-button--compare {
+  grid-column: 1 / -1;
+  align-items: center;
+  justify-content: center;
+  font-weight: 600;
 }
 
 /* ---------- The chapters of the book ---------- */
@@ -2023,6 +2074,11 @@ code {
 
 .chapter-button[aria-pressed="true"] .chapter-button__title {
   font-weight: 600;
+}
+
+/* One without a number, as a topic that the books are compared on. */
+.chapter-button--plain {
+  display: block;
 }
 
 .panel--reading {
@@ -2327,6 +2383,168 @@ code {
 
 .book-table tbody tr {
   border-top: 1px solid var(--line-soft);
+}
+
+/* ---------- Two books side by side ---------- */
+
+.compare-summary {
+  max-width: 72ch;
+}
+
+/* Beside each other as long as each has the room for its motion, and one under the other where not. */
+.compare-sides {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 280px), 1fr));
+  align-items: start;
+  gap: 28px;
+}
+
+.compare-side {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.compare-side__title {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0 8px;
+  font-size: 17px;
+  font-weight: 700;
+  line-height: 1.35;
+}
+
+.compare-side__book {
+  font-size: 14px;
+  font-weight: 400;
+  color: var(--muted);
+}
+
+/* The pictures of a side stand two by two. */
+.compare-side__figures {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  align-items: start;
+}
+
+.compare-side__figures .book-figure__image {
+  max-height: 320px;
+}
+
+.compare-side__read {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.compare-side__label {
+  font-size: 13px;
+  color: var(--muted);
+}
+
+.compare-points {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.compare-table {
+  width: 100%;
+  border-collapse: collapse;
+  table-layout: fixed;
+  font-size: 15px;
+  line-height: 1.5;
+}
+
+.compare-table th,
+.compare-table td {
+  padding: 12px;
+  text-align: left;
+  vertical-align: top;
+  overflow-wrap: break-word;
+}
+
+.compare-table__head th {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--text-quiet);
+  background: var(--selected);
+}
+
+.compare-table__head th:first-child {
+  width: 24%;
+}
+
+.compare-table tbody tr {
+  border-top: 1px solid var(--line-soft);
+}
+
+.compare-table__what span {
+  display: block;
+  font-weight: 600;
+}
+
+/* Whether the point is the same in both books or changed, in words, so that the colour is not all that says it. */
+.compare-table__what .compare-table__tag {
+  margin-top: 4px;
+  width: max-content;
+  padding: 1px 8px;
+  border: 1px solid var(--accent);
+  border-radius: 999px;
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--text);
+}
+
+.compare-table__row.is-same .compare-table__tag,
+.compare-table__row.is-gap .compare-table__tag {
+  border-color: var(--line);
+  color: var(--muted);
+}
+
+.compare-table__row.is-same td {
+  background: var(--selected);
+  color: var(--text-soft);
+}
+
+/* On a phone the two books keep a column each, and the point stands over them. */
+@media (max-width: 700px) {
+  .compare-table,
+  .compare-table thead,
+  .compare-table tbody {
+    display: block;
+  }
+
+  .compare-table tr {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .compare-table__head th:first-child {
+    display: none;
+  }
+
+  .compare-table__what,
+  .compare-table__row.is-same td {
+    grid-column: 1 / -1;
+  }
+
+  .compare-table th,
+  .compare-table td {
+    padding: 8px 6px;
+  }
+
+  .compare-table__what {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .compare-table__what .compare-table__tag {
+    margin-top: 0;
+  }
 }
 
 .reading__turn {

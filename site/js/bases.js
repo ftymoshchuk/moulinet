@@ -1,25 +1,30 @@
 // The base postures: each pose in the library, described in words, in the
 // order they are learned, and the phrase that shows them one fencer at a time.
-import { FIGURES } from "./book.js";
+import { BOOKS } from "./books.js";
 import { POSE_NAMES } from "./library.js";
 
 // The base postures belong to the sections of the page (SECTIONS in library.js),
-// since what live knowledge and a book teach are not the same postures. Each
+// since what live knowledge and each book teach are not the same postures. Each
 // section lists its groups in the order the page shows them, and says a word about
 // them. The groups of live knowledge say what the postures are for. The one group
-// of the book's section is not a purpose but a source: the postures of the base
-// chapters of Leszák Károly's Kardvívás (1906), as the translation in
-// sources/kardvivas-1906 gives them. Each says where in the book it is, and what
-// the book leaves open. They come after the others, so those keep their order.
+// of a book's section is not a purpose but a source: the postures of the chapters
+// that are translated, as the translations in sources/kardvivas-1906 and
+// sources/arlow-1902 give them. Each says where in the book it is, and what the
+// book leaves open. They come after the others, so those keep their order.
 export const BASE_SECTIONS = {
   live: {
     groups: ["Stance", "Footwork", "Attack", "Defence"],
     intro: "One fencer, one posture at a time. Pick one here, or use the arrows under the stage. The camera turns the view.",
   },
-  book: {
+  leszak: {
     groups: ["Leszák, 1906"],
     intro: "From the base chapters of Leszák Károly's Kardvívás (1906). Each posture says where in the book it is, and what the book leaves open. Pick one here, or use the arrows under the stage.",
     note: "The book's movements and the pair exercises made from it are in this section's practice library, and everything the book says, as far as it is translated, is in its Chapters.",
+  },
+  arlow: {
+    groups: ["Arlow, 1902"],
+    intro: "From the first four chapters of Arlow Gusztáv's A kardvívás (1902): the first position, the sabre in the high line, the two guards and the five invitations. Pick one here, or use the arrows under the stage.",
+    note: "The book's movements are in this section's practice library, and everything the book says, as far as it is translated, is in its Chapters.",
   },
 };
 
@@ -42,14 +47,15 @@ export const BOOK_CAMERA = -78;
 // blade whole. The library keeps whole blades in view.
 export const BASE_BLADE = 60;
 
-// A posture the book pictures shows its figures (book.js), beside the stage.
-const figure = (n) => FIGURES[n];
+// A posture a book pictures shows its figures (books.js), beside the stage.
+const figure = (n) => BOOKS.leszak.figures[n];
+const arlowFigures = (...numbers) => numbers.map((n) => BOOKS.arlow.figures[n]);
 // Said under the photographs: they are as printed, and the fencer in them is
 // right-handed, as the one on the stage is.
 export const FIGURE_NOTE = "As printed in the book. Its fencer is right-handed, and so is the one on the stage.";
 
 // `text` says what the posture is and what it is for. `points` are the parts
-// worth looking at, as [what, how]. A posture the book pictures has its `figures`.
+// worth looking at, as [what, how]. A posture a book pictures has its `figures`.
 export const BASES = [
   {
     pose: "guard",
@@ -373,6 +379,128 @@ export const BASES = [
     ],
     figures: [figure(16)],
   },
+
+  // Arlow's, in his book's order.
+  {
+    pose: "firstPosition",
+    group: "Arlow, 1902",
+    text: "Where everything in the 1902 book begins: the salute, the fencing stance and, at first, the swings. The fencer stands upright facing the opponent, heels together, the sabre held down in front of the right thigh.",
+    points: [
+      ["Feet", "The heels touch and the feet stand at a right angle, the right foot pointing straight at the opponent."],
+      ["Body", "Naturally upright, half sideways: the left shoulder pressed back and the right hip drawn in a little."],
+      ["Sword arm", "Stretched out and down, in front of the right thigh."],
+      ["Point", "Straight in front of the right foot, a span from the ground, the edge to the right."],
+      ["Left hand", "Holds the mask at the left side of the chest. The mask is not drawn here."],
+      ["Book", "Arlow Gusztáv, A kardvívás (1902), §3, Fig. 5. In Italian prima posizione."],
+    ],
+    figures: arlowFigures(5),
+  },
+  {
+    pose: "highLine",
+    group: "Arlow, 1902",
+    text: "The first movement of the salute and the first count of the fencing stance, and where every swing exercise starts. With the point held like this, says the book, no direct cut can reach you without the opponent running on to it.",
+    points: [
+      ["Sword arm", "Stretched out level, at the height of the shoulder, over the fencing line."],
+      ["Blade", "Level, in one line with the arm."],
+      ["Point", "In front of the right shoulder. In the low line the arm slants down, and the point is in front of the hip."],
+      ["Hand", "The edge to the right, the second hand position. For the swing exercises it is turned down, the third."],
+      ["Feet", "As in the first position."],
+      ["Book", "Arlow Gusztáv, A kardvívás (1902), §§3–4, Fig. 6."],
+    ],
+    figures: arlowFigures(6),
+  },
+  {
+    pose: "tierceGuard",
+    group: "Arlow, 1902",
+    text: "The first of the book's two fencing stances, equally fit for attack and defence, and the one that schooling mostly starts from, so that “guard” by itself means this one.",
+    points: [
+      ["Legs", "The knees bent until they are over the toes, the right foot two foot-lengths in front of the left."],
+      ["Sword arm", "Bent at the elbow so that the forearm is level."],
+      ["Point", "Directed at the opponent's right eye. It holds the opponent off."],
+      ["Hand", "The edge to the right and down, the 2/3."],
+      ["Covers", "The hand and the outer face."],
+      ["Book", "Arlow Gusztáv, A kardvívás (1902), §3, Figs. 7 and 8. Close to the Guard of Live knowledge."],
+    ],
+    figures: arlowFigures(7, 8),
+  },
+  {
+    pose: "secondeGuard",
+    group: "Arlow, 1902",
+    text: "The second fencing stance, and the better start for a fencer who wants to put the weight on defence. The introduction says that the whole defence of the book is based on it, and that the tierce guard is only passed through.",
+    points: [
+      ["Legs", "The feet and the body as in the tierce guard."],
+      ["Sword arm", "The arm lightly bent, the forearm level, turned up at the elbow; the shoulder easy."],
+      ["Point", "Directed at the opponent's hip."],
+      ["Hand", "The edge to the right and up, the 1/2."],
+      ["Book", "Arlow Gusztáv, A kardvívás (1902), §3, Figs. 9 and 10."],
+    ],
+    figures: arlowFigures(9, 10),
+  },
+  {
+    pose: "primeInvitation",
+    group: "Arlow, 1902",
+    text: "The first of the five invitations. It covers the inner side and gives the outer one away, so that the opponent will attack there. As a parry it is the same position, but moving.",
+    points: [
+      ["Sword arm", "Almost stretched, the elbow turned up. You see out over it."],
+      ["Hand", "The fist in front of the left shoulder, the edge to the left and forward: the 1/4, which the hand positions call 4/1."],
+      ["Blade", "Pointing downward."],
+      ["Covers", "The inner side: the inner face, the chest and the belly. Open are the side, the outer face and the arm."],
+      ["Book", "Arlow Gusztáv, A kardvívás (1902), §5, Fig. 16."],
+    ],
+    figures: arlowFigures(16),
+  },
+  {
+    pose: "secondeInvitation",
+    group: "Arlow, 1902",
+    text: "The seconde guard taken a little further out to the right. It covers the side and gives away the whole head and the inner side.",
+    points: [
+      ["Sword arm", "Easily stretched, as in the seconde guard, the fist somewhat to the right, at the height of the armpit."],
+      ["Hand", "The edge to the right and up, the 1/2."],
+      ["Point", "Down, a span to the right of the opponent's side."],
+      ["Covers", "The side. Open are the whole head, the inner face, the chest and the belly."],
+      ["Book", "Arlow Gusztáv, A kardvívás (1902), §5, Fig. 17."],
+    ],
+    figures: arlowFigures(17),
+  },
+  {
+    pose: "tierceInvitation",
+    group: "Arlow, 1902",
+    text: "The tierce guard, except that the point is out of the line. It covers the outer side of the head and the arm.",
+    points: [
+      ["Sword arm", "As in the tierce guard: bent at the elbow, the forearm level."],
+      ["Point", "Not in the line, but a span to the right of it."],
+      ["Hand", "The edge to the right and a little down, the 2/3."],
+      ["Covers", "The outer side of the head, and the arm. Open are the head, the inner face, the chest, the belly and the side."],
+      ["Book", "Arlow Gusztáv, A kardvívás (1902), §5, Fig. 18."],
+    ],
+    figures: arlowFigures(18),
+  },
+  {
+    pose: "quarteInvitation",
+    group: "Arlow, 1902",
+    text: "The arm of the tierce guard, brought all the way in front of the left side. It covers the inner side of the body.",
+    points: [
+      ["Sword arm", "The forearm level as in the tierce guard, but in front of the left side."],
+      ["Point", "At the height of the eye, and somewhat to its left."],
+      ["Hand", "The edge to the left and forward, the 3/4."],
+      ["Covers", "The inner side. Open are the head and the whole outer side."],
+      ["Book", "Arlow Gusztáv, A kardvívás (1902), §5, Fig. 19."],
+    ],
+    figures: arlowFigures(19),
+  },
+  {
+    pose: "quinteInvitation",
+    group: "Arlow, 1902",
+    text: "The sabre as a roof over the head. It covers the head from above, and gives away the side and the inner openings.",
+    points: [
+      ["Hand", "The fist at the height of the right temple, the edge up, the first hand position."],
+      ["Sword arm", "Bent a little at the elbow. The book prints “the sabre”, and must mean the arm."],
+      ["Blade", "Level, its point to the left and forward."],
+      ["Covers", "The head from above. Open are the side and the inner openings."],
+      ["Book", "Arlow Gusztáv, A kardvívás (1902), §5, Fig. 20."],
+    ],
+    figures: arlowFigures(20),
+  },
 ];
 
 /** The base postures of a section of the page, in the order they are shown. */
@@ -397,7 +525,7 @@ export function postureScene(pose, camera) {
 export function basePhrase(section) {
   return {
     name: "Base postures",
-    camera: section === "book" ? BOOK_CAMERA : BASE_CAMERA,
+    camera: Object.hasOwn(BOOKS, section ?? "") ? BOOK_CAMERA : BASE_CAMERA,
     solo: true,
     steps: (section === undefined ? BASES : basesOf(section)).map(({ pose }) => ({ label: POSE_NAMES[pose], hold: 1000, A: { pose, x: BASE_X } })),
   };

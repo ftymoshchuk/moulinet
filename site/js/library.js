@@ -1,6 +1,7 @@
 // The poses, the built-in phrases, and the joints the sliders move.
 
 import { AIR_CUTS } from "./aircuts.js";
+import { ARLOW_MOVEMENTS } from "./arlow-movements.js";
 import { BOUND_EXERCISES } from "./binds.js";
 import { MOVEMENTS } from "./movements.js";
 import { PAIR_EXERCISES } from "./pairs.js";
@@ -27,7 +28,8 @@ import { SALUTES } from "./salute.js";
 //                 positions of the old sabre books: 0 is the third, thumb up and the
 //                 edge down; -90 the second, palm down and the edge out; -180 the
 //                 first, thumb down and the edge up; 90 the fourth, palm up and the
-//                 edge in; and the halves between them, -45 the 2/3
+//                 edge in; and the halves between them, -45 the 2/3 and 135, past
+//                 the fourth, the 4/1
 //   rArm, rFore   rear arm, hand on the hip
 //   look          how far the head is turned from the opponent, toward the camera;
 //                 there is no slider for it
@@ -98,6 +100,23 @@ export const POSES = {
   lowQuarte2: { arm: -95, fore: -35, blade: 0, yaw: 80, hand: 0 },
   sixte: { arm: -6, armYaw: 79, fore: 77, foreYaw: -9, blade: 77, yaw: -64, hand: 90 },
   septime: { arm: 105, fore: 20, blade: -85, yaw: -28, hand: -90 },
+
+  // The postures of Lovag Arlow Gusztáv's A kardvívás (1902), its first four
+  // chapters, in the translation in sources/arlow-1902. The first position and the
+  // sabre in the high line stand as the basic stance does, the heels together; the
+  // two guards and the five invitations stand in the guard's stance. In the first
+  // position the left hand holds the mask against the chest, which is not drawn. The
+  // edge in the prime invitation is where the book has it, between the fourth
+  // position and the first, the 4/1.
+  firstPosition: { hipX: 6, hipY: 97, footF: 12, toeBack: 0, turn: 45, arm: -72, fore: -72, blade: -43, yaw: 9, hand: -90, rArm: -80, rFore: 45 },
+  highLine: { hipX: 6, hipY: 97, footF: 12, toeBack: 0, turn: 45, arm: 0, armYaw: -5, fore: 0, foreYaw: -5, blade: 0, yaw: 4, hand: -90 },
+  tierceGuard: { arm: -34, fore: 0, blade: 25, yaw: 8, hand: -45 },
+  secondeGuard: { arm: -14, fore: 0, blade: -28, yaw: 6, hand: -135 },
+  primeInvitation: { arm: 17, armYaw: 11, fore: -21, foreYaw: 32, blade: -66, yaw: 34, hand: 135 },
+  secondeInvitation: { arm: -18, armYaw: -16, fore: -2, foreYaw: -14, blade: -36, yaw: -4, hand: -135 },
+  tierceInvitation: { arm: -34, fore: 0, blade: 34, yaw: -8, hand: -45 },
+  quarteInvitation: { arm: -84, armYaw: 8, fore: 0, foreYaw: 52, blade: 50, yaw: 38, hand: 45 },
+  quinteInvitation: { arm: -8, armYaw: -14, fore: 74, foreYaw: -4, blade: 8, yaw: 60, hand: -180 },
 };
 
 export const POSE_NAMES = {
@@ -127,6 +146,15 @@ export const POSE_NAMES = {
   lowQuarte2: "Low quarte (2)",
   sixte: "Sixte",
   septime: "Septime",
+  firstPosition: "First position",
+  highLine: "Sabre in the high line",
+  tierceGuard: "Tierce guard",
+  secondeGuard: "Seconde guard",
+  primeInvitation: "Prime invitation",
+  secondeInvitation: "Seconde invitation",
+  tierceInvitation: "Tierce invitation",
+  quarteInvitation: "Quarte invitation",
+  quinteInvitation: "Quinte invitation",
 };
 
 // The drills from the classes, as they were taught there. Those of 15 November come first: A attacks and B defends.
@@ -250,23 +278,31 @@ const backInGuard = (ms) => ({ label: "Both back in guard", ms, hold: 500, A: in
 // between the fencers, so two blades that cross in the side view can still pass
 // each other in depth.
 //
-// The page keeps what it teaches in two sections, one tab each, and each section
-// has its own base postures (see bases.js) and its own scenes. Live knowledge is
-// what was learned in person and practised; Book knowledge is what a book teaches,
-// taken from its text. The Creator, the third tab, belongs to neither.
-export const SECTIONS = [
+// The page keeps what it teaches in two tabs. Live knowledge is what was learned
+// in person and practised; Book knowledge is what the books teach, taken from their
+// text. The Creator, the third tab, belongs to neither.
+export const TABS = [
   { id: "live", name: "Live knowledge" },
   { id: "book", name: "Book knowledge" },
+];
+// Each tab has sections, and each section its own base postures (see bases.js) and
+// its own scenes. Live knowledge is one section; Book knowledge has one for each of
+// its books (see books.js), and opens on the first that is listed here.
+export const SECTIONS = [
+  { id: "live", tab: "live", name: "Live knowledge" },
+  { id: "leszak", tab: "book", name: "Leszák, 1906" },
+  { id: "arlow", tab: "book", name: "Arlow, 1902" },
 ];
 
 // These are the scenes the practice library starts with, each in a `section` of
 // the page. Live knowledge has what was learned live: the drills from the classes,
 // each saying which class, as a scene may with a `source`, the kind of learning it
-// comes from, an `event`, where it was noted, and a `reference` link. Book knowledge
-// has the movements of the book for one fencer (movements.js, aircuts.js for the air
+// comes from, an `event`, where it was noted, and a `reference` link. The section of
+// Leszák's book has its movements for one fencer (movements.js, aircuts.js for the air
 // cuts, and salute.js) and the pair exercises made from it (pairs.js, and binds.js for
-// those from a bind), each saying which section and pages, in the book's order and
-// each in a `group`, the heading it has in the list.
+// those from a bind), and that of Arlow's its movements (arlow-movements.js), each
+// saying which section and pages, in the book's order and each in a `group`, the
+// heading it has in the list.
 // A `readable` one is slowed further at the slow speeds, until each step is on show
 // long enough for its title to be read (`readingPace` in phrase.js).
 // The page opens on the first.
@@ -402,11 +438,12 @@ export const PRESETS = [
   ...SALUTES,
   ...PAIR_EXERCISES,
   ...BOUND_EXERCISES,
+  ...ARLOW_MOVEMENTS,
 ];
 
 // The hand positions the books name, by how far the hand is turned (see `hand`
 // above), so the slider can say which one it is on.
-export const HAND_POSITIONS = { "-180": "1st", "-135": "1/2", "-90": "2nd", "-45": "2/3", 0: "3rd", 45: "3/4", 90: "4th" };
+export const HAND_POSITIONS = { "-180": "1st", "-135": "1/2", "-90": "2nd", "-45": "2/3", 0: "3rd", 45: "3/4", 90: "4th", 135: "4/1" };
 
 // The sliders under "Adjust this moment", in order. `x` is where the fencer
 // stands on the piste; every other key overrides a value of the pose. A slider
@@ -430,7 +467,7 @@ export const JOINTS = [
   { key: "foreYaw", label: "Forearm across the chest", min: -90, max: 90, unit: "°" },
   { key: "blade", label: "Blade angle", min: -180, max: 180, unit: "°" },
   { key: "yaw", label: "Blade across the body", min: -85, max: 85, unit: "°" },
-  { key: "hand", label: "Hand position", min: -180, max: 90, step: 15, unit: "°", names: HAND_POSITIONS },
+  { key: "hand", label: "Hand position", min: -180, max: 135, step: 15, unit: "°", names: HAND_POSITIONS },
   { key: "rArm", label: "Rear upper arm", min: -180, max: 180, unit: "°" },
   { key: "rFore", label: "Rear forearm", min: -180, max: 180, unit: "°" },
 ];

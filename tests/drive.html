@@ -29,13 +29,15 @@
           // address taken back, half the virtual time the long page has for all its drivers (VIRTUAL_TIME in browser.test.js).
           // Opened as drive.html?stage, again in a browser that cannot draw in 3D, since it is not the figures it looks at, it
           // goes through every step of every scene at two widths of the page, and turns the stage by dragging it. Opened as
-          // drive.html?motions, in the same browser, it does so with the motions in the chapters of the book, and plays them.
+          // drive.html?motions, in the same browser, it does so with the motions in the chapters of the book, and plays them; and
+          // as drive.html?books it goes from book to book, reads the second as the long page does the first, and compares them.
           if (location.search === "?fallback") await driveFallback(win, frame.contentDocument, results.seen);
           else if (location.search === "?record") await driveRecord(win, frame.contentDocument, results.seen);
           else if (location.search === "?posture") drivePostureDrag(win, frame.contentDocument, results.seen);
           else if (location.search === "?backup") await driveBackup(win, frame.contentDocument, results.seen);
           else if (location.search === "?stage") driveStage(win, frame.contentDocument, results.seen);
           else if (location.search === "?motions") await driveMotions(win, frame.contentDocument, results.seen);
+          else if (location.search === "?books") await driveBooks(win, frame.contentDocument, results.seen);
           else {
             drive(win, frame.contentDocument, results.seen);
             await drivePostures(win, frame.contentDocument, results.seen);
@@ -50,6 +52,22 @@
         }
         document.getElementById("results").textContent = JSON.stringify(results);
       });
+
+      // Whether each of the images, in the lists they are in, loads at the size the page says it has.
+      function allLoaded(asked) {
+        const loaded = (image) =>
+          image.complete
+            ? Promise.resolve()
+            : new Promise((resolve) => {
+                image.addEventListener("load", resolve, { once: true });
+                image.addEventListener("error", resolve, { once: true });
+              });
+        return Promise.all(
+          asked.map((images) =>
+            Promise.all(images.map((image) => loaded(image).then(() => image.naturalWidth === Number(image.getAttribute("width")) && image.naturalHeight === Number(image.getAttribute("height"))))),
+          ),
+        );
+      }
 
       // The book's photographs of its postures, and all its pictures in the chapters, load at the size the page says. Each posture's are asked for as it is
       // shown, and all are waited for together. What is waited for is the load, which is what the page promises: a
@@ -67,19 +85,6 @@
           part.click();
           return $$("#read-figures img");
         });
-        const loaded = (image) =>
-          image.complete
-            ? Promise.resolve()
-            : new Promise((resolve) => {
-                image.addEventListener("load", resolve, { once: true });
-                image.addEventListener("error", resolve, { once: true });
-              });
-        const allLoaded = (asked) =>
-          Promise.all(
-            asked.map((images) =>
-              Promise.all(images.map((image) => loaded(image).then(() => image.naturalWidth === Number(image.getAttribute("width")) && image.naturalHeight === Number(image.getAttribute("height"))))),
-            ),
-          );
         [seen.figuresLoaded, seen.chapterFiguresLoaded] = await Promise.all([allLoaded(asked), allLoaded(inChapters)]);
       }
 
@@ -88,8 +93,10 @@
         const $ = (selector) => doc.querySelector(selector);
         const $$ = (selector) => [...doc.querySelectorAll(selector)];
         const button = (name) => $$("button").find((b) => (b.getAttribute("aria-label") ?? b.textContent).trim() === name);
-        const library = (section) => {
+        // The practice library of live knowledge, or of a book, by its place among the books.
+        const library = (section, book) => {
           button(section).click();
+          if (book !== undefined) $$(".book-button")[book].click();
           button("Practice library").click();
         };
 
@@ -99,8 +106,8 @@
         for (const width of [1280, 390]) {
           frame.width = width;
           const scenes = [];
-          for (const section of ["Live knowledge", "Book knowledge"]) {
-            library(section);
+          for (const [section, book] of [["Live knowledge"], ["Book knowledge", 1], ["Book knowledge", 0]]) {
+            library(section, book);
             for (let i = 0; i < $$(".scene-button").length; i++) {
               $$(".scene-button")[i].click();
               const places = new Set();
@@ -136,7 +143,7 @@
         const looks = () => ({ ...camera(), floor: $("#floor").getAttribute("d") });
         const drag = (...args) => ({ held: dragAcross(...args), ...looks(), letGo: !$("#stage-frame").classList.contains("is-turning") });
 
-        library("Book knowledge");
+        library("Book knowledge", 1);
         $$(".scene-button").find((card) => card.textContent.includes("Direct cuts at the tierce")).click();
         const slider = $("#camera").getBoundingClientRect();
         const turn = {
@@ -189,6 +196,32 @@
         seen.turn = turn;
       }
 
+      // Each motion in `inside`, at every one of its steps: how tall it is, and where its picture stands in it.
+      function motionsOnShow(win, doc, inside) {
+        const all = [];
+        for (const el of doc.querySelectorAll(`${inside} .motion`)) {
+          const picks = [...el.querySelectorAll(".motion__pick")];
+          for (const pick of picks.length ? picks : [null]) {
+            pick?.click();
+            const places = new Set();
+            let badPaths = 0;
+            const time = el.querySelector(".motion__time");
+            for (let k = 0; k <= 12; k++) {
+              time.value = String((Number(time.max) * k) / 12);
+              time.dispatchEvent(new win.Event("input", { bubbles: true }));
+              const [box, stage] = [el, el.querySelector(".motion__frame")].map((one) => one.getBoundingClientRect());
+              places.add([stage.top - box.top, stage.height, box.height].map((n) => n.toFixed(1)).join(" "));
+              badPaths += [...el.querySelectorAll("path")].filter((path) => /NaN|Infinity|undefined/.test(path.getAttribute("d") ?? "")).length;
+            }
+            all.push({ title: el.querySelector(".motion__title").textContent, places: [...places], fits: fits(doc), badPaths });
+          }
+        }
+        return all;
+      }
+
+      // Whether nothing on the page is wider than the window.
+      const fits = (doc) => doc.documentElement.scrollWidth <= doc.documentElement.clientWidth;
+
       // The motions in the chapters of the book.
       async function driveMotions(win, doc, seen) {
         const $ = (selector) => doc.querySelector(selector);
@@ -220,31 +253,14 @@
 
         // Each of them, at every one of its steps, at two widths: how tall it is, and where its picture stands in it.
         seen.steady = {};
-        let bad = 0;
         for (const width of [1280, 390]) {
           frame.width = width;
-          const all = [];
-          for (const chapter of $$(".chapter-button")) {
+          seen.steady[width] = [];
+          for (const chapter of $$("#chapter-list .chapter-button")) {
             chapter.click();
-            for (const el of $$(".motion")) {
-              const picks = [...el.querySelectorAll(".motion__pick")];
-              for (const pick of picks.length ? picks : [null]) {
-                pick?.click();
-                const places = new Set();
-                const time = el.querySelector(".motion__time");
-                for (let k = 0; k <= 12; k++) {
-                  input(time, (Number(time.max) * k) / 12);
-                  const [box, stage] = [el, el.querySelector(".motion__frame")].map((one) => one.getBoundingClientRect());
-                  places.add([stage.top - box.top, stage.height, box.height].map((n) => n.toFixed(1)).join(" "));
-                  bad += [...el.querySelectorAll("path")].filter((path) => /NaN|Infinity|undefined/.test(path.getAttribute("d") ?? "")).length;
-                }
-                all.push({ title: el.querySelector(".motion__title").textContent, places: [...places], fits: doc.documentElement.scrollWidth <= doc.documentElement.clientWidth });
-              }
-            }
+            seen.steady[width].push(...motionsOnShow(win, doc, "#read-body"));
           }
-          seen.steady[width] = all;
         }
-        seen.badPaths = bad;
         frame.width = 1280;
 
         // ---------- Playing ----------
@@ -307,6 +323,143 @@
         win.localStorage.setItem("moulinet.postures", JSON.stringify({ version: 1, postures: { atEase: { arm: -20 } } }));
         win.dispatchEvent(new win.StorageEvent("storage", { key: "moulinet.postures" }));
         seen.version = { without, note: note(), changed: drawn() !== builtIn };
+      }
+
+      // From book to book, and the two set side by side.
+      async function driveBooks(win, doc, seen) {
+        const $ = (selector) => doc.querySelector(selector);
+        const $$ = (selector) => all(doc, selector);
+        const text = (selector) => says(doc, selector);
+        const button = (name) => $$("button").find((b) => b.textContent.trim() === name);
+        const pressed = (selector) => $$(`${selector}[aria-pressed=true]`);
+        seen.badPaths = 0;
+        const check = () => {
+          seen.badPaths += $$("#stage path").filter((path) => /NaN|Infinity|undefined/.test(path.getAttribute("d") ?? "")).length;
+        };
+        const picker = () => ({ shown: seenOf($("#book-picker")), pressed: pressed(".book-button").map((b) => b.textContent), switchShown: seenOf($("#view-switch")), chosen: pressed("[data-mode]").map((b) => b.dataset.mode) });
+        const panels = () => $$("main section.panel").filter(seenOf).map((panel) => [...panel.classList].find((name) => name.startsWith("panel--")).slice(7));
+        const beside = (prev, next) => [prev, next].filter((selector) => seenOf($(selector))).map(text);
+
+        // ---------- Which book ----------
+
+        const books = {};
+        seen.books = books;
+        books.live = picker().shown;
+        button("Book knowledge").click();
+        books.names = $$(".book-button").map((b) => [...b.children].map((part) => part.textContent));
+        books.opened = { ...picker(), title: text("#scene-title") };
+        const [second, first, compare] = $$(".book-button");
+        second.click();
+        books.second = { ...picker(), title: text("#scene-title"), announced: text("#announcer") };
+        books.scenes = lookAtScenes(win, doc, check);
+        books.list = sceneList(doc);
+        button("Base postures").click();
+        books.base = { intro: text("#bases-intro"), note: text("#bases-note"), camera: $("#camera").value };
+        books.postures = lookAtPostures(doc, check);
+        books.groups = $$("#base-list .list-group__title").map((title) => title.textContent);
+        const images = [];
+        for (const posture of $$(".base-button")) {
+          posture.click();
+          images.push($$("#base-figures img"));
+        }
+        button("Chapters").click();
+        books.read = { panels: panels(), intro: text("#chapters-intro"), groups: $$("#chapter-list .list-group__title").map((title) => title.textContent), at: readingNow(doc) };
+        books.parts = lookAtParts(doc);
+        for (const part of $$("#chapter-list .chapter-button")) {
+          part.click();
+          images.push($$("#read-figures img"));
+        }
+        // Each book keeps its place, its own view and its own part, while the other is open, and while another tab is.
+        $$("#chapter-list .chapter-button")[4].click();
+        const place = () => ({ pressed: picker().pressed, chosen: picker().chosen, at: picker().chosen[0] === "read" ? text("#read-title") : text("#scene-title") });
+        books.kept = [];
+        first.click();
+        books.kept.push(place());
+        second.click();
+        books.kept.push(place());
+        button("Live knowledge").click();
+        books.kept.push({ shown: picker().shown, chosen: picker().chosen });
+        button("Book knowledge").click();
+        books.kept.push(place());
+
+        // ---------- Two books side by side ----------
+
+        compare.click();
+        const now = () => ({ place: text("#compare-place"), title: text("#compare-title"), pressed: pressed("#topic-list .chapter-button").map((b) => b.textContent) });
+        seen.compare = {
+          opened: { ...picker(), panels: panels(), announced: text("#announcer"), skipTo: $("#skip-link").getAttribute("href"), tab: pressed("[data-tab]").map((b) => b.dataset.tab) },
+          groups: $$("#topic-list .list-group__title").map((title) => title.textContent),
+          topics: $$("#topic-list .chapter-button").map((topic) => {
+            topic.click();
+            images.push($$("#compare-sides img"));
+            return {
+              ...now(),
+              summary: text("#compare-summary"),
+              count: text("#compare-count"),
+              sides: $$(".compare-side").map((side) => ({
+                book: [...side.querySelector(".compare-side__title").childNodes].map((node) => node.textContent),
+                motions: motionsIn(side),
+                figures: all(side, ".compare-side__figures figcaption").map((caption) => caption.textContent),
+                read: all(side, ".compare-side__read button").map((b) => says(b, ".chapter-button__title")),
+              })),
+              head: $$("#compare-rows thead th").map((cell) => cell.textContent),
+              rows: $$("#compare-rows tbody tr").map((row) => [...row.children].flatMap((cell) => (cell.matches("th") ? [...cell.children].map((part) => part.textContent) : cell.textContent))),
+              turn: beside("#compare-prev", "#compare-next"),
+              fits: fits(doc),
+            };
+          }),
+        };
+        // The one before and the one after, by their buttons: the heading takes the focus.
+        $("#compare-prev").click();
+        seen.compare.turned = { ...now(), focus: doc.activeElement?.id, announced: text("#announcer") };
+
+        // From the comparison to a book's own words, and back to it, where it was.
+        const topic = (title) => $$("#topic-list .chapter-button").find((b) => b.textContent === title).click();
+        topic("The lunge");
+        all($$(".compare-side")[1], ".compare-side__read button")[0].click();
+        seen.compare.toRead = { ...picker(), at: readingNow(doc), focus: doc.activeElement?.id };
+        compare.click();
+        seen.compare.back = now().title;
+        // Of a scene that is shown in part, the stage opens at the step the part begins with, and paused.
+        all($$(".compare-side")[0], ".motion__open")[0].click();
+        seen.compare.toStage = { ...picker(), title: text("#scene-title"), count: text("#step-count"), play: $("#play-button").getAttribute("aria-label"), announced: text("#announcer") };
+        // The tab comes back to the comparison if it was left there.
+        compare.click();
+        button("Live knowledge").click();
+        button("Book knowledge").click();
+        seen.compare.kept = { ...picker(), title: now().title };
+
+        // ---------- Every motion, on a wide page and a narrow one ----------
+
+        seen.steady = {};
+        for (const width of [1280, 390]) {
+          frame.width = width;
+          const motions = { chapters: [], topics: [], fits: [] };
+          second.click();
+          button("Chapters").click();
+          for (const part of $$("#chapter-list .chapter-button")) {
+            part.click();
+            motions.chapters.push(...motionsOnShow(win, doc, "#read-body"));
+          }
+          compare.click();
+          for (const topic of $$("#topic-list .chapter-button")) {
+            topic.click();
+            motions.topics.push(...motionsOnShow(win, doc, "#compare-sides"));
+            motions.fits.push(fits(doc));
+          }
+          seen.steady[width] = motions;
+        }
+        frame.width = 1280;
+
+        // A posture the person has a version of is theirs in the comparison too, which says so.
+        topic("Tierce");
+        const note = () => ($("#compare-versions-note").classList.contains("hidden") ? "" : text("#compare-versions-note"));
+        const without = note();
+        win.localStorage.setItem("moulinet.postures", JSON.stringify({ version: 1, postures: { tierceGuard: { arm: -20 } } }));
+        win.dispatchEvent(new win.StorageEvent("storage", { key: "moulinet.postures" }));
+        seen.compare.version = { without, note: note() };
+
+        seen.images = (await allLoaded(images)).flat();
       }
 
       // What the stage shows of the fencers: the 3D figures' canvas, the stick figures that stand in without them,
@@ -1458,6 +1611,107 @@
         button("Record").click();
       }
 
+      // ---------- What the long page and the one that goes from book to book both look at ----------
+
+      const all = (el, selector) => [...el.querySelectorAll(selector)];
+      const says = (el, selector) => el.querySelector(selector).textContent;
+      const seenOf = (el) => el.getClientRects().length > 0;
+
+      // What the page says of each of the open section's scenes. `check` is called wherever the stage has drawn something new.
+      function lookAtScenes(win, doc, check) {
+        const [$, $$, text] = [(selector) => doc.querySelector(selector), (selector) => all(doc, selector), (selector) => says(doc, selector)];
+        return $$("#scenes-builtin .scene-button").map((card) => {
+          card.click();
+          check();
+          const summary = {
+            title: text("#scene-title"),
+            card: card.querySelector(".scene-button__meta").textContent,
+            source: card.querySelector(".scene-button__source").textContent,
+            event: text("#scene-event"),
+            note: text("#scene-note"),
+            play: $("#play-button").getAttribute("aria-label"),
+            count: text("#step-count"),
+            view: $("#stage").getAttribute("viewBox"),
+            figures: seenOf($("#figures-panel")) ? $$("#base-figures figcaption").map((caption) => caption.textContent) : [],
+          };
+          for (const step of $$(".step-button")) {
+            step.click();
+            check();
+          }
+          const timeline = $("#timeline");
+          for (let t = 0; t <= Number(timeline.max); t += 100) {
+            timeline.value = String(t);
+            timeline.dispatchEvent(new win.Event("input", { bubbles: true }));
+            check();
+          }
+          return summary;
+        });
+      }
+
+      // The list of the section's own scenes, its headings among them.
+      const sceneList = (doc) => [...doc.querySelector("#scenes-builtin").children].map((item) => (item.matches("h4") ? `# ${item.textContent}` : says(item, ".scene-button__title")));
+
+      // What the page says of each of the open section's postures.
+      function lookAtPostures(doc, check) {
+        const [$, $$, text] = [(selector) => doc.querySelector(selector), (selector) => all(doc, selector), (selector) => says(doc, selector)];
+        return $$(".base-button").map((posture) => {
+          posture.click();
+          check();
+          return {
+            name: text("#base-name"),
+            group: text("#base-group"),
+            key: text("#base-key"),
+            text: text("#base-text"),
+            points: $$("#base-points .point").map((point) => [point.querySelector(".point__what").textContent, point.querySelector(".point__how").textContent]),
+            label: text("#step-label"),
+            count: text("#step-count"),
+            pressed: $$(".base-button[aria-pressed=true]").length,
+            pressedIs: $$(".base-button").indexOf($(".base-button[aria-pressed=true]")),
+            // The book's photographs, in their panel beside the stage, where the section has them.
+            figuresPanel: seenOf($("#figures-panel"))
+              ? {
+                  figures: $$("#base-figures .book-figure").map((card) => {
+                    const image = card.querySelector("img");
+                    return { src: image.getAttribute("src"), alt: image.alt, width: image.getAttribute("width"), height: image.getAttribute("height"), caption: card.querySelector("figcaption").textContent };
+                  }),
+                  note: $("#base-figures .book-figures__note")?.textContent ?? null,
+                  empty: $("#base-figures > p:not(.book-figures__note)")?.textContent ?? null,
+                }
+              : null,
+          };
+        });
+      }
+
+      // What each motion beside the words shows, or can be made to show, and whether it is something that plays.
+      const motionsIn = (el) =>
+        all(el, ".motion").map((motion) => ({
+          picks: all(motion, ".motion__pick").map((b) => b.textContent),
+          pressed: all(motion, ".motion__pick[aria-pressed=true]").map((b) => b.textContent),
+          title: says(motion, ".motion__title"),
+          plays: seenOf(motion.querySelector(".motion__play")),
+        }));
+
+      // The part of a book that is open to read, and what the page says of every part of the book.
+      const readingNow = (doc) => ({ place: says(doc, "#read-place"), title: says(doc, "#read-title"), pressed: all(doc, "#chapter-list .chapter-button[aria-pressed=true]").map((b) => says(b, ".chapter-button__title")) });
+      function lookAtParts(doc) {
+        const [$, $$, text] = [(selector) => doc.querySelector(selector), (selector) => all(doc, selector), (selector) => says(doc, selector)];
+        return $$("#chapter-list .chapter-button").map((part) => {
+          part.click();
+          return {
+            ...readingNow(doc),
+            hungarian: text("#read-hungarian"),
+            blocks: $$("#read-body .passage > :not(.passage__side)").length,
+            tables: $$("#read-body table").length,
+            commands: $$("#read-body .command").length,
+            figures: seenOf($("#read-figures")) ? $$("#read-figures figcaption").map((caption) => caption.textContent) : [],
+            alts: $$("#read-figures img").map((image) => image.alt),
+            motions: motionsIn($("#read-body")),
+            // Nothing of a part is wider than the page but a table, which scrolls in its own box.
+            fits: fits(doc),
+          };
+        });
+      }
+
       function drive(win, doc, seen) {
         const $ = (selector) => doc.querySelector(selector);
         const $$ = (selector) => [...doc.querySelectorAll(selector)];
@@ -1652,34 +1906,7 @@
         seen.baseView = $("#stage").getAttribute("viewBox");
 
         // Every posture of the section on show, by its button: what is said, and that it draws.
-        const lookAtPostures = () =>
-          $$(".base-button").map((posture) => {
-            posture.click();
-            checkPaths();
-            return {
-              name: text("#base-name"),
-              group: text("#base-group"),
-              key: text("#base-key"),
-              text: text("#base-text"),
-              points: $$("#base-points .point").map((point) => [point.querySelector(".point__what").textContent, point.querySelector(".point__how").textContent]),
-              label: text("#step-label"),
-              count: text("#step-count"),
-              pressed: $$(".base-button[aria-pressed=true]").length,
-              pressedIs: $$(".base-button").indexOf($(".base-button[aria-pressed=true]")),
-              // The book's photographs, in their panel beside the stage, where the section has them.
-              figuresPanel: visible($("#figures-panel"))
-                ? {
-                    figures: $$("#base-figures .book-figure").map((card) => {
-                      const image = card.querySelector("img");
-                      return { src: image.getAttribute("src"), alt: image.alt, width: image.getAttribute("width"), height: image.getAttribute("height"), caption: card.querySelector("figcaption").textContent };
-                    }),
-                    note: $("#base-figures .book-figures__note")?.textContent ?? null,
-                    empty: $("#base-figures > p:not(.book-figures__note)")?.textContent ?? null,
-                  }
-                : null,
-            };
-          });
-        seen.postures = lookAtPostures();
+        seen.postures = lookAtPostures(doc, checkPaths);
         seen.groups = $$("#base-list .list-group__title").map((title) => title.textContent);
         seen.liveBase = { tabs: openTabs(), switchShown: visible($("#view-switch")), intro: text("#bases-intro"), noteShown: !hidden("#bases-note"), listed: $$(".base-button").length };
 
@@ -1713,33 +1940,9 @@
         // Book knowledge opens on its own library, as live knowledge does: the movements and the pair exercises made from the book, and no saved scenes.
         button("Book knowledge").click();
         seen.bookLibrary = { ...showing(), tabs: openTabs(), switchShown: visible($("#view-switch")), title: text("#scene-title"), saved: $$("#scenes-saved .scene-button").length, savedSays: hidden("#scenes-empty") ? null : text("#scenes-empty") };
-        seen.bookScenes = $$("#scenes-builtin .scene-button").map((card) => {
-          card.click();
-          checkPaths();
-          const summary = {
-            title: text("#scene-title"),
-            card: card.querySelector(".scene-button__meta").textContent,
-            source: card.querySelector(".scene-button__source").textContent,
-            event: text("#scene-event"),
-            note: text("#scene-note"),
-            play: $("#play-button").getAttribute("aria-label"),
-            count: text("#step-count"),
-            view: $("#stage").getAttribute("viewBox"),
-            figures: visible($("#figures-panel")) ? $$("#base-figures figcaption").map((caption) => caption.textContent) : [],
-          };
-          for (const step of $$(".step-button")) {
-            step.click();
-            checkPaths();
-          }
-          const timeline = $("#timeline");
-          for (let t = 0; t <= Number(timeline.max); t += 100) {
-            input(timeline, t);
-            checkPaths();
-          }
-          return summary;
-        });
+        seen.bookScenes = lookAtScenes(win, doc, checkPaths);
         // The kinds of scene stand under headings, as live knowledge's do not; and the photographs have the note that is about them.
-        seen.bookList = [...$("#scenes-builtin").children].map((item) => (item.matches("h4") ? `# ${item.textContent}` : item.querySelector(".scene-button__title").textContent));
+        seen.bookList = sceneList(doc);
         seen.figureNotes = {};
         for (const [who, card] of [["pair", $$("#scenes-builtin .scene-button").find((card) => card.textContent.includes("Direct cuts at the quinte"))], ["solo", $$(".scene-button")[2]]]) {
           card.click();
@@ -1749,7 +1952,7 @@
         button("Base postures").click();
         seen.bookShows = { ...showing(), tabs: openTabs(), switchShown: visible($("#view-switch")) };
         seen.bookStage = { label: text("#step-label"), count: text("#step-count"), intro: text("#bases-intro"), note: text("#bases-note"), noteShown: !hidden("#bases-note"), camera: $("#camera").value };
-        seen.bookPostures = lookAtPostures();
+        seen.bookPostures = lookAtPostures(doc, checkPaths);
         seen.bookGroups = $$("#base-list .list-group__title").map((title) => title.textContent);
         // The arrows stop at the ends of its postures, not of the live ones.
         $$(".base-button")[0].click();
@@ -1780,7 +1983,7 @@
         // ---------- The chapters of the book ----------
 
         // They take the stage's place, and open at the start of the book.
-        const reading = () => ({ place: text("#read-place"), title: text("#read-title"), pressed: $$(".chapter-button[aria-pressed=true]").map((b) => b.querySelector(".chapter-button__title").textContent) });
+        const reading = () => readingNow(doc);
         const beside = () => [["#read-prev", "Previous"], ["#read-next", "Next"]].filter(([id]) => visible($(id))).map(([id]) => text(id));
         button("Play").click();
         button("Chapters").click();
@@ -1791,27 +1994,7 @@
           beside: beside(),
           skipTo: $("#skip-link").getAttribute("href"),
           groups: $$("#chapter-list .list-group__title").map((title) => title.textContent),
-          parts: $$(".chapter-button").map((part) => {
-            part.click();
-            return {
-              ...reading(),
-              hungarian: text("#read-hungarian"),
-              blocks: $$("#read-body .passage > :not(.passage__side)").length,
-              tables: $$("#read-body table").length,
-              commands: $$("#read-body .command").length,
-              figures: visible($("#read-figures")) ? $$("#read-figures figcaption").map((caption) => caption.textContent) : [],
-              alts: $$("#read-figures img").map((image) => image.alt),
-              // What each motion shows, or can be made to show, and whether it is something that plays.
-              motions: $$("#read-body .motion").map((motion) => ({
-                picks: [...motion.querySelectorAll(".motion__pick")].map((b) => b.textContent),
-                pressed: [...motion.querySelectorAll(".motion__pick[aria-pressed=true]")].map((b) => b.textContent),
-                title: motion.querySelector(".motion__title").textContent,
-                plays: visible(motion.querySelector(".motion__play")),
-              })),
-              // Nothing of a part is wider than the page but a table, which scrolls in its own box.
-              fits: doc.documentElement.scrollWidth <= doc.documentElement.clientWidth,
-            };
-          }),
+          parts: lookAtParts(doc),
           atEnd: beside(),
         };
         // The part before, by its button: the heading takes the focus, so a reader goes on from the top of the part.

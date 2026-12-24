@@ -1,6 +1,6 @@
 # Leszák Károly, *Kardvívás* ("Sabre Fencing"), 2nd edition, 1906 — English source
 
-An English translation of the first three chapters of a Hungarian sabre-fencing textbook, kept here as source material. The plan is to build postures and exercises for Moulinet from it later; this folder is only the source: the translation, a glossary and the figures.
+An English translation of the first three chapters of a Hungarian sabre-fencing textbook, kept here as source material: the translation, a glossary and the figures. The postures, the movements and the exercises of the app that are made from it are listed below. The app sets it beside an older book, Lovag Arlow Gusztáv's *A kardvívás* of 1902 ([`../arlow-1902`](../arlow-1902/README.md)), to show what changed.
 
 ## The book
 
@@ -11,7 +11,7 @@ An English translation of the first three chapters of a Hungarian sabre-fencing 
 | Edition | 2nd edition, Budapest, 1906, "Molnárok Lapja" press; property of the author |
 | Standing | Textbook adopted for the Ludovika Academy and the Honvéd cadet schools by Ministry of Defence Decree No. 5791/21 of 30 January 1906 |
 | Language | Hungarian |
-| Source file | `17152.pdf`, **not kept in this repository** (see [Rights](#rights)): 146 pages, 300 dpi scan with an OCR text layer (ABBYY FineReader 12, 2017) |
+| Source file | [`../pdf/17152.pdf`](../pdf/17152.pdf) (see [Rights](#rights)): 146 pages, 300 dpi scan with an OCR text layer (ABBYY FineReader 12, 2017) |
 
 The scanned pages carry a faint "OSZK" watermark and library stamps (Országos Széchényi Könyvtár, the Hungarian National Széchényi Library). The file name `17152` is the book's number in the Hungarian Electronic Library (*Magyar Elektronikus Könyvtár*, MEK), <https://www.mek.oszk.hu/17100/17152/>, as a web search on 24 December 2026 showed. The library's record itself has not been read, so what it says of the author and of reuse is still unknown.
 
@@ -103,7 +103,7 @@ Points the page does not settle. Keep them open when turning the text into postu
 
 ## Rights
 
-The book dates from 1906, but I have not confirmed the author's dates or the reuse terms of the book, of the OSZK scan or of the figures cropped from it. The scan itself is not kept in the repository; the translation and the figures cropped from it are, so the question is open for them too.
+The book dates from 1906, but I have not confirmed the author's dates or the reuse terms of the book, of the OSZK scan or of the figures cropped from it. The scan is in the repository, where its owner put it, with the translation and the figures cropped from it, so the question is open for all three.
 
 The site shows all twenty-three figures: in the chapters of Book knowledge, and beside the postures and the pair exercises they are photographs of. They are copies of the files here, kept in `site/img/kardvivas-1906/` (with a note of where they come from), because the Pages workflow deploys only `site/`; `tests/chapters.test.js` holds each copy to be the same file as the original. The owner of the repository asked for them, and for the text of the chapters, with this question still open.
 
@@ -111,10 +111,10 @@ The chapters on the site (`site/js/book.js`) are not the translation. They tell 
 
 ## Figures
 
-[`figures/manifest.json`](figures/manifest.json) lists each figure with its file, section, book and PDF page, printed caption (Hungarian) and English caption, and the crop box. All of them are copied to `site/img/kardvivas-1906/` for the page to show. Each figure is cut from the single embedded 300 dpi JPEG of its PDF page. To re-create one from a copy of the scan (the file is not in the repository; put it in the folder you run this in), for example Fig. 1, on PDF p. 14:
+[`figures/manifest.json`](figures/manifest.json) lists each figure with its file, section, book and PDF page, printed caption (Hungarian) and English caption, and the crop box. All of them are copied to `site/img/kardvivas-1906/` for the page to show. Each figure is cut from the single embedded 300 dpi JPEG of its PDF page. To re-create one, for example Fig. 1, on PDF p. 14:
 
 ```bash
-pdfimages -j -f 14 -l 14 17152.pdf pdf14
+pdfimages -j -f 14 -l 14 sources/pdf/17152.pdf pdf14
 # crop_px [x0, y0, x1, y1] from the manifest -> ImageMagick geometry WxH+X+Y
 convert pdf14-000.jpg -crop 666x921+421+385 +repage fig-01.jpg
 ```

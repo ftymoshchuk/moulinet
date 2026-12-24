@@ -1,4 +1,5 @@
-// The chapters of Book knowledge, held to the translation in sources/kardvivas-1906/en. The page tells the book in its own
+// The chapters of Leszák Károly's Kardvívás (1906) in Book knowledge, held to the translation in sources/kardvivas-1906/en (for
+// Arlow's book see arlow.test.js). The page tells the book in its own
 // words, so the words themselves cannot be compared; what can be is all that must not differ: which sections there are and on
 // which pages, every table, every command, and every figure.
 import assert from "node:assert/strict";
@@ -200,8 +201,8 @@ test("every command on the page is one of the book's, and every command of the b
 });
 
 test("beside the words of the book stand postures, movements and exercises that its tab has, and every one of them does", () => {
-  const poses = basesOf("book").map(({ pose }) => pose);
-  const scenes = PRESETS.filter(({ section }) => section === "book").map(({ id }) => id);
+  const poses = basesOf("leszak").map(({ pose }) => pose);
+  const scenes = PRESETS.filter(({ section }) => section === "leszak").map(({ id }) => id);
   const motions = BOOK_SECTIONS.flatMap(({ id, body, figures }) => body.flatMap((block, i) => (block.motions ? [{ id, figures, targets: block.motions, next: body[i + 1] }] : [])));
   const seen = motions.flatMap(({ targets }) => targets);
   for (const { pose, scene } of seen) assert.ok(pose ? poses.includes(pose) : scenes.includes(scene), pose ?? scene);

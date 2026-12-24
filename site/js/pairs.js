@@ -39,7 +39,7 @@ const SLOWED = "At ½× and ¼× it is slowed further, so that each step can be 
 /** A scene for two from the book, under the heading of its kind. */
 export const pair = (group, id, name, event, note, steps) => ({
   id,
-  section: "book",
+  section: "leszak",
   group: `Pair exercises: ${group}`,
   readable: true,
   phrase: { name, source: BOOK, event, note: `${note} ${SLOWED}`, camera: 0, steps },

@@ -4,6 +4,7 @@ import { test } from "node:test";
 
 import { BASE_BLADE, BASES, MARK_PLACES, basePhrase } from "../site/js/bases.js";
 import { frameFrom, frameOf, projector, skeleton } from "../site/js/figure.js";
+import { SECTIONS } from "../site/js/library.js";
 import { placeNotes } from "../site/js/marks.js";
 import { buildTimeline } from "../site/js/phrase.js";
 
@@ -12,7 +13,7 @@ const SIZE = 6;
 const apart = (a, b) => Math.hypot(a[0] - b[0], a[1] - b[1]);
 
 test("the notes of every posture stand on the stage, clear of the sword hand, the face and one another, and near their parts", () => {
-  for (const section of ["live", "book"]) {
+  for (const { id: section } of SECTIONS) {
     const phrase = basePhrase(section);
     const timeline = buildTimeline(phrase);
     const box = frameFrom(frameOf(timeline, BASE_BLADE), phrase.camera);

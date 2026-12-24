@@ -15,7 +15,9 @@ import { promisify } from "node:util";
 
 import { backupName } from "../site/js/backup.js";
 import { BASE_BLADE, BASE_CAMERA, BASE_SECTIONS, BASE_X, BOOK_CAMERA, FIGURE_NOTE, basePhrase, basesOf, postureScene } from "../site/js/bases.js";
-import { BOOK_SECTIONS, CHAPTERS, FIGURE_DIR, SCENE_FIGURES, sectionPlace } from "../site/js/book.js";
+import { sectionPlace } from "../site/js/book.js";
+import { BOOKS, BOOK_IDS, partsOf } from "../site/js/books.js";
+import { COMPARISONS, TOPICS } from "../site/js/compare.js";
 import { DEFAULT_FRAME, floorPath, frameFrom, frameOf, handFrame, planFloorPath, planFrame } from "../site/js/figure.js";
 import { HANDLES, jointsOf, placeOf, shareOf } from "../site/js/handles.js";
 import { JOINTS, POSE_NAMES, POSES, PRESETS } from "../site/js/library.js";
@@ -28,8 +30,11 @@ import { siteHandler } from "../scripts/serve.js";
 const run = promisify(execFile);
 const BROWSERS = ["google-chrome", "google-chrome-stable", "chromium", "chromium-browser"];
 const DRIVER = readFileSync(new URL("./drive.html", import.meta.url));
-// The scenes of each section's practice library. The page opens on live knowledge's, which are the first.
-const [LIVE_SCENES, BOOK_SCENES] = ["live", "book"].map((id) => PRESETS.filter(({ section }) => section === id));
+// The scenes of each section's practice library. The page opens on live knowledge's, which are the first, and Book knowledge on
+// Leszák's book. The long page goes through that one, and Arlow's has a page of its own (driveBooks).
+const [LIVE_SCENES, BOOK_SCENES, ARLOW_SCENES] = ["live", "leszak", "arlow"].map((id) => PRESETS.filter(({ section }) => section === id));
+const BOOK_SECTIONS = partsOf("leszak");
+const { chapters: CHAPTERS } = BOOKS.leszak;
 
 function findBrowser() {
   if (process.env.CHROME_BIN) return process.env.CHROME_BIN;
@@ -305,8 +310,8 @@ const described = (bases, inBook) =>
     pressedIs: i,
     figuresPanel: inBook
       ? {
-          figures: (base.figures ?? []).map(({ n, file, caption, page, width, height }) => ({
-            src: `${FIGURE_DIR}${file}`,
+          figures: (base.figures ?? []).map(({ n, dir, file, caption, page, width, height }) => ({
+            src: `${dir}${file}`,
             alt: `Photograph from the book: ${caption}`,
             width: String(width),
             height: String(height),
@@ -351,6 +356,20 @@ test("in a browser, the base postures of live knowledge show one fencer, not a p
   assert.deepEqual(seen.baseKept, { count: `05 / ${two(live.length)}`, label: "Blade up" });
 });
 
+/** What the page says of a scene of a book, as the driver saw it. */
+const sceneShown = ({ id, section, phrase }) => ({
+  title: phrase.name,
+  card: sceneSummary(phrase),
+  source: "Book",
+  event: phrase.event,
+  note: phrase.note,
+  play: "Play",
+  count: `01 / ${two(phrase.steps.length)}`,
+  figures: (BOOKS[section].sceneFigures[id] ?? []).map(figureCaption),
+});
+/** The names of a section's scenes as its list has them, each kind under its heading. */
+const headed = (scenes) => scenes.flatMap(({ group, phrase }, i) => (group === scenes[i - 1]?.group ? [phrase.name] : [`# ${group}`, phrase.name]));
+
 test("in a browser, book knowledge opens on the pair exercises made from the book, each saying where in the book it is, and has no saved scenes", { skip, timeout: 120_000 }, async () => {
   const { seen } = await drive();
   assert.deepEqual(seen.bookLibrary, {
@@ -366,20 +385,10 @@ test("in a browser, book knowledge opens on the pair exercises made from the boo
   });
   assert.deepEqual(
     seen.bookScenes.map(({ view, ...scene }) => scene),
-    BOOK_SCENES.map(({ id, phrase }) => ({
-      title: phrase.name,
-      card: sceneSummary(phrase),
-      source: "Book",
-      event: phrase.event,
-      note: phrase.note,
-      play: "Play",
-      count: `01 / ${two(phrase.steps.length)}`,
-      figures: (SCENE_FIGURES[id] ?? []).map(figureCaption),
-    })),
+    BOOK_SCENES.map(sceneShown),
   );
   // Each kind has its heading in the list, over the first of its scenes; the scenes of live knowledge are one plain list.
-  const headed = BOOK_SCENES.flatMap(({ group, phrase }, i) => (group === BOOK_SCENES[i - 1]?.group ? [phrase.name] : [`# ${group}`, phrase.name]));
-  assert.deepEqual(seen.bookList, headed);
+  assert.deepEqual(seen.bookList, headed(BOOK_SCENES));
   assert.equal(seen.liveHeadings, 0);
   // What is said under the photographs is about the ones there: one fencer's swings, or a master and a pupil.
   assert.match(seen.figureNotes.solo, /^As printed in the book\. Each photograph is the first movement of its swing/);
@@ -388,7 +397,7 @@ test("in a browser, book knowledge opens on the pair exercises made from the boo
 
 test("in a browser, the book's postures are behind its switch, with the book's photographs, and each tab keeps its place", { skip, timeout: 120_000 }, async () => {
   const { seen } = await drive();
-  const book = basesOf("book");
+  const book = basesOf("leszak");
   const live = basesOf("live");
   // The postures are one side of the switch, and the exercises the other.
   assert.deepEqual(seen.bookShows, {
@@ -401,8 +410,8 @@ test("in a browser, the book's postures are behind its switch, with the book's p
   assert.deepEqual(seen.bookStage, {
     label: POSE_NAMES[book[0].pose],
     count: `01 / ${two(book.length)}`,
-    intro: BASE_SECTIONS.book.intro,
-    note: BASE_SECTIONS.book.note,
+    intro: BASE_SECTIONS.leszak.intro,
+    note: BASE_SECTIONS.leszak.note,
     noteShown: true,
     // Seen from where the book's photographs were taken, nearly in front of the fencer.
     camera: String(BOOK_CAMERA),
@@ -420,7 +429,7 @@ test("in a browser, the book's postures are behind its switch, with the book's p
     BOOK_SECTIONS.map(({ figures = [] }) => figures.map(() => true)),
   );
   assert.equal(seen.chapterFiguresLoaded.flat().length, 23);
-  assert.deepEqual(seen.bookGroups, BASE_SECTIONS.book.groups);
+  assert.deepEqual(seen.bookGroups, BASE_SECTIONS.leszak.groups);
   assert.deepEqual(seen.bookArrows, { atStart: `01 / ${two(book.length)}`, atEnd: `${two(book.length)} / ${two(book.length)}` });
   // The Creator is a tab of its own: no switch, and its tab takes the focus from the posture button it hid.
   assert.deepEqual(seen.bookToCreator, { tabs: ["creator"], switchShown: false, chosen: ["creator"], focus: "creator" });
@@ -435,7 +444,26 @@ test("in a browser, the book's postures are behind its switch, with the book's p
 });
 
 /** What a motion in the chapters says it is: a posture's name, or a scene's. */
-const motionTitle = ({ pose, scene }) => (pose ? POSE_NAMES[pose] : BOOK_SCENES.find(({ id }) => id === scene).phrase.name);
+const motionTitle = ({ pose, scene }) => (pose ? POSE_NAMES[pose] : PRESETS.find(({ id }) => id === scene).phrase.name);
+/** What a motion shows as it is opened: the names to pick by, if it has more than one thing to show, and the first of them. */
+const motionShown = (targets) => {
+  const picks = targets.length > 1 ? targets.map(({ pose, name }) => name ?? POSE_NAMES[pose]) : [];
+  return { picks, pressed: picks.slice(0, 1), title: motionTitle(targets[0]), plays: !targets[0].pose };
+};
+/** What the page says of a part of a book that is open to read, as the driver saw it. */
+const partShown = (section) => ({
+  place: sectionPlace(section),
+  title: section.title,
+  pressed: [section.title],
+  hungarian: section.hungarian,
+  blocks: section.body.filter((block) => !block.motions).length,
+  tables: section.body.filter(({ table }) => table).length,
+  commands: section.body.flatMap(({ commands }) => commands ?? []).length,
+  figures: (section.figures ?? []).map(figureCaption),
+  alts: (section.figures ?? []).map(({ kind, caption }) => `${kind} from the book: ${caption}`),
+  motions: section.body.filter((block) => block.motions).map(({ motions }) => motionShown(motions)),
+  fits: true,
+});
 
 test("in a browser, the book can be read section by section, with its pictures and its motions beside the words, which open on the stage", { skip, timeout: 120_000 }, async () => {
   const { seen } = await drive();
@@ -452,25 +480,7 @@ test("in a browser, the book can be read section by section, with its pictures a
     groups: CHAPTERS.map(({ title }) => title),
     atEnd: [`Previous: ${BOOK_SECTIONS.at(-2).title}`],
   });
-  assert.deepEqual(
-    parts,
-    BOOK_SECTIONS.map((section) => ({
-      place: sectionPlace(section),
-      title: section.title,
-      pressed: [section.title],
-      hungarian: section.hungarian,
-      blocks: section.body.filter((block) => !block.motions).length,
-      tables: section.body.filter(({ table }) => table).length,
-      commands: section.body.flatMap(({ commands }) => commands ?? []).length,
-      figures: (section.figures ?? []).map(figureCaption),
-      alts: (section.figures ?? []).map(({ kind, caption }) => `${kind} from the book: ${caption}`),
-      motions: section.body.filter((block) => block.motions).map(({ motions: targets }) => {
-        const picks = targets.length > 1 ? targets.map(({ pose, name }) => name ?? POSE_NAMES[pose]) : [];
-        return { picks, pressed: picks.slice(0, 1), title: motionTitle(targets[0]), plays: !targets[0].pose };
-      }),
-      fits: true,
-    })),
-  );
+  assert.deepEqual(parts, BOOK_SECTIONS.map(partShown));
   const last = BOOK_SECTIONS.at(-2);
   assert.deepEqual(seen.chapterTurned, { place: sectionPlace(last), title: last.title, pressed: [last.title], focus: "read-title", announced: last.title });
   assert.deepEqual(seen.chapterToPosture, { chosen: ["base"], name: "Tierce", announced: "Tierce", skipTo: "#stage-panel" });
@@ -1791,18 +1801,23 @@ function driveMotions() {
   return moved;
 }
 
+/** That motions on the page, of a width, keep their place and their size at each of their steps. */
+function standsStill(motions, width) {
+  for (const { title, places, fits, badPaths } of motions) {
+    assert.equal(places.length, 1, `${title}, ${width} px wide: ${places.join(", ")}`);
+    assert.ok(fits, `${title}, ${width} px wide: the page is wider than the window`);
+    assert.equal(badPaths, 0, title);
+  }
+}
+
 test("in a browser, every motion in the chapters keeps its place and its size as its steps go by, on a wide page and a narrow one", { skip, timeout: 120_000 }, async () => {
   const { errors, consoleLines, seen } = await driveMotions();
   assert.deepEqual(errors, []);
   assert.deepEqual(consoleLines, []);
-  assert.equal(seen.badPaths, 0);
   const titles = BOOK_SECTIONS.flatMap(({ body }) => body.flatMap(({ motions = [] }) => motions.map(motionTitle)));
   for (const [width, all] of Object.entries(seen.steady)) {
     assert.deepEqual(all.map(({ title }) => title), titles);
-    for (const { title, places, fits } of all) {
-      assert.equal(places.length, 1, `${title}, ${width} px wide: ${places.join(", ")}`);
-      assert.ok(fits, `${title}, ${width} px wide: the page is wider than the window`);
-    }
+    standsStill(all, width);
   }
 });
 
@@ -1840,6 +1855,132 @@ test("in a browser, a motion is turned by dragging it, a press on it plays it, a
   assert.equal(seen.version.without, "");
   assert.match(seen.version.note, /^Your own version of At ease is in use here, /);
   assert.equal(seen.version.changed, true, "a posture made anew is drawn anew");
+});
+
+// ---------- The books, one after the other and side by side ----------
+
+let compared = null;
+
+/** Runs the page that goes from book to book and compares them, once however many tests read it. */
+function driveBooks() {
+  compared ??= openInBrowser("/drive.html?books", ["--disable-3d-apis"]).then(resultsOf);
+  return compared;
+}
+
+// How a book is written on its button: the year, the author and the title.
+const onButton = (id) => [String(BOOKS[id].year), BOOKS[id].author, BOOKS[id].title];
+const [SECOND, FIRST] = ["arlow", "leszak"].map((id) => onButton(id).join(""));
+const COMPARE = "Compare the books";
+
+test("in a browser, Book knowledge asks which book to study, and each book keeps its place while another is open", { skip, timeout: 120_000 }, async () => {
+  const { errors, consoleLines, seen } = await driveBooks();
+  assert.deepEqual(errors, []);
+  assert.deepEqual(consoleLines, []);
+  const { books } = seen;
+  assert.equal(books.live, false, "live knowledge has no books to pick");
+  assert.deepEqual(books.names, [...BOOK_IDS.map(onButton), []], "the oldest first, and then the comparison");
+  assert.deepEqual(books.opened, { shown: true, pressed: [FIRST], switchShown: true, chosen: ["library"], title: BOOK_SCENES[0].phrase.name });
+  assert.deepEqual(books.second, { shown: true, pressed: [SECOND], switchShown: true, chosen: ["library"], title: ARLOW_SCENES[0].phrase.name, announced: "Arlow Gusztáv, A kardvívás, 1902" });
+  const reading = { pressed: [SECOND], chosen: ["read"], at: partsOf("arlow")[4].title };
+  assert.deepEqual(books.kept, [
+    { pressed: [FIRST], chosen: ["library"], at: BOOK_SCENES[0].phrase.name },
+    reading,
+    { shown: false, chosen: ["library"] },
+    reading,
+  ]);
+});
+
+test("in a browser, the second book has its own movements, postures and chapters, with its own photographs", { skip, timeout: 120_000 }, async () => {
+  const { books, images, badPaths } = (await driveBooks()).seen;
+  assert.equal(badPaths, 0);
+  assert.deepEqual(books.scenes.map(({ view, ...scene }) => scene), ARLOW_SCENES.map(sceneShown));
+  assert.deepEqual(books.list, headed(ARLOW_SCENES));
+  const { intro, note, groups } = BASE_SECTIONS.arlow;
+  assert.deepEqual(books.base, { intro, note, camera: String(BOOK_CAMERA) });
+  assert.deepEqual(books.postures, described(basesOf("arlow"), true));
+  assert.deepEqual(books.groups, groups);
+  const parts = partsOf("arlow");
+  assert.deepEqual(books.read, {
+    panels: ["chapters", "reading"],
+    intro: BOOKS.arlow.intro,
+    groups: BOOKS.arlow.chapters.map(({ title }) => title),
+    at: { place: sectionPlace(parts[0]), title: parts[0].title, pressed: [parts[0].title] },
+  });
+  assert.deepEqual(books.parts, parts.map(partShown));
+  // Every photograph of the postures, of the chapters and of the comparison loads at the size the page keeps for it.
+  const inTopics = TOPICS.flatMap(({ sides }) => BOOK_IDS.flatMap((id) => sides[id].figures ?? []));
+  assert.equal(images.length, 11 + 20 + inTopics.length);
+  assert.deepEqual(images.filter((loaded) => !loaded), []);
+});
+
+test("in a browser, the two books are set side by side, a topic at a time: what changed, what each shows, and where to read it", { skip, timeout: 120_000 }, async () => {
+  const { compare } = (await driveBooks()).seen;
+  assert.deepEqual(compare.opened, { shown: true, pressed: [COMPARE], switchShown: false, chosen: [], panels: ["chapters", "reading"], announced: COMPARE, skipTo: "#compare-panel", tab: ["book"] });
+  assert.deepEqual(compare.groups, COMPARISONS.map(({ title }) => title));
+  const tag = (row) => (row.both !== undefined ? "Same" : row.gap ? "In one book only" : "Changed");
+  assert.deepEqual(
+    compare.topics.map(({ count, ...topic }) => topic),
+    COMPARISONS.flatMap(({ title: place, topics }) =>
+      topics.map((topic) => {
+        const at = TOPICS.indexOf(topic);
+        return {
+          place,
+          title: topic.title,
+          pressed: [topic.title],
+          summary: topic.summary,
+          sides: BOOK_IDS.map((id) => {
+            const { at: parts, motions, figures = [] } = topic.sides[id];
+            return {
+              book: [BOOKS[id].author, `${BOOKS[id].title}, ${BOOKS[id].year}`],
+              motions: motions ? [motionShown(motions)] : [],
+              figures: figures.map((n) => figureCaption(BOOKS[id].figures[n])),
+              read: parts.map((part) => partsOf(id).find((one) => one.id === part).title),
+            };
+          }),
+          head: ["Point", "Arlow, 1902", "Leszák, 1906"],
+          rows: topic.rows.map((row) => [row.what, tag(row), ...(row.both !== undefined ? [row.both] : [row.arlow, row.leszak])]),
+          turn: [...(at > 0 ? [`Previous: ${TOPICS[at - 1].title}`] : []), ...(at < TOPICS.length - 1 ? [`Next: ${TOPICS[at + 1].title}`] : [])],
+          fits: true,
+        };
+      }),
+    ),
+  );
+  // How many points are the same and how many are not is said before them.
+  for (const [i, { rows }] of TOPICS.entries()) {
+    const n = (kind) => rows.filter((row) => tag(row) === kind).length;
+    const counts = [[n("Same"), "the same"], [n("Changed"), "changed"], [n("In one book only"), "in one book only"]].filter(([many]) => many).map(([many, what]) => `${many} ${what}`);
+    assert.equal(compare.topics[i].count, `${rows.length} points: ${counts.join(", ")}.`);
+  }
+  const before = TOPICS.at(-2);
+  assert.deepEqual(compare.turned, { place: COMPARISONS.at(-1).title, title: before.title, pressed: [before.title], focus: "compare-title", announced: before.title });
+});
+
+test("in a browser, the comparison leads to a book's own words and to the stage, and keeps its topic", { skip, timeout: 120_000 }, async () => {
+  const { compare } = (await driveBooks()).seen;
+  const lunge = TOPICS.find(({ id }) => id === "lunge");
+  const part = partsOf("leszak").find(({ id }) => id === lunge.sides.leszak.at[0]);
+  assert.deepEqual(compare.toRead, { shown: true, pressed: [FIRST], switchShown: true, chosen: ["read"], at: { place: sectionPlace(part), title: part.title, pressed: [part.title] }, focus: "read-title" });
+  assert.equal(compare.back, lunge.title);
+  // Of a scene that is shown in part, the stage opens on the step the part begins with, in the book the scene is from.
+  const [{ scene, part: steps }] = lunge.sides.arlow.motions;
+  const { phrase } = PRESETS.find(({ id }) => id === scene);
+  assert.deepEqual(compare.toStage, { shown: true, pressed: [SECOND], switchShown: true, chosen: ["library"], title: phrase.name, count: `${two((steps?.[0] ?? 0) + 1)} / ${two(phrase.steps.length)}`, play: "Play", announced: phrase.name });
+  assert.deepEqual(compare.kept, { shown: true, pressed: [COMPARE], switchShown: false, chosen: [], title: lunge.title });
+  assert.equal(compare.version.without, "");
+  assert.match(compare.version.note, /^Your own version of .+ is in use here, /);
+});
+
+test("in a browser, every motion of the second book and of the comparison keeps its place and its size, on a wide page and a narrow one", { skip, timeout: 120_000 }, async () => {
+  const { steady } = (await driveBooks()).seen;
+  const chapters = partsOf("arlow").flatMap(({ body }) => body.flatMap(({ motions = [] }) => motions.map(motionTitle)));
+  const topics = TOPICS.flatMap(({ sides }) => BOOK_IDS.flatMap((id) => (sides[id].motions ?? []).map(motionTitle)));
+  assert.deepEqual(Object.keys(steady), ["390", "1280"]);
+  for (const [width, all] of Object.entries(steady)) {
+    assert.deepEqual(all.chapters.map(({ title }) => title), chapters);
+    assert.deepEqual(all.topics.map(({ title }) => title), topics);
+    standsStill([...all.chapters, ...all.topics], width);
+    assert.deepEqual(all.fits, TOPICS.map(() => true), `${width} px wide: no topic is wider than the window`);
+  }
 });
 
 // ---------- Backing up and restoring ----------
