@@ -71,9 +71,9 @@ test("every element the scripts look up is on the page, once", () => {
   }
 });
 
-const MODES = ["library", "base", "creator"];
+const MODES = ["library", "base", "read", "creator"];
 
-test("the page has a tab for each section and one for the Creator, and a switch between a section's library and postures", () => {
+test("the page has a tab for each section and one for the Creator, and a switch between a section's library, postures and chapters", () => {
   const tabs = [...html.matchAll(/<button\b[^>]*\bdata-tab="([^"]+)"[^>]*>([^<]*)</g)];
   assert.deepEqual(tabs.map((m) => m[1]), [...SECTIONS.map(({ id }) => id), "creator"]);
   assert.deepEqual(tabs.slice(0, -1).map((m) => m[2]), SECTIONS.map(({ name }) => name), "each tab is named as its section is");
@@ -81,12 +81,13 @@ test("the page has a tab for each section and one for the Creator, and a switch 
   for (const tab of tabs.slice(1)) assert.match(tab[0], /aria-pressed="false"/);
   assert.equal([...html.matchAll(/class="mode-button"/g)].length, tabs.length, "the tabs are the page's mode buttons");
 
-  // The switch chooses between the two modes a section has: its practice library and its base postures.
+  // The switch chooses between the modes a section has: its practice library, its base postures and, if it has a book, its chapters.
   const choices = [...html.matchAll(/<button\b[^>]*\bdata-mode="([^"]+)"[^>]*>/g)];
-  assert.deepEqual(choices.map((m) => m[1]), ["library", "base"]);
+  assert.deepEqual(choices.map((m) => m[1]), ["library", "base", "read"]);
   assert.match(choices[0][0], /aria-pressed="true"/);
-  assert.match(choices[1][0], /aria-pressed="false"/);
-  assert.match(html, /<div id="view-switch"[^>]*data-modes="library base"/);
+  for (const choice of choices.slice(1)) assert.match(choice[0], /aria-pressed="false"/);
+  assert.match(choices[2][0], /\bhidden\b/, "the page opens on live knowledge, which has no book");
+  assert.match(html, /<div id="view-switch"[^>]*data-modes="library base read"/);
 });
 
 test("each mode has panels of its own, and the page opens on the library with only its panels showing", () => {
@@ -101,7 +102,7 @@ test("each mode has panels of its own, and the page opens on the library with on
   for (const mode of MODES) {
     assert.ok(panels.some(({ modes }) => modes.length === 1 && modes[0] === mode), `${mode} has no panel of its own`);
   }
-  assert.match(app, /MODE_NAMES = \{ library: "[^"]+", base: "[^"]+", creator: "[^"]+" \}/);
+  assert.match(app, /MODE_NAMES = \{ library: "[^"]+", base: "[^"]+", read: "[^"]+", creator: "[^"]+" \}/);
 });
 
 test("a link that opens a new tab says it opens nothing of this page to the other", () => {

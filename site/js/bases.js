@@ -1,5 +1,6 @@
 // The base postures: each pose in the library, described in words, in the
 // order they are learned, and the phrase that shows them one fencer at a time.
+import { FIGURES } from "./book.js";
 import { POSE_NAMES } from "./library.js";
 
 // The base postures belong to the sections of the page (SECTIONS in library.js),
@@ -18,7 +19,7 @@ export const BASE_SECTIONS = {
   book: {
     groups: ["Leszák, 1906"],
     intro: "From the base chapters of Leszák Károly's Kardvívás (1906). Each posture says where in the book it is, and what the book leaves open. Pick one here, or use the arrows under the stage.",
-    note: "The pair exercises made from the book are in this section's practice library.",
+    note: "The pair exercises made from the book are in this section's practice library, and everything the book says, as far as it is translated, is in its Chapters.",
   },
 };
 
@@ -38,14 +39,8 @@ export const BASE_CAMERA = 25;
 // blade whole. The library keeps whole blades in view.
 export const BASE_BLADE = 60;
 
-// The page shows the book's photographs of its postures beside them. They are copies
-// of the figures in sources/kardvivas-1906/figures, kept under site/ so that the site
-// can be published without the rest of sources/, and the tests hold each to be the
-// same file as the original and to say what the manifest says of it. A figure is its
-// number in the book, its file, its printed caption (in English), the book's page and
-// the file's width and height, so that the page keeps room for it before it loads.
-export const FIGURE_DIR = "img/kardvivas-1906/";
-const figure = (n, file, caption, page, width, height) => ({ n, file, caption, page, width, height });
+// A posture the book pictures shows its figures (book.js), beside the stage.
+const figure = (n) => FIGURES[n];
 // Said under the photographs: they are as printed, and the fencer in them is
 // right-handed, as the one on the stage is.
 export const FIGURE_NOTE = "As printed in the book. Its fencer is right-handed, and so is the one on the stage.";
@@ -217,7 +212,7 @@ export const BASES = [
   {
     pose: "basicStance",
     group: "Leszák, 1906",
-    text: "The position every drill in the 1906 book begins from. The fencer stands upright, heels together, with the sabre arm held out level and the left hand on the hip; the swings and the sabre positions are learned from here before the fencing stance is taken.",
+    text: "The stance the 1906 book begins with. The fencer stands upright, heels together, with the sabre arm held out level and the left hand on the hip; the swings and the sabre positions are learned from here before the fencing stance is taken.",
     points: [
       ["Feet", "The heels touch and the feet make a right angle, the toe of the front foot pointing straight at the opponent."],
       ["Body", "Upright and natural, turned half left: the left shoulder drawn back and the right hip drawn in a little."],
@@ -227,7 +222,7 @@ export const BASES = [
       ["Left hand", "On the left hip."],
       ["Book", "Leszák Károly, Kardvívás (1906), §5, Fig. 2."],
     ],
-    figures: [figure(2, "fig-02-basic-stance.jpg", "Basic stance.", 3, 592, 957)],
+    figures: [figure(2)],
   },
   {
     pose: "atEase",
@@ -251,11 +246,11 @@ export const BASES = [
       ["Blade", "The point at the height of your right eye, and in the line."],
       ["Hand", "Half way between the second position and the third, the 2/3, as in the guard: the book's 6th attitude."],
       ["Covers", "The outer upper openings, once a parry swing has brought the sabre here."],
-      ["Book", "Leszák Károly, Kardvívás (1906), §11 I, Figs. 7 and 17. Close to the Guard, the first posture in the list."],
+      ["Book", "Leszák Károly, Kardvívás (1906), §11 I, Figs. 7 and 17. Close to the Guard of Live knowledge."],
     ],
     figures: [
-      figure(7, "fig-07-tierce-position.jpg", "Tierce position.", 8, 597, 956),
-      figure(17, "fig-17-tierce-in-fencing-stance-side-view.jpg", "Tierce position, from the side.", 14, 1273, 826),
+      figure(7),
+      figure(17),
     ],
   },
   {
@@ -269,7 +264,7 @@ export const BASES = [
       ["Covers", "The outer lower openings."],
       ["Book", "Leszák Károly, Kardvívás (1906), §11 II, Fig. 8."],
     ],
-    figures: [figure(8, "fig-08-seconde-position.jpg", "Seconde position.", 8, 589, 939)],
+    figures: [figure(8)],
   },
   {
     pose: "prime",
@@ -282,7 +277,7 @@ export const BASES = [
       ["Covers", "The inner lower openings."],
       ["Book", "Leszák Károly, Kardvívás (1906), §11 III, Fig. 9."],
     ],
-    figures: [figure(9, "fig-09-prime-position.jpg", "Prime position.", 9, 609, 942)],
+    figures: [figure(9)],
   },
   {
     pose: "quinte",
@@ -295,7 +290,7 @@ export const BASES = [
       ["Covers", "The head."],
       ["Book", "Leszák Károly, Kardvívás (1906), §11 IV, Fig. 10. The printed words about the inner face are doubtful; the translation has a note."],
     ],
-    figures: [figure(10, "fig-10-quinte-position.jpg", "Quinte position.", 9, 583, 948)],
+    figures: [figure(10)],
   },
   {
     pose: "quarte",
@@ -308,7 +303,7 @@ export const BASES = [
       ["Covers", "The inner upper openings."],
       ["Book", "Leszák Károly, Kardvívás (1906), §11 V, Fig. 11."],
     ],
-    figures: [figure(11, "fig-11-quarte-position.jpg", "Quarte position.", 10, 591, 953)],
+    figures: [figure(11)],
   },
   {
     pose: "lowTierce",
@@ -321,7 +316,7 @@ export const BASES = [
       ["Covers", "The outer lower openings."],
       ["Book", "Leszák Károly, Kardvívás (1906), §11 VI, Fig. 12. An auxiliary parry."],
     ],
-    figures: [figure(12, "fig-12-low-tierce-position.jpg", "Low tierce position.", 10, 614, 966)],
+    figures: [figure(12)],
   },
   {
     pose: "lowQuarte1",
@@ -334,7 +329,7 @@ export const BASES = [
       ["Covers", "The belly."],
       ["Book", "Leszák Károly, Kardvívás (1906), §11 VII.1, Fig. 13. An auxiliary parry."],
     ],
-    figures: [figure(13, "fig-13-low-quarte-1-position.jpg", "Low quarte (1) position.", 10, 560, 941)],
+    figures: [figure(13)],
   },
   {
     pose: "lowQuarte2",
@@ -347,7 +342,7 @@ export const BASES = [
       ["Covers", "Against low thrusts."],
       ["Book", "Leszák Károly, Kardvívás (1906), §11 VII.2, Fig. 14. An auxiliary parry."],
     ],
-    figures: [figure(14, "fig-14-low-quarte-2-position.jpg", "Low quarte (2) position.", 10, 627, 957)],
+    figures: [figure(14)],
   },
   {
     pose: "sixte",
@@ -360,7 +355,7 @@ export const BASES = [
       ["Covers", "The head."],
       ["Book", "Leszák Károly, Kardvívás (1906), §11 VIII, Fig. 15. An auxiliary parry."],
     ],
-    figures: [figure(15, "fig-15-sixte-position.jpg", "Sixte position.", 11, 645, 971)],
+    figures: [figure(15)],
   },
   {
     pose: "septime",
@@ -373,7 +368,7 @@ export const BASES = [
       ["Covers", "The outer upper openings."],
       ["Book", "Leszák Károly, Kardvívás (1906), §11 after VIII, Fig. 16. A yielding parry, and an auxiliary one."],
     ],
-    figures: [figure(16, "fig-16-septime-position.jpg", "Septime position.", 11, 599, 959)],
+    figures: [figure(16)],
   },
 ];
 
