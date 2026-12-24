@@ -158,6 +158,16 @@ test("in every swing the elbow bends and the point goes behind the body, an inne
   // The body arches for the outer swings, and stays as it is for the inner ones.
   for (const { steps } of OUTER) assert.ok(steps.some(({ A }) => A.lean < -4) && steps.at(-1).A.lean === INNER[0].end.A.lean);
   for (const { steps } of INNER) assert.ok(steps.every(({ A }) => A.lean === steps[0].A.lean));
+  // The shoulders give with the arm, no more than a few degrees: the sword shoulder forward as the sabre goes round by the left,
+  // back as it goes round by the right, and as in the basic stance when the arm is out.
+  const { turn } = resolvePose({ pose: "basicStance" });
+  for (const [swings, way] of [[INNER, 1], [OUTER, -1]]) {
+    for (const { steps } of swings) {
+      const given = steps.map(({ A }) => way * (A.turn - turn));
+      assert.ok(Math.max(...given) >= 6 && Math.max(...given) <= 10, `${steps.at(-1).label}: the shoulders give ${Math.max(...given)}°`);
+      assert.ok(Math.min(...given) >= -2, `${steps.at(-1).label}: and only that way`);
+    }
+  }
 });
 
 test("a short swing comes forward along the path it went back by, faster, from the movement the book photographs", () => {

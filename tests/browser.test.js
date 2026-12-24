@@ -14,7 +14,7 @@ import { test } from "node:test";
 import { promisify } from "node:util";
 
 import { backupName } from "../site/js/backup.js";
-import { BASE_BLADE, BASE_CAMERA, BASE_SECTIONS, BASE_X, FIGURE_NOTE, basePhrase, basesOf, postureScene } from "../site/js/bases.js";
+import { BASE_BLADE, BASE_CAMERA, BASE_SECTIONS, BASE_X, BOOK_CAMERA, FIGURE_NOTE, basePhrase, basesOf, postureScene } from "../site/js/bases.js";
 import { BOOK_SECTIONS, CHAPTERS, FIGURE_DIR, SCENE_FIGURES, sectionPlace } from "../site/js/book.js";
 import { DEFAULT_FRAME, floorPath, frameFrom, frameOf, handFrame, planFloorPath, planFrame } from "../site/js/figure.js";
 import { HANDLES, jointsOf, placeOf, shareOf } from "../site/js/handles.js";
@@ -404,6 +404,8 @@ test("in a browser, the book's postures are behind its switch, with the book's p
     intro: BASE_SECTIONS.book.intro,
     note: BASE_SECTIONS.book.note,
     noteShown: true,
+    // Seen from where the book's photographs were taken, nearly in front of the fencer.
+    camera: String(BOOK_CAMERA),
   });
   assert.deepEqual(seen.bookPostures, described(book, true));
   // Each posture's photographs load at the size the page says: the twelve of them are the book's figures, and At ease has none.
@@ -1696,6 +1698,8 @@ test("in a browser, the fencers are 3D figures, one alone and two in a pair, or 
     assert.deepEqual(figures3d.loaded, { canvas: true, sticks: [false, false], note: "" });
     assert.equal(figures3d.pair, "A B");
     assert.equal(figures3d.solo, "A");
+    // White in live knowledge, and in Book knowledge as the book's photographs have the fencers.
+    assert.deepEqual([figures3d.look, figures3d.bookLook], ["class", "book"]);
   } else {
     // A browser that cannot draw them in 3D, such as one with no graphics at all.
     assert.match(figures3d.loaded.note, /^The fencers are drawn as stick figures, as .+\.$/);

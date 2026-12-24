@@ -121,7 +121,11 @@ prime, quinte, quarte, low tierce, low quarte in its two forms, sixte and
 septime. Each says where in the book it is, and what the book leaves open, and
 beside the stage, under the posture's words, the page shows the book's photograph
 of it, as printed, with its figure number and page: twelve figures in all, for
-every posture but the stance at ease, which the book does not picture.
+every posture but the stance at ease, which the book does not picture. The camera
+starts where the book's photographer stood, nearly in front of the fencer and a
+little on his chest side (−78°), since from there each position has a shape of its
+own, and he is dressed as in the photographs, in a dark jersey, breeches and
+stockings with a pale glove on the sword hand.
 
 **Book knowledge: the chapters.** The book itself, to read, as far as it is
 translated: the foreword, the introduction and the first three of its thirteen
@@ -164,8 +168,9 @@ yourself are listed in live knowledge.
 **Check yourself.** Each posture's points are a checklist to go through in front
 of a mirror: tick a point when it is right, and the count says how many are. Open
 a point to read it; one is open at a time, the first to begin with. The figure on
-the stage carries a numbered note on each part a point speaks of, the open one
-larger and a ticked one green, and a note can be clicked to open its point;
+the stage has a numbered note beside each part a point speaks of, with a line to
+it, standing clear of the hand, the guard and the face, the open one larger and a
+ticked one green, and a note can be clicked to open its point;
 **Notes on the figure**, under the stage, turns them off. Points about no one
 part, such as what a parry covers or what the book says, have no note. The ticks
 are kept on this device, for each posture, until you clear them.
@@ -427,8 +432,9 @@ back on the left, facing right, with his back and his sword arm toward you, and 
 faces left with his chest toward you and his sword arm on the far side. The base
 postures have one fencer and are seen from the first side, so that he faces left
 with his chest toward you and his sword arm on the far side, as the book's
-photographs show him. That is where the camera starts, and you can turn it all the
-way round to the other side: for a scene, round to where A is on the right facing
+photographs show him. That is where the camera starts, but for the book's postures
+and its parry swings, which start from nearly in front of him, as the photographs
+do. You can turn it all the way round to the other side: for a scene, round to where A is on the right facing
 left with his chest toward you and B has his back to you. The light is on the
 camera's side, to the upper left of what is seen. The poses, the scenes and the
 camera angle mean what they always did: the piste still runs from A's end on the
@@ -437,16 +443,23 @@ toward you, it means toward the side the chest turns to, which is toward you in 
 postures and away from you in the scenes, until you turn the camera round.
 
 **The ink.** The figures are drawn with [three.js](https://threejs.org), r170,
-kept in `site/vendor/`, three times over, off the page: in the flat colours of
-what they wear, in white under a light from high in front, and as which way each
-point of them faces and how far it is from you. Ink goes where the distance
-jumps, at their outline and where a part passes in front of another, where a
-surface turns sharply, and where one colour meets another, at a seam; the line
-is heavier on the side away from the light, as a pen presses on the shadow
-side, and finer round the sabres, so as not to hide a blade's edge. Hatching goes where the light is low, crossed where it is lowest, ruled
-from a point on each fencer so that it moves with him rather than staying on the
-screen; the young man's hair is dark, the older man's grey hair strokes of the
-pen; everything else keeps its flat colour. With **Ink texture** on, the pen
+kept in `site/vendor/`, twice over, off the page: in the flat colours of what
+they wear, and as which way each point of them faces and how far it is from you.
+Ink goes where the distance jumps, at their outline and where a part passes in
+front of another, where a surface turns sharply, and where one colour meets
+another, at a seam; the line is heavier on the side away from the light, as a pen
+presses on the shadow side, thinner round small figures, and finer round the
+sabres, so as not to hide a blade's edge. The side away from the light is hatched,
+ruled from a point on each fencer so that it moves with him rather than staying on
+the screen; dark cloth takes a darker tone instead, and a lighter one where the
+light is full. Which way the cloth and the face turn is smoothed first, so that the
+shade has a clean edge. The brows, the eyes, the nostrils, the mouth and the line
+of the hair are painted on the head, being too small for a pen that follows the
+surface. The young man's hair is dark, the older man's grey, in strokes of the
+pen; everything else keeps its flat colour. The scenes and postures of **Live
+knowledge** and the Creator are in white; in **Book knowledge** the fencers are
+dressed as in the book's photographs, with their moustaches, the first in dark
+cloth and the second, the master, in light. With **Ink texture** on, the pen
 wavers a little along its lines. The drawing is made finer than the screen, so
 the lines are smooth, on a canvas laid over the stage, whose floor, motion
 ghosts and blade paths show through, and three strokes of the pen on the floor
@@ -691,6 +704,7 @@ Project layout:
 - `site/js/backup.js`: the file that backs up the saved scenes and the versions of the postures, and reading it back
 - `site/js/practice.js`: the points of each posture ticked as right, and the person's own notes, kept on this device
 - `site/js/handles.js`: the parts of a fencer that can be dragged on the stage in the Creator, and the joint values that put one where it is taken
+- `site/js/marks.js`: where each of a posture's numbered notes stands, beside its part and clear of the hand, the face and the others
 - `site/js/stage3d.js`: the figures drawn in ink on a canvas over the stage
 - `site/js/rig.js`: the bodies on their bones, posed from a pose's skeleton, and the sabre
 - `site/js/bodies.js`: reads the bodies from `site/models/fencers.bin`

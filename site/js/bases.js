@@ -30,8 +30,11 @@ export const BASE_GROUPS = Object.values(BASE_SECTIONS).flatMap(({ groups }) => 
 // moving from one to the next changes the fencer and not the view.
 export const BASE_X = 60;
 // Turned a little from side on, so a blade held across the body, as in parry 5,
-// is not seen end on.
+// is not seen end on; and for the book's postures, where the book's photographs
+// were taken from: from nearly in front of the fencer, a little on his chest
+// side, where each position has a shape of its own.
 export const BASE_CAMERA = 25;
+export const BOOK_CAMERA = -78;
 // How far along the blade from the hand (cm) the stage must keep in view. All of
 // it would let the blade held up in "Blade up" set the height of the view for
 // every posture and leave the fencer small. This much lets only the point of
@@ -394,7 +397,7 @@ export function postureScene(pose, camera) {
 export function basePhrase(section) {
   return {
     name: "Base postures",
-    camera: BASE_CAMERA,
+    camera: section === "book" ? BOOK_CAMERA : BASE_CAMERA,
     solo: true,
     steps: (section === undefined ? BASES : basesOf(section)).map(({ pose }) => ({ label: POSE_NAMES[pose], hold: 1000, A: { pose, x: BASE_X } })),
   };

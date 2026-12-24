@@ -82,10 +82,10 @@ export const POSES = {
   // turned out of the plane of its shoulder (armYaw, foreYaw).
   basicStance: { hipX: 6, hipY: 97, footF: 12, toeBack: 0, turn: 45, arm: 0, fore: 0, blade: 0, yaw: 12, hand: -90 },
   atEase: { hipX: 17, hipY: 94, footF: 34, turn: 45, arm: -90, fore: -90, blade: -58, hand: -90, rArm: -100, rFore: -95 },
-  tierce: { arm: -41, fore: 2, blade: 27, hand: -45 },
-  seconde: { arm: -46, fore: 27, blade: -30, yaw: -6, hand: -135 },
+  tierce: { arm: -41, fore: 2, blade: 27, yaw: 8, hand: -45 },
+  seconde: { arm: -46, fore: 27, blade: -30, yaw: 0, hand: -135 },
   prime: { arm: -87, armYaw: 7, fore: 90, foreYaw: 50, blade: -57, yaw: 30, hand: 90 },
-  quinte: { arm: -24, fore: 89, blade: 18, yaw: 62, hand: -180 },
+  quinte: { arm: -14, fore: 89, blade: 20, yaw: 62, hand: -180 },
   quarte: { arm: -95, fore: 0, foreYaw: 45, blade: 60, yaw: 42, hand: 45 },
   lowTierce: { arm: -95, fore: -20, blade: 51, yaw: -10, hand: -90 },
   lowQuarte1: { arm: -95, fore: -76, foreYaw: 65, blade: 61, yaw: 30, hand: 45 },
@@ -262,7 +262,7 @@ const MASTER_AT = 300;
 const SHORT_LUNGE = { hipX: 60, hipY: 67, footF: 106 };
 // The arm goes out first: the hips follow it forward, and the front foot has not left yet.
 const REACHING = { hipX: 50, hipY: 73, footF: POSES.guard.footF };
-const pupil = (adj) => (adj ? { pose: "tierce", x: 0, adj } : { pose: "tierce", x: 0 });
+const pupil = (adj) => (adj ? { pose: "tierce", x: 0, adj: { yaw: 0, ...adj } } : { pose: "tierce", x: 0 });
 // From prime position the forearm, upright in front of the chest, comes down as the hand goes forward, and the blade hangs
 // all the while: the hand goes round by the left on the way, there and back, or the wrist would have to bend too far.
 const PRIME_ON_THE_WAY = { arm: -70, armYaw: 16, fore: 58, foreYaw: 68, blade: -37, yaw: 40 };
@@ -286,6 +286,7 @@ const DIRECT_CUTS = {
     bend: { arm: -40, fore: 5, blade: 23, yaw: -4, hand: 45 },
     from: [-10, -6],
     cut: { ...LUNGE, lean: 10, turn: 69, arm: 12, armYaw: 2, fore: 16, foreYaw: 3, blade: 25, yaw: -3, hand: 90 },
+    off: [2, -9],
   },
   chest: {
     at: "the chest",
@@ -298,13 +299,14 @@ const DIRECT_CUTS = {
     bend: { arm: -46, fore: 16, blade: 30, yaw: -14, hand: 45 },
     from: [8, -14],
     cut: { ...LUNGE, lean: 12, turn: 63, arm: 0, fore: 1, foreYaw: -5, blade: -7, yaw: -4, hand: 45 },
+    off: [4, -12],
   },
   side: {
     at: "the side",
     bend: { arm: -50, fore: 20, blade: 7, yaw: 1, hand: -90 },
     from: [-22, 9],
     cut: { ...LUNGE, lean: 9, turn: 72, arm: -2, armYaw: 3, fore: 4, foreYaw: 5, blade: -2, yaw: 11, hand: -135 },
-    low: { hipX: 46, hipY: 74, footF: 100, lean: 2, turn: 72, arm: -46, armYaw: 3, fore: -5, foreYaw: 5, blade: -10, yaw: 9, hand: -90 },
+    low: { hipX: 43, hipY: 76, footF: 90, lean: 0, turn: 64, arm: -56, armYaw: 2, fore: 0, foreYaw: 3, blade: -9, yaw: 5, hand: -80 },
   },
   armAbove: {
     at: "the arm, from above",
