@@ -826,6 +826,7 @@ Project layout:
 - `site/js/postures.js`: the postures people make their own versions of, laid over the library's numbers and kept on this device
 - `site/js/backup.js`: the file that backs up the saved scenes and the versions of the postures, and reading it back
 - `site/js/practice.js`: the points of each posture ticked as right, and the person's own notes, kept on this device
+- `site/js/record.js`: recording in the Creator: a movement acted out by dragging, each part let go of a step that takes as long as the drag did
 - `site/js/handles.js`: the parts of a fencer that can be dragged on the stage in the Creator, and the joint values that put one where it is taken
 - `site/js/marks.js`: where each of a posture's numbered notes stands, beside its part and clear of the hand, the face and the others
 - `site/js/stage3d.js`: the figures drawn in ink on a canvas over the stage
