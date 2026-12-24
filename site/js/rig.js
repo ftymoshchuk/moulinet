@@ -116,11 +116,12 @@ const part = (geometry, name, matrix) => {
   return mesh;
 };
 
-// The blade, along its length from where it leaves the guard to the point (cm): how wide it is from the back to the
-// edge where it leaves the guard and where the point begins, and how thick it is at the back there and at the point.
+// The blade, along its length from where it leaves the guard to the point (cm): how far its edge is from the line of the
+// hand, how wide it is from the back to the edge, each where it leaves the guard and where the point begins, and how
+// thick it is at the back there and at the point.
 // Over its last few centimetres the back sweeps down to meet the edge. The part of its width nearest the edge is the
 // edge itself, ground thin, and drawn apart from the rest so that the way the edge faces can be seen.
-const BLADE = { from: 3, to: 88, wide: [3.6, 1.8], thick: [0.6, 0.24], point: 9, edge: 0.5 };
+const BLADE = { from: 3, to: 88, out: [1.8, 0.9], wide: [2.6, 1.4], thick: [0.6, 0.24], point: 9, edge: 0.42 };
 
 /**
  * The blade's cross-section at x cm along it from the hand: the back and the edge across it (y, toward the edge),
@@ -129,11 +130,11 @@ const BLADE = { from: 3, to: 88, wide: [3.6, 1.8], thick: [0.6, 0.24], point: 9,
 export function bladeSection(x) {
   const start = BLADE.to - BLADE.point;
   const along = Math.min(1, (x - BLADE.from) / (start - BLADE.from));
-  const half = (BLADE.wide[0] + (BLADE.wide[1] - BLADE.wide[0]) * along) / 2;
+  const [out, wide] = [BLADE.out, BLADE.wide].map(([from, to]) => from + (to - from) * along);
   const thick = BLADE.thick[0] + ((BLADE.thick[1] - BLADE.thick[0]) * (x - BLADE.from)) / (BLADE.to - BLADE.from);
   const s = Math.max(0, (x - start) / BLADE.point);
-  const edge = half * (1 - 0.3 * s);
-  const back = -half + (half + edge - 0.04) * s ** 1.6;
+  const edge = out * (1 - 0.3 * s);
+  const back = out - wide + (edge - out + wide - 0.04) * s ** 1.6;
   const ground = edge - BLADE.edge * (edge - back);
   return { back, edge, ground, thick, groundThick: thick * 0.7 };
 }
@@ -185,13 +186,13 @@ function makeSabre() {
   sabre.add(part(blade.body, "blade"));
   sabre.add(part(blade.edge, "edge"));
   // The bell: a shallow dome over the fist, its crown toward the point, deeper on the side of the edge.
-  const bell = new SphereGeometry(6.2, 32, 10, 0, Math.PI * 2, 0, Math.PI * 0.42);
-  sabre.add(part(bell, "guard", new Matrix4().makeTranslation(-3.1, 2.0, 0).multiply(new Matrix4().makeScale(1, 1, 0.85)).multiply(new Matrix4().makeRotationZ(-Math.PI / 2))));
+  const bell = new SphereGeometry(6.9, 32, 12, 0, Math.PI * 2, 0, Math.PI * 0.47);
+  sabre.add(part(bell, "guard", new Matrix4().makeTranslation(-3.8, 1.6, 0).multiply(new Matrix4().makeScale(1, 1, 0.85)).multiply(new Matrix4().makeRotationZ(-Math.PI / 2))));
   // The knuckle bow, a flat bar from the rim of the bell round the fingers into the pommel.
   const bow = new CatmullRomCurve3([
-    new Vector3(-1.2, 6.0, 0),
-    new Vector3(-4.2, 6.0, 0),
-    new Vector3(-8.0, 5.3, 0),
+    new Vector3(-3.0, 7.9, 0),
+    new Vector3(-5.2, 7.4, 0),
+    new Vector3(-8.4, 6.0, 0),
     new Vector3(-10.8, 4.0, 0),
     new Vector3(-12.6, 1.5, 0),
   ]);

@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 
-import { BASES, BASE_CAMERA, BASE_GROUPS, BASE_SECTIONS, BASE_X, MARK_PLACES, UNMARKED_POINTS, basePhrase, basesOf, postureScene } from "../site/js/bases.js";
+import { BASES, BASE_CAMERA, BASE_GROUPS, BASE_SECTIONS, BASE_X, BOOK_CAMERA, MARK_PLACES, UNMARKED_POINTS, basePhrase, basesOf, postureScene } from "../site/js/bases.js";
 import { CAMERA_LIMIT, skeleton } from "../site/js/figure.js";
 import { POSES, POSE_NAMES, PRESETS, SECTIONS } from "../site/js/library.js";
 import { buildTimeline, parsePhrase, phraseToText, poseAt } from "../site/js/phrase.js";
@@ -61,6 +61,8 @@ test("each posture has a moment of its own, so the stage can rest on any of them
 
 test("the camera for the postures is within the range the slider has", () => {
   assert.ok(Math.abs(BASE_CAMERA) <= CAMERA_LIMIT);
+  // The book's photographs are from nearly in front of the fencer, on his chest side.
+  assert.ok(BOOK_CAMERA < -60 && BOOK_CAMERA > -90);
   assert.equal(basePhrase().camera, BASE_CAMERA);
 });
 
@@ -96,7 +98,7 @@ test("each section's postures make a phrase of their own, and with no section na
     const timeline = buildTimeline(phrase);
     assert.equal(timeline.solo, true);
     assert.deepEqual(timeline.unknown, []);
-    assert.equal(phrase.camera, BASE_CAMERA);
+    assert.equal(phrase.camera, id === "book" ? BOOK_CAMERA : BASE_CAMERA);
   }
   assert.equal(basePhrase().steps.length, BASES.length);
   assert.notEqual(basePhrase("live"), basePhrase("live"), "each call is a phrase of its own");

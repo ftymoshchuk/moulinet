@@ -38,8 +38,14 @@ const solo = (group, id, name, event, note, camera, steps) => ({ id, section: "b
 // Each step is the blade and the arm at one point of the swing: passed through without stopping, but for the end. A blade
 // that swings round level (to the face, to the chest) goes by way of straight out to the side, where `blade` turns through a
 // right angle or more while the blade itself hardly moves.
+//
+// The shoulders give with the arm, a few degrees: the sword shoulder comes forward as the sabre goes round by the left, and
+// goes back as it goes round by the right. The book does not say so; a body quite rigid behind the arm looks like a doll's.
 const SWING_AT = 90;
-const upright = (adj) => (adj ? { pose: "basicStance", x: SWING_AT, adj } : { pose: "basicStance", x: SWING_AT });
+// `SHOULDERS` is how far they are turned in the basic stance (its `turn`).
+const SHOULDERS = 45;
+const givingWith = ({ armYaw = 0, foreYaw = 0 }) => Math.round(SHOULDERS + Math.min(10, Math.max(-10, 0.4 * armYaw + 0.15 * foreYaw)));
+const upright = (adj) => (adj ? { pose: "basicStance", x: SWING_AT, adj: { turn: givingWith(adj), ...adj } } : { pose: "basicStance", x: SWING_AT });
 const through = (label, ms, adj) => ({ label, ms, A: upright(adj) });
 const swingEnds = (label, ms, adj) => ({ label, ms, hold: 900, A: upright(adj) });
 const inBasicStance = () => ({ label: "Basic stance", hold: 700, A: upright() });
@@ -154,6 +160,9 @@ const SHORT_SWINGS = [
 // goes right round and back into the invitation it left, in the direction the book gives for each; a half-counter goes half
 // of that circle, and from there the shortest way into another position.
 const PARRY_AT = 60;
+// From nearly in front of the fencer, as the book's photographs of the positions are taken: how far out of the line the point
+// goes, which is what makes a parry swing, is seen best from there.
+const PARRY_CAMERA = 112;
 const COVERED = {
   tierce: "the outer upper openings",
   seconde: "the outer lower openings",
@@ -171,7 +180,7 @@ const simpleParrySwings = (from) =>
     `Simple parry swings from ${from}`,
     inTheBook(12, "p. 12"),
     `One fencer alone, in the fencing stance, the feet and the body still. From ${from} the sabre swings into each of the other four positions in turn, and back each time along the same path. In a parry swing the point goes further out of the line than in the position, so that it could turn a cut or a thrust aside; each step says which openings are then covered. The book has five sets like this one, one from each position: 5 × 4 = 20 swings. It says of the simple parry (§32) that it goes the shortest way. The timing is this page's choice.`,
-    130,
+    PARRY_CAMERA,
     [
       { label: `${named(from)} position`, hold: 700, A: { pose: from, x: PARRY_AT } },
       ...POSITIONS.filter((into) => into !== from).flatMap((into) => [
@@ -258,7 +267,7 @@ const STANCE = 84;
 const LUNGE_STEP = LUNGE.footF - STANCE;
 const stance = (x, adj) => (adj ? { pose: "tierce", x, adj } : { pose: "tierce", x });
 // The arm out for the lunge, the hand as it is in tierce.
-const ARM_OUT = { arm: 4, fore: 4, blade: 6, hand: -45 };
+const ARM_OUT = { arm: 4, fore: 4, blade: 6, yaw: 0, hand: -45 };
 const inLunge = (x, adj) => stance(x, { ...ARM_OUT, ...LUNGE, lean: 12, turn: 72, ...adj });
 const start = (x) => ({ label: "Fencing stance, the sabre in tierce position", hold: 700, A: stance(x) });
 
@@ -350,7 +359,7 @@ export const MOVEMENTS = [
     "Counter-parry swings: a circle, and back into the same invitation",
     inTheBook(12, "p. 13"),
     "One fencer alone, in the fencing stance. From each of the five invitations the sabre goes round in a circle and comes back into the same invitation. The book gives the way each circle starts: from tierce outward and down, from seconde up and inward, from prime up and outward, from quarte down and outward, and from quinte down, starting toward the fencer. Outward is to the right of a right-handed fencer, the side of the sword arm. How wide the circles are, and the timing, are this page's choice.",
-    130,
+    PARRY_CAMERA,
     COUNTER_SWINGS,
   ),
   solo(
@@ -359,7 +368,7 @@ export const MOVEMENTS = [
     "Half-counter-parry swings: half the circle, then into another position",
     inTheBook(12, "p. 13"),
     "One fencer alone, in the fencing stance. The sabre makes half of the counter-parry's circle, and goes from there the shortest way into another position. The book has four: from tierce into quinte, from tierce into prime, from quarte into seconde and from seconde into quarte. Each is named after the position it ends in. The timing is this page's choice.",
-    130,
+    PARRY_CAMERA,
     HALF_COUNTER_SWINGS,
   ),
   solo(

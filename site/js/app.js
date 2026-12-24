@@ -9,6 +9,7 @@
 // with a practice library and base postures of its own; the Creator is the third.
 // Book knowledge has the chapters of its book as well, to read in the stage's place.
 import { MAX_BACKUP, backupName, makeBackup, readBackup } from "./backup.js";
+import { placeNotes } from "./marks.js";
 import { BASE_BLADE, BASE_SECTIONS, FIGURE_NOTE, MARK_PLACES, basePhrase, basesOf, postureScene } from "./bases.js";
 import { CHAPTERS, FIGURE_DIR, SCENE_FIGURES, sectionNumber, sectionPlace } from "./book.js";
 import { CAMERA_LIMIT, DEFAULT_FRAME, bladePaths, floorPath, frameFrom, frameOf, groundPath, handFrame, planFigure, planFloorPath, planFrame, stickFigure } from "./figure.js";
@@ -1825,7 +1826,9 @@ function drawStage(now) {
   const in3d = showing3d();
   canvas3dEl.classList.toggle("hidden", !in3d);
   if (in3d) {
-    stage3d.draw({ poses: now, solo: timeline.solo, frame: view, camera, ink: state.ink });
+    const look = openTab() === "book" ? "book" : "class";
+    stage3d.draw({ poses: now, solo: timeline.solo, frame: view, camera, ink: state.ink, look });
+    canvas3dEl.dataset.look = look;
     canvas3dEl.dataset.fencers = timeline.solo ? "A" : "A B";
   }
   // Without them, stick figures; as the page opens, the stage waits a moment for them first.
@@ -2333,6 +2336,8 @@ function clearTheTicks() {
 // number the point has in the list. They are there while the posture is not being edited, which has dots of its own.
 let markEls = [];
 let marksShown = "";
+// Half as wide as a note is, with a little room round it (px).
+const MARK_SIZE = 16;
 
 function drawMarks(now, camera, box) {
   const base = state.mode === "base" ? sectionBases[state.section][currentIndex()] : null;
@@ -2348,19 +2353,29 @@ function drawMarks(now, camera, box) {
       el.title = `${i + 1}. ${what}`;
       const face = element("span", "mark__face");
       face.append(element("span", "mark__number", String(i + 1)), element("span", "mark__tick"));
-      el.append(face);
+      const line = element("span", "mark__line");
+      el.append(line, face);
       el.addEventListener("click", () => openPoint(what));
-      return [{ what, el, part: { at } }];
+      return [{ what, el, line, at }];
     });
     marksEl.replaceChildren(...markEls.map(({ el }) => el));
   }
   const ticked = new Set(practice.ticks[base.pose] ?? []);
-  for (const { what, el, part } of markEls) {
-    const [across, down] = shareOf(placeOf(now.A, 1, camera, part), box);
-    // A part off the stage, as most are in the close-up of the hand, has no note.
-    const outside = across < 0 || across > 1 || down < 0 || down > 1;
+  // A part off the stage, as most are in the close-up of the hand, has no note.
+  const onStage = markEls.filter(({ el, at }) => {
+    const outside = shareOf(placeOf(now.A, 1, camera, { at }), box).some((share) => share < 0 || share > 1);
     el.classList.toggle("hidden", outside);
-    if (outside) continue;
+    return !outside;
+  });
+  const scale = marksEl.clientWidth / box[2] || 1;
+  const places = placeNotes(now.A, camera, box, MARK_SIZE / scale, onStage.map(({ at }) => at));
+  for (const [i, { what, el, line }] of onStage.entries()) {
+    const { part, note } = places[i];
+    const [across, down] = shareOf(note, box);
+    const [x, y] = [part[0] - note[0], part[1] - note[1]];
+    line.classList.toggle("hidden", x === 0 && y === 0);
+    line.style.width = `${(Math.hypot(x, y) * scale).toFixed(1)}px`;
+    line.style.transform = `rotate(${((Math.atan2(y, x) * 180) / Math.PI).toFixed(1)}deg)`;
     el.style.left = `${(across * 100).toFixed(2)}%`;
     el.style.top = `${(down * 100).toFixed(2)}%`;
     el.classList.toggle("is-open", what === state.point);

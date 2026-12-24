@@ -812,9 +812,13 @@ code {
   box-shadow: none;
 }
 
-/* The numbered notes on the figure, in the base postures: one on each part the posture's points speak of, the point that is
-   open larger and in the accent, and one ticked right in green, with a tick in place of its number. The stage is shown in a
-   mirror, so each turns its face back round to be read. */
+/* The numbered notes on the figure, in the base postures: one beside each part the posture's points speak of (marks.js),
+   with a line to it, the point that is open larger and in the accent, and one ticked right in green, with a tick in place
+   of its number. The stage is shown in a mirror, so each turns its face back round to be read. */
+.stage__marks {
+  isolation: isolate;
+}
+
 .mark {
   position: absolute;
   width: 44px;
@@ -832,7 +836,42 @@ code {
   -webkit-user-select: none;
 }
 
+/* From the middle of the note to its part, where it ends in a dot. */
+.mark__line {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  height: 0;
+  margin-top: -1px;
+  border-top: 2px solid var(--text);
+  transform-origin: 0 50%;
+  pointer-events: none;
+}
+
+.mark__line::after {
+  content: "";
+  position: absolute;
+  right: -4px;
+  top: -5px;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--text);
+  box-shadow: 0 0 0 1.5px #ffffff;
+}
+
+.mark.is-open .mark__line {
+  z-index: 1;
+  border-top-color: var(--accent);
+}
+
+.mark.is-open .mark__line::after {
+  background: var(--accent);
+}
+
 .mark__face {
+  position: relative;
+  z-index: 2;
   width: 24px;
   height: 24px;
   display: grid;

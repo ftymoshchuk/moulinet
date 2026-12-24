@@ -122,9 +122,14 @@
         button("Hand close-up").click();
         input($("#camera"), 0);
         seen.figures3d.pair = $("#stage-3d").dataset.fencers ?? "";
+        seen.figures3d.look = $("#stage-3d").dataset.look ?? "";
         // The postures are one fencer alone, which is one figure.
         button("Base postures").click();
         seen.figures3d.solo = $("#stage-3d").dataset.fencers ?? "";
+        // The book's fencers are dressed as its photographs have them, and drawn so as soon as its tab is open.
+        $("[data-tab=book]").click();
+        seen.figures3d.bookLook = $("#stage-3d").dataset.look ?? "";
+        $("[data-tab=live]").click();
         button("Practice library").click();
       }
 
@@ -1500,7 +1505,7 @@
         // Its postures are behind the switch.
         button("Base postures").click();
         seen.bookShows = { ...showing(), tabs: openTabs(), switchShown: visible($("#view-switch")) };
-        seen.bookStage = { label: text("#step-label"), count: text("#step-count"), intro: text("#bases-intro"), note: text("#bases-note"), noteShown: !hidden("#bases-note") };
+        seen.bookStage = { label: text("#step-label"), count: text("#step-count"), intro: text("#bases-intro"), note: text("#bases-note"), noteShown: !hidden("#bases-note"), camera: $("#camera").value };
         seen.bookPostures = lookAtPostures();
         seen.bookGroups = $$("#base-list .list-group__title").map((title) => title.textContent);
         // The arrows stop at the ends of its postures, not of the live ones.

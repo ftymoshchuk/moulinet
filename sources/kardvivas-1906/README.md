@@ -54,7 +54,7 @@ The twelve base postures of the app's Book knowledge tab (the group "Leszák, 19
 | `sixte` | §11 VIII | 15 | The edge "up" is shown in the 4th position, which gives it with the blade turned out to the right. |
 | `septime` | §11 | 16 | The book names no hand position: the 2nd. |
 
-Where the book puts the hand across the body (prime, quarte, low quarte 1, sixte), the pose turns the upper arm and the forearm out of the plane of the sword shoulder, with two numbers the pose model gained for it, `armYaw` and `foreYaw`. The photographs are views from the front, as the opponent sees the fencer, and the app's figure is the mirror image of the book's right-handed one, so to compare one with the other, flip the photograph and set the stage's camera to about −60° to −75° (the slider stops at −60°).
+Where the book puts the hand across the body (prime, quarte, low quarte 1, sixte), the pose turns the upper arm and the forearm out of the plane of the sword shoulder, with two numbers the pose model gained for it, `armYaw` and `foreYaw`. The photographs are views from the front, as the opponent sees the fencer, and the stage shows the fencer in a mirror, which makes him right-handed as the book's is, so the one can be laid beside the other. The stage opens the book's postures at −78° (`BOOK_CAMERA` in `site/js/bases.js`), about where the photographer stood: at that angle the feet, the sword arm and the blade fall on the page much as they do in Figs. 7–16, compared by eye. Three of the poses were set against the photographs from there, within what the text says: the blades of `tierce` and `seconde` came a little inward, and `quinte` is held high enough to pass over the head.
 
 **Not yet translated:** Chapter IV onwards (book p. 30 on): the blade attacks (§§27–31), the parries proper (§§32–35), and the rest of Part Two and Part Three. The last figure of the book, Fig. 24, is in Chapter IV.
 
@@ -135,6 +135,7 @@ What the app chose, where the book leaves it open:
 
 - The timing, the width of the counter-parry circles, how deeply the knees bend, and how far the body leans in the lunge.
 - "Arching the body" in the outer swings (§10) is a small lean backward. The book does not describe it further.
+- In the circular and short swings the shoulders give with the arm by up to 10°, forward on the inner swings and back on the outer ones. The book does not say so; it keeps the body from looking rigid. In the parry swings the body is still, as §12 has it.
 - A foot-length is 28 cm, as the page draws the shoe; "about a step" is the length of the page's lunge, and "well back" two foot-lengths.
 - In the lunge the body is more upright than "in the extension of the left leg", as it is in the book's own photographs of the lunge.
 - The simple parry swings go the shortest way, which is what §32 (not translated yet) says of the simple parry.
@@ -159,6 +160,7 @@ What the app chose, where the book leaves it open or the model cannot follow it:
 - The cuts to the arm from above and from below are made with a short lunge, since the master holds the arm out nearest.
 - The cut to the arm at the quarte invitation lands on its outside. The book says only "arm".
 - For the inner face the hand turns a step beyond the 4th position, so that the edge lands flat on the face.
+- After a cut to the belly or the inner face the pupil takes the blade off on the side it came from before coming back, so that it does not drag across the master.
 - The commands "Forward and …" are not made yet.
 
 The steps cite the figures by number, and the page shows the photographs beside each exercise, as printed. In Figs. 19, 21 and 22 the master stands on the left; on the stage the master is always B, on the right.
