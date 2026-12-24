@@ -8,7 +8,12 @@ import { makeTurnable } from "./turn.js";
 const SVG_NS = "http://www.w3.org/2000/svg";
 const MAX_FRAME_MS = 64;
 const SPEEDS = [[0.25, "¼×"], [0.5, "½×"], [1, "1×"]];
-const ICONS = { play: ["M8 5 L19 12 L8 19 Z"], pause: ["M8 5 L8 19", "M16 5 L16 19"] };
+const ICONS = {
+  play: ["M8 5 L19 12 L8 19 Z"],
+  pause: ["M8 5 L8 19", "M16 5 L16 19"],
+  larger: ["M14 4 H20 V10", "M20 4 L13 11", "M10 20 H4 V14", "M4 20 L11 13"],
+  smaller: ["M20 10 H14 V4", "M14 10 L21 3", "M4 14 H10 V20", "M10 14 L3 21"],
+};
 
 // The one that plays: another that starts stops it.
 let playing = null;
@@ -40,7 +45,8 @@ const twoDigits = (n) => String(n).padStart(2, "0");
  * A motion for a passage of the book. `choices` are what it can show, each { name, title, phrase, side, blade, readable, target }:
  * a short name to pick it by, its name in full, its phrase, which side of the piste the camera is counted from, how much
  * of the blade the view must hold, whether slow speeds are slowed further until its steps can be read (`readingPace`), and
- * what `open(target)` opens on the stage. `settings` are the page's own, read as they are and shared: { speed, trail, ink }.
+ * what `open(target)` opens on the stage. `settings` are the page's own, read as they are and shared: { speed, trail, ink, large },
+ * the last whether the motions are shown large, which the page lays out.
  * `drawFencers(canvas, view)` draws the 3D figures on `canvas`, and says "drawn", "waiting" while they load, or "none".
  * `changed()` is called when a setting is changed here.
  *
@@ -124,8 +130,22 @@ export function createMotion(choices, { settings, drawFencers, open, changed }) 
   const openButton = make("button", "text-button motion__open", "Open on the stage");
   openButton.type = "button";
   openButton.addEventListener("click", () => open(shown.choice.target));
+  // Large, a motion has the width of the page to itself, and it is all of them that are, so the page is laid out anew: this one
+  // stays in sight.
+  const sizeButton = make("button", "text-button motion__size");
+  sizeButton.type = "button";
+  const sizeName = make("span");
+  const [largerIcon, smallerIcon] = [icon("larger"), icon("smaller")];
+  sizeButton.append(largerIcon, smallerIcon, sizeName);
+  sizeButton.addEventListener("click", () => {
+    settings.large = !settings.large;
+    changed();
+    el.scrollIntoView({ block: "nearest" });
+  });
+  const buttons = make("div", "motion__buttons");
+  buttons.append(sizeButton, openButton);
   const foot = make("div", "motion__foot");
-  foot.append(make("span", "motion__hint", "Drag to turn the view"), openButton);
+  foot.append(make("span", "motion__hint", "Drag to turn the view"), buttons);
   el.append(frameEl, step, controls, title, foot);
 
   // ---------- What it shows ----------
@@ -183,6 +203,9 @@ export function createMotion(choices, { settings, drawFencers, open, changed }) 
     scrub.value = Math.round(time);
     scrub.setAttribute("aria-valuetext", `${name}, ${(time / 1000).toFixed(1)} of ${(timeline.duration / 1000).toFixed(1)} seconds`);
     speed.value = String(settings.speed);
+    sizeName.textContent = settings.large ? "Smaller" : "Bigger";
+    largerIcon.classList.toggle("hidden", settings.large);
+    smallerIcon.classList.toggle("hidden", !settings.large);
     const plays = playing === motion;
     playButton.setAttribute("aria-label", plays ? "Pause" : "Play");
     playIcon.classList.toggle("hidden", plays);

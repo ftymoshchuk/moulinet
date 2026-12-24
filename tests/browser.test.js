@@ -1857,6 +1857,71 @@ test("in a browser, a motion is turned by dragging it, a press on it plays it, a
   assert.equal(seen.version.changed, true, "a posture made anew is drawn anew");
 });
 
+// ---------- The menu folded away, and the motions large ----------
+
+let laidOut = null;
+
+/** Runs the page that folds the menu and makes the motions large, once however many tests read it. */
+function driveLayout() {
+  laidOut ??= openInBrowser("/drive.html?layout", ["--disable-3d-apis"]).then(resultsOf);
+  return laidOut;
+}
+
+test("in a browser, the menu beside the chapters and the comparison folds away and comes back, and the reader's place is kept", { skip, timeout: 120_000 }, async () => {
+  const { errors, consoleLines, seen } = await driveLayout();
+  assert.deepEqual(errors, []);
+  assert.deepEqual(consoleLines, []);
+  assert.deepEqual(seen.outside, [false, false, false], "the lists beside the stage have nothing to fold");
+  const menus = { read: ["#book-picker", "#view-switch", "#chapter-list"], compare: ["#book-picker", "#topic-list"] };
+  for (const [width, at] of Object.entries(seen.widths)) {
+    for (const view of ["read", "compare"]) {
+      const [plain, folded, both, large, again] = at[view];
+      for (const [look, away] of [[plain, false], [folded, true], [both, true], [large, false], [again, false]]) {
+        assert.deepEqual(look.menu, away ? [] : menus[view], `${view} at ${width}`);
+        assert.equal(look.fold, away ? "Show the menu" : "Hide the menu");
+        assert.equal(look.fits, true, `${view} at ${width} is no wider than the window`);
+      }
+      assert.deepEqual(again, plain, `${view} at ${width} is as it was`);
+      // What the menu leaves goes to the motions too, where it stood beside them.
+      if (Number(width) >= 900) assert.ok(folded.picture[0] > plain.picture[0] * 1.2, `${view} at ${width}: ${folded.picture} after ${plain.picture}`);
+      else assert.deepEqual(folded.picture, plain.picture);
+    }
+    const [place, ...after] = at.place;
+    assert.ok(place[0], "there are words in the window");
+    for (const kept of after) assert.deepEqual(kept, place, `the words stay where they are at ${width}`);
+  }
+});
+
+test("in a browser, the motions can be made large, as large as the window has room for, and small again", { skip, timeout: 120_000 }, async () => {
+  const { seen } = await driveLayout();
+  for (const [width, at] of Object.entries(seen.widths)) {
+    for (const view of ["read", "compare"]) {
+      const [plain, folded, both, large] = at[view];
+      for (const look of [plain, folded]) assert.equal(look.size, "Bigger");
+      for (const [look, than] of [[both, folded], [large, plain]]) {
+        assert.equal(look.size, "Smaller");
+        // Where there is little room to begin with, less is gained.
+        const gain = Number(width) >= 1200 || (view === "compare" && Number(width) >= 900) ? 1.5 : 1.1;
+        assert.ok(look.picture[0] > than.picture[0] * gain, `${view} at ${width}: ${look.picture} after ${than.picture}`);
+        assert.ok(look.tall <= 900 - 12, `${view} at ${width}: a motion ${look.tall} tall fits a window of 900`);
+        assert.ok(Math.abs(look.picture[0] / look.picture[1] - DEFAULT_FRAME[2] / DEFAULT_FRAME[3]) < 0.02, "it keeps its shape");
+      }
+    }
+    assert.ok(at.steady.length >= 2);
+    for (const motion of at.steady) assert.deepEqual(motion, { places: 1, fits: true, badPaths: 0 }, `at ${width}`);
+    assert.deepEqual(at.sight, [true, true], `the motion whose button is pressed stays in sight at ${width}`);
+  }
+});
+
+test("in a browser, the chapters stay laid out as they were left, on the stage and back and when the page is opened anew", { skip, timeout: 120_000 }, async () => {
+  const { seen } = await driveLayout();
+  assert.deepEqual(seen.kept, { folded: true, large: true });
+  assert.deepEqual(seen.stage, { list: true, fold: false }, "the lists beside the stage are there");
+  const { menu, fold, size, focus } = seen.again;
+  assert.deepEqual({ menu, fold, size, focus }, { menu: [], fold: "Show the menu", size: "Smaller", focus: "fold-menu" });
+  assert.deepEqual(seen.anew, { list: true, menu: false, fold: "Show the menu", size: "Smaller" });
+});
+
 // ---------- The books, one after the other and side by side ----------
 
 let compared = null;

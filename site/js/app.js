@@ -63,6 +63,7 @@ import {
   versionsInUse,
 } from "./postures.js";
 import { PRACTICE_KEY, clearTicks, forgetNote, postureNoteKey, readPractice, sceneNoteKey, setNote, setTick } from "./practice.js";
+import { keepLayout, readLayout } from "./reading.js";
 import { milestoneLabel, moveTime, pauseTime, recordNote } from "./record.js";
 import { createMotion } from "./motion.js";
 import { STORAGE_KEY, deleteScene, readSaved, referenceUrl, restoreScenes, saveScene, sceneSummary } from "./scenes.js";
@@ -85,6 +86,8 @@ const TAB_OF = Object.fromEntries(SECTIONS.map(({ id, tab }) => [id, tab]));
 const tabButtons = document.querySelectorAll("[data-tab]");
 const modeButtons = document.querySelectorAll("[data-mode]");
 const viewSwitchEl = document.getElementById("view-switch");
+const foldButton = document.getElementById("fold-menu");
+const foldLabelEl = document.getElementById("fold-menu-label");
 // Every panel that belongs to some modes only, with the modes it belongs to.
 const modePanels = [...document.querySelectorAll("[data-modes]")].map((el) => ({ el, modes: el.dataset.modes.split(" ") }));
 // The base postures of each section, in the order they are shown.
@@ -265,6 +268,9 @@ const state = {
   // The part of the book on show in the chapters, by its id, and what the books are compared on, by the topic's.
   read: "",
   topic: TOPICS[0].id,
+  // How both are laid out: whether the menu beside them is folded away, and whether their motions are shown large.
+  folded: false,
+  large: false,
   phrase: null,
   time: 0,
   playing: false,
@@ -468,6 +474,25 @@ function showChapter(id) {
 function showTopic(id) {
   Object.assign(state, { mode: "compare", topic: id, playing: false });
   update();
+}
+
+// Folds the menu beside the chapters and the comparison away, or brings it back.
+function foldMenu(folded) {
+  state.folded = folded;
+  keepLayout(getStorage(), state);
+  keepReadingPlace(update);
+}
+
+// The words are laid out anew at another width, so what the window begins with is put back where it was. Where the panel
+// begins in the window, there is nothing to put back.
+function keepReadingPlace(change) {
+  const panel = state.mode === "read" ? readPanelEl : comparePanelEl;
+  if (panel.getBoundingClientRect().top >= 0) return change();
+  const parts = [...panel.querySelectorAll(".reading__head, .passage > :not(.passage__side), .compare-side > *, .compare-table__row, .reading__turn")];
+  const first = parts.find((el) => el.getBoundingClientRect().bottom > 0) ?? panel;
+  const { top } = first.getBoundingClientRect();
+  change();
+  window.scrollBy(0, first.getBoundingClientRect().top - top);
 }
 
 // The Creator, with the scene it had when another mode took the stage.
@@ -1711,6 +1736,7 @@ bookPickerEl.append(...bookButtons.map(({ button }) => button), compareButton);
 
 for (const button of tabButtons) button.addEventListener("click", () => pickTab(button.dataset.tab));
 for (const button of modeButtons) button.addEventListener("click", () => pickMode(button.dataset.mode));
+foldButton.addEventListener("click", () => foldMenu(!state.folded));
 
 // The part before and the one after. The heading takes the focus, so that a reader starts at the top of the part.
 for (const [button, by] of [[readPrevButton, -1], [readNextButton, 1]]) {
@@ -2035,6 +2061,8 @@ function setFact(el, text, none) {
 // practice library or the postures if the section has that choice, or else its tab.
 function keepFocus() {
   const focused = document.activeElement;
+  // The menu may be folded away as the chapters open from it: the button that brings it back is what is left of it.
+  if (workspaceEl.classList.contains("is-folded") && focused?.closest(".workspace__list")) return foldButton.focus();
   if (focused && focused !== document.body && focused.closest(".hidden")) {
     const choice = viewSwitchEl.classList.contains("hidden") ? undefined : [...modeButtons].find((button) => button.dataset.mode === state.mode);
     (choice ?? [...tabButtons].find((button) => button.dataset.tab === openTab()))?.focus();
@@ -2046,7 +2074,7 @@ function keepFocus() {
 let modeShown = null;
 
 function renderMode() {
-  const shown = `${state.mode}:${state.section}:${libraryVersion}`;
+  const shown = [state.mode, state.section, libraryVersion, state.folded, state.large].join(":");
   if (modeShown === shown) return;
   modeShown = shown;
   for (const { el, modes } of modePanels) el.classList.toggle("hidden", !modes.includes(state.mode));
@@ -2055,6 +2083,11 @@ function renderMode() {
   // A part of a book takes the stage's room and that of the words beside it, and so do two books side by side.
   const reading = state.mode === "read" || state.mode === "compare";
   workspaceEl.classList.toggle("is-reading", reading);
+  // There the menu can be folded away, and the motions shown large.
+  workspaceEl.classList.toggle("is-folded", reading && state.folded);
+  workspaceEl.classList.toggle("is-large", reading && state.large);
+  setText(foldLabelEl, state.folded ? "Show the menu" : "Hide the menu");
+  setAttr(foldButton, "title", foldLabelEl.textContent);
   setAttr(skipLinkEl, "href", state.mode === "read" ? "#read-panel" : reading ? "#compare-panel" : "#stage-panel");
   setText(skipLinkEl, reading ? "Skip to the text" : "Skip to the stage");
   // The books are a choice in their tab.
@@ -2249,6 +2282,14 @@ const motionSettings = {
   get ink() {
     return state.ink;
   },
+  get large() {
+    return state.large;
+  },
+  set large(large) {
+    state.large = large;
+    keepLayout(getStorage(), state);
+    renderMode();
+  },
 };
 
 // The 3D figures for a motion: drawn where the stage's are, which is not on show meanwhile, and copied to its own canvas.
@@ -2306,7 +2347,10 @@ function bookPassages(part) {
     el.style.setProperty("--blocks", blocks.length);
     if (!passage.motions && passage !== pictured) return el;
     const side = element("div", "passage__side");
-    if (passage.motions) side.append(createBookMotion(passage.motions));
+    if (passage.motions) {
+      el.classList.add("passage--moves");
+      side.append(createBookMotion(passage.motions));
+    }
     if (passage === pictured) {
       side.append(readFiguresEl);
       el.append(side);
@@ -2930,6 +2974,7 @@ start3d();
 useVersions(readVersions(getStorage()));
 setSaved(readSaved(getStorage()));
 practice = readPractice(getStorage());
+Object.assign(state, readLayout(getStorage()));
 parked = creatorView(newPhrase());
 state.baseline = parked.phraseText;
 state.baselineCamera = parked.camera;

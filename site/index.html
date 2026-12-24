@@ -52,6 +52,12 @@
       -->
       <main id="main" class="workspace">
         <div class="workspace__list">
+          <!-- Beside the chapters and the comparison, folds everything else in this column away, and brings it back. -->
+          <button id="fold-menu" class="outline-button fold-button hidden" type="button" data-modes="read compare">
+            <svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true" focusable="false" class="icon icon--outline"><path d="M4 5 H20 V19 H4 Z" /><path d="M10 5 V19" /></svg>
+            <span id="fold-menu-label" class="fold-button__label">Hide the menu</span>
+          </button>
+
           <!-- In Book knowledge, which book to study, or the books side by side: a button each, which the script makes from the list of books. -->
           <div id="book-picker" class="book-picker hidden" role="group" aria-label="Which book to study"></div>
 
