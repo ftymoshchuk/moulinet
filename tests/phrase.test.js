@@ -2,6 +2,7 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 
 import { HAND_POSITIONS, JOINTS, POSES, PRESETS } from "../site/js/library.js";
+import { MOVEMENTS } from "../site/js/movements.js";
 import {
   MAX_STEP_MS,
   TEXT_KEYS,
@@ -81,6 +82,21 @@ test("the built-in phrases have the lengths the page reports", () => {
     [6, 3140],
     [10, 4760],
     [20, 7140],
+    [23, 11020],
+    [23, 11220],
+    [23, 14900],
+    [9, 8220],
+    [9, 8220],
+    [9, 8220],
+    [9, 8220],
+    [9, 8220],
+    [36, 13710],
+    [16, 8590],
+    [11, 5580],
+    [21, 10950],
+    [10, 3780],
+    [32, 14060],
+    [15, 12840],
     [24, 11430],
     [20, 9590],
     [24, 9960],
@@ -95,7 +111,12 @@ test("each built-in scene says where it is from: live learning and which class, 
   assert.deepEqual(PRESETS.map(({ phrase }) => phrase.event), [
     ...Array(3).fill("Warsaw advanced sabre, 15 Nov 2026"),
     ...Array(4).fill("Warsaw advanced sabre, 6 Dec 2026"),
-    ...["p. 23", "pp. 23–24", "p. 24", "p. 25", "pp. 25–26"].map((pages) => `Leszák Károly, Kardvívás (1906), §21, ${pages}`),
+    ...[
+      ...["§10, p. 5", "§10, pp. 5–6", "§10, pp. 6–7"],
+      ...[...Array(5).fill("§12, p. 12"), "§12, p. 13", "§12, p. 13"],
+      ...["§14, p. 15", "§14, pp. 15–16", "§14, p. 16", "§14, p. 16", "§14, p. 16"],
+      ...["§21, p. 23", "§21, pp. 23–24", "§21, p. 24", "§21, p. 25", "§21, pp. 25–26"],
+    ].map((where) => `Leszák Károly, Kardvívás (1906), ${where}`),
   ]);
 });
 
@@ -110,12 +131,13 @@ test("every built-in scene can be opened and saved in the Creator: its texts fit
   }
 });
 
-test("the built-in phrases, and the retired ones kept as test data, use only library poses, and only the moulinets are solo", () => {
+test("the built-in phrases, and the retired ones kept as test data, use only library poses, and only the moulinets and the book's movements are solo", () => {
   const moulinets = ["Moulinet to the head", "Internal moulinet, the hand pushed forward to finish the cut on the head"];
+  const movements = MOVEMENTS.map(({ phrase }) => phrase.name);
   for (const { phrase } of LIBRARY) {
     const timeline = buildTimeline(phrase);
     assert.deepEqual(timeline.unknown, [], phrase.name);
-    assert.equal(timeline.solo, moulinets.includes(phrase.name), phrase.name);
+    assert.equal(timeline.solo, [...moulinets, ...movements].includes(phrase.name), phrase.name);
   }
 });
 

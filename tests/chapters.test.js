@@ -149,8 +149,8 @@ test("every figure of the book is in its chapters, once, as the manifest has it,
     const { first, last } = translation(sections[0]);
     assert.ok(figure.page >= first && figure.page <= last, `${id}: Fig. ${figure.n} is on p. ${figure.page}, not on pp. ${first}–${last}`);
   }
-  // The pair exercises show the photographs of the cuts they are made from, each beside the exercise that names it.
-  assert.deepEqual(Object.values(SCENE_FIGURES).flat().map(({ n }) => n), [18, 19, 20, 21, 22, 23]);
+  // The short swings and the pair exercises show the photographs they are made from, each beside the scene that names it.
+  assert.deepEqual(Object.values(SCENE_FIGURES).flat().map(({ n }) => n), [4, 5, 6, 18, 19, 20, 21, 22, 23]);
   for (const [id, figures] of Object.entries(SCENE_FIGURES)) {
     const scene = PRESETS.find((preset) => preset.id === id);
     assert.ok(scene, id);
@@ -199,7 +199,7 @@ test("every command on the page is one of the book's, and every command of the b
   assert.deepEqual([...theirs].filter((command) => !ours.has(command)), [], "commands the page leaves out");
 });
 
-test("each part of the book leads to postures and exercises that its tab has", () => {
+test("each part of the book leads to postures, movements and exercises that its tab has", () => {
   const poses = basesOf("book").map(({ pose }) => pose);
   const scenes = PRESETS.filter(({ section }) => section === "book").map(({ id }) => id);
   const seen = BOOK_SECTIONS.flatMap(({ see = [] }) => see);

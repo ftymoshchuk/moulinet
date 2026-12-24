@@ -804,7 +804,11 @@ test("no scene bends a sword wrist further than a wrist goes, nor passes a blade
     const blade = [0, 1, 2].map((i) => J.at(1)[i] - J.hn[i]);
     return (Math.acos(fore.reduce((sum, v, i) => sum + v * blade[i], 0) / Math.hypot(...fore)) * 180) / Math.PI;
   };
-  // Side on, the closest the blade comes to the middle of the head.
+  // Side on, the closest the blade comes to the middle of the head. The book's swings, and its circles, go round the head and
+  // the body and not only past them, so side on they cross it: movements.test.js holds those to the body itself.
+  const ROUND = ["book-inner-swings", "book-outer-swings", "book-short-swings", "book-counter-parry-swings"];
+  const round = new Set(PRESETS.filter(({ id }) => ROUND.includes(id)).map(({ phrase }) => phrase));
+  assert.equal(round.size, ROUND.length);
   const clear = (pose) => {
     const J = skeleton(pose);
     return Math.min(...Array.from({ length: 45 }, (_, i) => Math.hypot(J.at(i * 2)[0] - J.hd[0], J.at(i * 2)[1] - J.hd[1])));
@@ -815,7 +819,7 @@ test("no scene bends a sword wrist further than a wrist goes, nor passes a blade
       const at = poseAt(timeline, t);
       for (const who of timeline.solo ? ["A"] : ["A", "B"]) {
         assert.ok(bend(at[who]) <= 105, `${phrase.name}, ${who} at ${t} ms: the wrist bends ${bend(at[who]).toFixed(0)}°`);
-        assert.ok(clear(at[who]) >= 25, `${phrase.name}, ${who} at ${t} ms: the blade comes ${clear(at[who]).toFixed(1)} cm from the middle of the head`);
+        if (!round.has(phrase)) assert.ok(clear(at[who]) >= 25, `${phrase.name}, ${who} at ${t} ms: the blade comes ${clear(at[who]).toFixed(1)} cm from the middle of the head`);
       }
     }
   }

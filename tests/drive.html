@@ -1462,7 +1462,7 @@
 
         // ---------- The book's section ----------
 
-        // Book knowledge opens on its own library, as live knowledge does: the pair exercises made from the book, and no saved scenes.
+        // Book knowledge opens on its own library, as live knowledge does: the movements and the pair exercises made from the book, and no saved scenes.
         button("Book knowledge").click();
         seen.bookLibrary = { ...showing(), tabs: openTabs(), switchShown: visible($("#view-switch")), title: text("#scene-title"), saved: $$("#scenes-saved .scene-button").length, savedSays: hidden("#scenes-empty") ? null : text("#scenes-empty") };
         seen.bookScenes = $$("#scenes-builtin .scene-button").map((card) => {
@@ -1490,8 +1490,14 @@
           }
           return summary;
         });
+        // The kinds of scene stand under headings, as live knowledge's do not; and the photographs have the note that is about them.
+        seen.bookList = [...$("#scenes-builtin").children].map((item) => (item.matches("h4") ? `# ${item.textContent}` : item.querySelector(".scene-button__title").textContent));
+        seen.figureNotes = {};
+        for (const [who, card] of [["pair", $$("#scenes-builtin .scene-button").at(-1)], ["solo", $$(".scene-button")[2]]]) {
+          card.click();
+          seen.figureNotes[who] = text(".book-figures__note");
+        }
         // Its postures are behind the switch.
-        $$(".scene-button")[2].click();
         button("Base postures").click();
         seen.bookShows = { ...showing(), tabs: openTabs(), switchShown: visible($("#view-switch")) };
         seen.bookStage = { label: text("#step-label"), count: text("#step-count"), intro: text("#bases-intro"), note: text("#bases-note"), noteShown: !hidden("#bases-note") };
@@ -1516,6 +1522,7 @@
         // Live knowledge still has its scenes, and the switch brings them back.
         button("Practice library").click();
         seen.liveLibrary = { tabs: openTabs(), cards: $$(".scene-button").length, chosen: showing().chosen };
+        seen.liveHeadings = $$("#scenes-builtin h4").length;
         // Each tab goes back to the scene it had on stage, not to the other's or to its own first.
         $$(".scene-button")[1].click();
         button("Book knowledge").click();

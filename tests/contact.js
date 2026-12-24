@@ -25,6 +25,9 @@ const arms = Object.fromEntries(["A", "B"].map((who) => [who, numbered((v) => ["
 const LEGS = /leg|foot/;
 const upper = numbered((v) => !LEGS.test(boneOf(v)));
 
+const OWN_ARM = /(clavicle|upperarm|lowerarm|wrist|metacarpal|finger)[^.]*\.L$/;
+const notSwordArm = numbered((v) => !OWN_ARM.test(boneOf(v)));
+
 // The points `which` of a body, skinned as the page draws them, on the piste, each with the way the surface faces there, the
 // bone it moves with most and whether it is on the glove.
 function surface(who, p, which) {
@@ -50,6 +53,9 @@ function surface(who, p, which) {
 
 /** The sword arm's glove and sleeve below the elbow. */
 export const armSurface = (who, p) => surface(who, p, arms[who]);
+
+/** All of a body but its sword arm, which is what a fencer's own blade must keep clear of. */
+export const ownBody = (who, p) => surface(who, p, notSwordArm);
 
 /** The whole of a body above the legs. */
 export const bodySurface = (who, p) => surface(who, p, upper);

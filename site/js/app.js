@@ -323,7 +323,7 @@ function getStorage() {
 function setSaved(list) {
   saved = list;
   scenes = [
-    ...PRESETS.map(({ id, section, phrase }) => ({ key: id, builtin: true, section, phrase })),
+    ...PRESETS.map(({ id, section, group, phrase }) => ({ key: id, builtin: true, section, group, phrase })),
     // A saved scene has no section of its own yet, so it stays in the practice library of live knowledge, where it always was.
     ...saved.map(({ id, phrase }) => ({ key: `saved:${id}`, id, builtin: false, section: "live", phrase })),
   ];
@@ -511,7 +511,7 @@ function turnTo(id) {
   announce(readTitleEl.textContent);
 }
 
-// From the book to the stage: a posture or an exercise that a part of the book speaks of.
+// From the book to the stage: a posture, a movement or an exercise that a part of the book speaks of.
 function openFromBook({ pose, scene }) {
   leaveMode();
   if (pose) showBase(sectionBases[state.section].findIndex((base) => base.pose === pose));
@@ -1446,9 +1446,13 @@ function renderSceneList() {
     const event = sceneText(scene.phrase, "event");
     if (event) button.append(element("span", "scene-button__event", event));
     button.addEventListener("click", () => showScene(scene.key));
-    return { key: scene.key, builtin: scene.builtin, button };
+    return { key: scene.key, builtin: scene.builtin, group: scene.group, button };
   });
-  scenesBuiltinEl.replaceChildren(...sceneButtons.filter((scene) => scene.builtin).map((scene) => scene.button));
+  // Where the scenes come in groups, each group has its heading over its first.
+  const builtin = sceneButtons.filter((scene) => scene.builtin);
+  scenesBuiltinEl.replaceChildren(
+    ...builtin.flatMap(({ group, button }, i) => (group && group !== builtin[i - 1]?.group ? [element("h4", "scene-list__group", group), button] : [button])),
+  );
   scenesSavedEl.replaceChildren(...sceneButtons.filter((scene) => !scene.builtin).map((scene) => scene.button));
   scenesEmptyEl.classList.toggle("hidden", sceneButtons.some((scene) => !scene.builtin));
   setText(scenesEmptyEl, state.section === "live" ? NOTHING_SAVED : `The scenes you save are in the practice library of ${SECTION_NAMES.live}.`);
@@ -1964,10 +1968,12 @@ function figureCard({ n, file, caption, page, width, height, kind }) {
   return card;
 }
 
-// Said under the photographs of an exercise: who is who in them, as they do not all stand as the stage has them.
+// Said under the photographs of a pair exercise: who is who in them, as they do not all stand as the stage has them. And
+// under those of a movement of one fencer: which moment of it they are.
 const EXERCISE_FIGURE_NOTE = "As printed in the book. The master, who gives the invitation, wears the mask, and is B on the stage, on the right. In some of the photographs the master is on the left.";
+const MOVEMENT_FIGURE_NOTE = "As printed in the book. Each photograph is the first movement of its swing, the swing-back, which the stage holds for a moment.";
 
-// The book's photographs of the posture or the exercise on stage, beside it, and one line under them all about how they
+// The book's photographs of what is on stage, a posture, a movement or an exercise, beside it, and one line under them all about how they
 // differ from the stage. A posture of the book's that it has no photograph of says so.
 let figuresShown = "";
 
@@ -1979,7 +1985,7 @@ function renderFigures(index) {
   const shown = `${state.mode}:${base ? base.pose : state.scene}`;
   if (figuresShown === shown) return;
   figuresShown = shown;
-  const note = figures.length ? element("p", "book-figures__note", base ? FIGURE_NOTE : EXERCISE_FIGURE_NOTE) : element("p", "panel__intro", "The book has no photograph of this posture.");
+  const note = figures.length ? element("p", "book-figures__note", base ? FIGURE_NOTE : timeline.solo ? MOVEMENT_FIGURE_NOTE : EXERCISE_FIGURE_NOTE) : element("p", "panel__intro", "The book has no photograph of this posture.");
   baseFiguresEl.replaceChildren(...figures.map(figureCard), note);
 }
 
