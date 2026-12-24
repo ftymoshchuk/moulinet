@@ -144,7 +144,7 @@ for (const { invitation, timeline, landing } of EXERCISES) {
   test(`at the ${invitation} invitation each cut lands edge first on what it is named for, and no blade goes into a body or through the other blade at any moment`, () => {
     for (const cut of landing) {
       const where = `${invitation}: ${cut.label}`;
-      const target = assertLands(cut, where);
+      const target = assertLands(timeline, cut, where);
       if (target in HANDS) assert.equal(cut.A.hand, HANDS[target], `${where}, the hand`);
     }
 

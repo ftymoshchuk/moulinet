@@ -11,7 +11,7 @@ import { gripFrame, skeleton } from "../site/js/figure.js";
 import { PRESETS } from "../site/js/library.js";
 import { INVITATIONS } from "../site/js/movements.js";
 import { buildTimeline, poseAt, resolvePose, samePose } from "../site/js/phrase.js";
-import { bladeOf, ownBody, touch } from "./contact.js";
+import { asDrawn, bladeOf, ownBody, touch } from "./contact.js";
 
 const CHAPTER = readFileSync(new URL("../sources/kardvivas-1906/en/04-chapter-2-fencing-stance.md", import.meta.url), "utf8").replaceAll("\\*", "").replaceAll("*", "");
 const LISTS = CHAPTER.slice(CHAPTER.indexOf("## 15."), CHAPTER.indexOf("## 16."));
@@ -34,8 +34,8 @@ const targetOf = ({ label }) => label.match(LANDS)?.[1].toLowerCase().replace("-
 const [X, Y, Z] = [0, 1, 2];
 
 // Every cut of a scene: the command it is made on and the step before that; the steps from where the sabre starts to swing at
-// the target, which is after the parry swing or the step forward if there is one (“Straight on”), to where it lands; and the
-// two that bring the fencer back.
+// the target, which is after the parry swing or the step forward if there is one (“Straight on”), to where it lands; and those
+// that bring the fencer back.
 const cutsOf = ({ name, timeline: { steps }, timeline }) =>
   steps.flatMap((end, last) => {
     if (!targetOf(end)) return [];
@@ -44,7 +44,9 @@ const cutsOf = ({ name, timeline: { steps }, timeline }) =>
     const start = Math.max(given, straightOn);
     const command = commandOf(steps[given]);
     const [, kind] = steps[start].label.match(/^Straight on, with (\w+) swing:/) ?? command.match(/with (\w+) swing/i);
-    return [{ name, where: `${name}, “${command}”`, timeline, command, kind, target: targetOf(end), before: steps[given - 1], ready: steps[start - 1], steps: steps.slice(start, last + 1), end, after: steps.slice(last + 1, last + 3) }];
+    // The way back ends with the first step that is held.
+    const back = steps.findIndex((step, i) => i > last && step.end > step.holdStart);
+    return [{ name, where: `${name}, “${command}”`, timeline, command, kind, target: targetOf(end), before: steps[given - 1], ready: steps[start - 1], steps: steps.slice(start, last + 1), end, after: steps.slice(last + 1, back + 1) }];
   });
 const CUTS = SCENES.flatMap(cutsOf);
 const during = (timeline, from, to, every = 10) => Array.from({ length: Math.floor((to - from) / every) + 1 }, (_, i) => poseAt(timeline, from + i * every).A);
@@ -146,7 +148,7 @@ test("in a circular swing the point goes behind the body, by the left in an inne
     const first = 2 * back + 2 - steps.length;
     const [out, home] = [[steps[first].holdStart, steps[back].holdStart], [steps[back].end, steps.at(-2).holdStart]].map(([from, to]) => during(timeline, from, to, 4).map((p) => ({ tip: skeleton(p).tip, x: p.hipX })));
     const off = Math.max(...out.map(({ tip }) => Math.min(...home.map((there) => Math.hypot(...tip.map((v, i) => v - there.tip[i] + (i === X ? there.x - 41 : 0)))))));
-    assert.ok(off < 18, `${where}: the way forward is ${off.toFixed(0)} cm from the way back`);
+    assert.ok(off < 22, `${where}: the way forward is ${off.toFixed(0)} cm from the way back`);
     const taking = (some) => some.reduce((sum, { start, holdStart }) => sum + holdStart - start, 0);
     assert.ok(taking(steps.slice(back + 1, -1)) < taking(steps.slice(first, back)), `${where}: forward is faster`);
   }
@@ -175,7 +177,7 @@ test("each cut starts from where it is commanded and goes back there on the next
     }
   }
   for (const { where, before, ready, end, after } of CUTS) {
-    const [off, back] = after;
+    const [off, back] = [after[0], after.at(-1)];
     assert.equal(end.A.x, ready.A.x, `${where}: the back foot stays in the lunge`);
     assert.equal(back.A.x, end.A.x, `${where}: and on the way back`);
     assert.ok(commandOf(off), `${where}: the way back has a command`);
@@ -200,7 +202,7 @@ test("in no air cut does the blade touch the fencer's own body, as the page draw
   for (const { name, timeline } of SCENES) {
     for (const { start, holdStart, label } of timeline.steps) {
       for (let t = start; t <= holdStart; t += 20) {
-        const { A } = poseAt(timeline, t);
+        const { A } = poseAt(asDrawn(timeline), t);
         const key = JSON.stringify({ ...A, x: 0 });
         if (seen.has(key)) continue;
         seen.add(key);

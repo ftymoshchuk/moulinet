@@ -523,7 +523,7 @@ test("in a browser, the Creator edits a copy of a scene the way the page always 
   // go back to, so no button.
   const idle = (said, title, label) => ({ said, adjusted: false, reset: { shown: false, title, label } });
   const moved = (said, title, label) => ({ said, adjusted: true, reset: { shown: true, title, label } });
-  const blade = (said, was) => (was ? moved : idle)(said, "Back to the pose: 95°", "Reset blade angle to the pose");
+  const blade = (said, was) => (was ? moved : idle)(said, "Back to the pose: 92°", "Reset blade angle to the pose");
   const hips = (said, was) => (was ? moved : idle)(said, "Back to the pose: 78 cm", "Reset hip height to the pose");
   assert.deepEqual(seen.joints.moved, {
     blade: blade("100°", true),

@@ -73,8 +73,8 @@ export const POSES = {
   lungeFly: { hipX: 60, hipY: 70, footF: 124, liftF: 5, lean: 6, arm: 16, fore: 16, blade: 30, hand: 0 },
   lungeHead: { hipX: 83.1, hipY: 54.6, footF: 133, lean: 6, arm: 18, fore: 16, blade: 20, hand: 0 },
   lungeChest: { hipX: 83.1, hipY: 54.6, footF: 133, lean: 15, arm: 2, fore: 2, blade: 10, hand: 90 },
-  parry3: { hipX: 38, hipY: 78, lean: -3, arm: -110, fore: -4, blade: 95, hand: -90 },
-  parry3Back: { hipX: 24, hipY: 80, lean: -6, arm: -110, fore: -4, blade: 95, hand: -90 },
+  parry3: { hipX: 38, hipY: 78, lean: -3, arm: -104, armYaw: 26, fore: -6, foreYaw: -21, blade: 92, hand: -45 },
+  parry3Back: { hipX: 24, hipY: 80, lean: -6, arm: -104, armYaw: 26, fore: -6, foreYaw: -21, blade: 92, hand: -45 },
   faceParry: { hipX: 30, hipY: 82, footF: 56, lean: 0, arm: -97, fore: 8, blade: 53, hand: -90 },
   parry5: { hipX: 38, hipY: 78, lean: -4, arm: 20, fore: 112, blade: 6, yaw: 70, hand: -180 },
   parry5Back: { hipX: 24, hipY: 80, lean: -7, arm: 20, fore: 112, blade: 6, yaw: 70, hand: -180 },
@@ -91,15 +91,15 @@ export const POSES = {
   basicStance: { hipX: 6, hipY: 97, footF: 12, toeBack: 0, turn: 45, arm: 0, fore: 0, blade: 0, yaw: 12, hand: -90 },
   atEase: { hipX: 17, hipY: 94, footF: 34, turn: 45, arm: -90, fore: -90, blade: -58, hand: -90, rArm: -100, rFore: -95 },
   tierce: { arm: -41, fore: 2, blade: 27, yaw: 8, hand: -45 },
-  seconde: { arm: -46, fore: 27, blade: -30, yaw: 0, hand: -135 },
-  prime: { arm: -87, armYaw: 7, fore: 90, foreYaw: 50, blade: -57, yaw: 30, hand: 90 },
+  seconde: { arm: 13, armYaw: -35, fore: -22, foreYaw: 30, blade: -30, yaw: 0, hand: -135 },
+  prime: { arm: 14, armYaw: 2, fore: -98, foreYaw: 57, blade: -57, yaw: 30, hand: -270 },
   quinte: { arm: -14, fore: 89, blade: 20, yaw: 62, hand: -180 },
   quarte: { arm: -95, fore: 0, foreYaw: 45, blade: 60, yaw: 42, hand: 45 },
   lowTierce: { arm: -95, fore: -20, blade: 51, yaw: -10, hand: -90 },
   lowQuarte1: { arm: -95, fore: -76, foreYaw: 65, blade: 61, yaw: 30, hand: 45 },
   lowQuarte2: { arm: -95, fore: -35, blade: 0, yaw: 80, hand: 0 },
   sixte: { arm: -6, armYaw: 79, fore: 77, foreYaw: -9, blade: 77, yaw: -64, hand: 90 },
-  septime: { arm: 105, fore: 20, blade: -85, yaw: -28, hand: -90 },
+  septime: { arm: 20, armYaw: 48, fore: 80, foreYaw: -51, blade: -85, yaw: -28, hand: -90 },
 
   // The postures of Lovag Arlow Gusztáv's A kardvívás (1902), its first four
   // chapters, in the translation in sources/arlow-1902. The first position and the
@@ -112,7 +112,7 @@ export const POSES = {
   highLine: { hipX: 6, hipY: 97, footF: 12, toeBack: 0, turn: 45, arm: 0, armYaw: -5, fore: 0, foreYaw: -5, blade: 0, yaw: 4, hand: -90 },
   tierceGuard: { arm: -34, fore: 0, blade: 25, yaw: 8, hand: -45 },
   secondeGuard: { arm: -14, fore: 0, blade: -28, yaw: 6, hand: -135 },
-  primeInvitation: { arm: 17, armYaw: 11, fore: -21, foreYaw: 32, blade: -66, yaw: 34, hand: 135 },
+  primeInvitation: { arm: 17, armYaw: 11, fore: -21, foreYaw: 32, blade: -66, yaw: 34, hand: -225 },
   secondeInvitation: { arm: -18, armYaw: -16, fore: -2, foreYaw: -14, blade: -36, yaw: -4, hand: -135 },
   tierceInvitation: { arm: -34, fore: 0, blade: 34, yaw: -8, hand: -45 },
   quarteInvitation: { arm: -84, armYaw: 8, fore: 0, foreYaw: 52, blade: 50, yaw: 38, hand: 45 },
@@ -203,8 +203,8 @@ const olderTo = (pose, adj) => ({ pose, x: 310, adj: { hipY: 80, ...adj } });
 // To the outside of A's hand: the point up, round in front of A's raised blade and out past the hand, then down beside
 // it, level, at the height of the fist.
 const roundOutside = () => [
-  { label: "B lifts the point", ms: 110, B: olderTo("prep", { lean: 5, turn: 64, arm: 0, fore: 40, blade: 70, yaw: 6, hand: -45 }) },
-  { label: "B goes round to the outside of A's hand", ms: 120, B: olderTo("extend", { lean: 6, turn: 72, arm: 0, fore: 25, blade: 45, yaw: 40, hand: -90 }) },
+  { label: "B lifts the point", ms: 110, B: olderTo("prep", { lean: 5, turn: 64, arm: 0, fore: 40, blade: 70, yaw: 6, hand: -30 }) },
+  { label: "B goes round to the outside of A's hand", ms: 120, B: olderTo("extend", { lean: 6, turn: 72, arm: 0, fore: 25, blade: 45, yaw: 40, hand: -60 }) },
 ];
 const downOutside = () => olderTo("extend", { lean: 6, turn: 76, arm: -22, fore: 2, blade: -3, yaw: 40, hand: -90 });
 // Both come back to where they began: A to his guard and B with his point up, and then B lowers it to level, which he cannot
@@ -246,14 +246,14 @@ const STEP_BACK = -20;
 // B cuts: standing, the arm out and the blade level, turned out past the outside of A's glove (`yaw`) and back in onto it;
 // and from the lunge, in the hips and feet of the lunge to the head.
 const B_AT = 300;
-const levelCut = (yaw) => ({ pose: "extend", x: B_AT, adj: { lean: 9, turn: 73, arm: -20, fore: -5, blade: -4, yaw, hand: -90 } });
+const levelCut = (yaw) => ({ pose: "extend", x: B_AT, adj: { lean: 9, turn: 73, arm: -12, fore: -5, blade: -4, yaw, hand: -90 } });
 const lungeB = (adj) => ({ pose: "lungeHead", x: B_AT, adj: { lean: 8, hand: -90, ...adj } });
-const lungeCut = (yaw) => lungeB({ turn: 65, arm: -39, fore: 15, blade: 14, yaw });
+const lungeCut = (yaw) => lungeB({ turn: 65, arm: -39, fore: 15, blade: 18, yaw });
 // B's circle: the hand in the third, and the upper arm and the shoulders as they were for the second cut, so that only the
 // forearm and the hand go round.
 const circleB = (adj) => lungeB({ turn: 65, arm: -39, hand: 0, ...adj });
 const armCut = (yaw) => lungeB({ turn: 76, arm: 10, fore: 8, blade: 21, yaw });
-const [OUT, ON_GLOVE, ON_GLOVE_DRAWN, ON_ARM] = [50, 25, 28, 26];
+const [OUT, ON_GLOVE, ON_GLOVE_DRAWN, ON_ARM] = [50, 25, 29, 32];
 const palmInCut = () => [
   { label: "En garde", hold: 600, A: inGuard(0), B: inGuard(B_AT) },
   { label: "A turns the palm in: the outside of his glove is open", ms: 300, hold: 300, A: palmIn() },
@@ -333,9 +333,9 @@ export const PRESETS = [
         pointUp(),
         ...roundOutside(),
         { label: "B brings the blade down outside the hand", ms: 110, B: downOutside() },
-        { label: "B cuts in onto the outside of A's glove", ms: 130, hold: 700, ease: "snap", B: olderTo("extend", { lean: 6, turn: 76, arm: -22, fore: 2, blade: -3, yaw: 24, hand: -90 }) },
-        { label: "B drops the blade under the hand", ms: 120, B: olderTo("extend", { lean: 4, turn: 70, arm: -40, fore: -12, blade: -4, yaw: 30, hand: -90 }) },
-        { label: "B brings it back under the arm", ms: 140, B: olderTo("extend", { lean: 3, turn: 64, arm: -44, fore: -8, blade: -2, yaw: 4, hand: -90 }) },
+        { label: "B cuts in onto the outside of A's glove", ms: 130, hold: 700, ease: "snap", B: olderTo("extend", { lean: 6, turn: 76, arm: -22, fore: 2, blade: -1, yaw: 25, hand: -90 }) },
+        { label: "B drops the blade under the hand", ms: 120, B: olderTo("extend", { lean: 4, turn: 70, arm: -40, fore: -12, blade: -4, yaw: 30, hand: -60 }) },
+        { label: "B brings it back under the arm", ms: 140, B: olderTo("extend", { lean: 3, turn: 64, arm: -44, fore: -8, blade: -2, yaw: 4, hand: -30 }) },
         ...bothRecover(),
       ],
     },
@@ -353,10 +353,10 @@ export const PRESETS = [
         ...correctedCut(),
         pointUp(),
         ...roundOutside(),
-        { label: "A turns the guard out to cover: tierce", ms: 110, A: extendTo(0, { arm: -15, fore: 5, blade: 75, yaw: -5, hand: -90 }), B: downOutside() },
-        { label: "B goes under the hand", ms: 110, B: olderTo("extend", { lean: 8, turn: 70, arm: -32, fore: -14, blade: -2, yaw: 38, hand: -135 }) },
-        { label: "Hungarian cut under A's glove", ms: 140, hold: 700, ease: "snap", B: olderTo("extend", { lean: 8, turn: 63, arm: -20, fore: -20, blade: 6, yaw: 19, hand: -135 }) },
-        { label: "B draws the blade out from under", ms: 160, B: olderTo("extend", { lean: 6, turn: 62, arm: -25, fore: -15, blade: -20, yaw: 2, hand: -90 }) },
+        { label: "A turns the guard out to cover: tierce", ms: 110, A: extendTo(0, { arm: -15, fore: 5, blade: 75, yaw: -5, hand: -60 }), B: downOutside() },
+        { label: "B goes under the hand", ms: 110, B: olderTo("extend", { lean: 8, turn: 70, arm: -32, fore: -14, blade: -2, yaw: 38, hand: -75 }) },
+        { label: "Hungarian cut under A's glove", ms: 140, hold: 700, ease: "snap", B: olderTo("extend", { lean: 8, turn: 63, arm: -20, fore: -20, blade: 6, yaw: 17, hand: -135 }) },
+        { label: "B draws the blade out from under", ms: 160, B: olderTo("extend", { lean: 6, turn: 62, arm: -30, fore: -15, blade: -22, yaw: 2, hand: -45 }) },
         ...bothRecover(),
       ],
     },
@@ -373,9 +373,9 @@ export const PRESETS = [
       solo: true,
       steps: [
         { label: "En garde", hold: 500, A: inGuard(90) },
-        { label: "The point drops forward", ms: 160, A: circleA({ fore: 10, blade: -40, yaw: 20 }) },
-        { label: "Down inside the arm", ms: 140, A: circleA({ fore: -8, blade: -105, yaw: 62 }) },
-        { label: "Across in front of the body", ms: 140, A: circleA({ fore: 8, blade: -172, yaw: 82 }) },
+        { label: "The point drops forward", ms: 160, A: circleA({ fore: 10, blade: -40, yaw: 20, hand: -120 }) },
+        { label: "Down inside the arm", ms: 140, A: circleA({ fore: -8, blade: -105, yaw: 62, hand: 165 }) },
+        { label: "Across in front of the body", ms: 140, A: circleA({ fore: 8, blade: -172, yaw: 82, hand: 90 }) },
         { label: "Up inside the hand", ms: 140, A: circleA({ fore: 36, blade: 125, yaw: 70 }) },
         { label: "Over the top: the circle is complete", ms: 140, A: circleA({ fore: 40, blade: 95, yaw: 20 }) },
         { label: "The hand pushes forward: the cut lands on the head", ms: 170, hold: 450, ease: "snap", A: { pose: "extend", x: 90, adj: { blade: 10 } } },
@@ -419,11 +419,11 @@ export const PRESETS = [
       steps: [
         ...palmInCut(),
         ...cutAgain(),
-        { label: "A steps back", ms: 200, A: inGuard(STEP_BACK, { ...DRAWN_BACK, footF: POSES.guard.footF - STEP_BACK }) },
+        { label: "A steps back", ms: 200, A: inGuard(STEP_BACK, { ...DRAWN_BACK, hand: -45, footF: POSES.guard.footF - STEP_BACK }) },
         { label: "A's front foot follows; he pushes the arm up, the blade as for quinte", ms: 260, hold: 200, A: inGuard(STEP_BACK, { arm: 5, fore: 92, blade: 10, yaw: 65, hand: -180 }) },
-        { label: "B's point drops forward", ms: 160, B: circleB({ fore: 5, blade: -40, yaw: 30 }) },
-        { label: "Down inside B's arm", ms: 140, B: circleB({ fore: -10, blade: -105, yaw: 62 }) },
-        { label: "Across in front of his body", ms: 140, B: circleB({ fore: 6, blade: -172, yaw: 82 }) },
+        { label: "B's point drops forward", ms: 160, B: circleB({ fore: 5, blade: -40, yaw: 30, hand: -120 }) },
+        { label: "Down inside B's arm", ms: 140, B: circleB({ fore: -10, blade: -105, yaw: 62, hand: -180 }) },
+        { label: "Across in front of his body", ms: 140, B: circleB({ fore: 6, blade: -172, yaw: 82, hand: 90 }) },
         { label: "Up inside the hand", ms: 140, B: circleB({ fore: 34, blade: 125, yaw: 70 }) },
         { label: "B's hand pushes forward, the blade round outside A's arm", ms: 160, B: armCut(OUT) },
         { label: "B cuts in onto the outside of A's raised forearm", ms: 120, hold: 500, ease: "snap", B: armCut(ON_ARM) },
@@ -443,7 +443,9 @@ export const PRESETS = [
 
 // The hand positions the books name, by how far the hand is turned (see `hand`
 // above), so the slider can say which one it is on.
-export const HAND_POSITIONS = { "-180": "1st", "-135": "1/2", "-90": "2nd", "-45": "2/3", 0: "3rd", 45: "3/4", 90: "4th", 135: "4/1" };
+// Past the first, the thumb goes on down and round, and the edge is where the 4/1 and the fourth have it, but the hand is turned
+// the other way about, as it is in prime.
+export const HAND_POSITIONS = { "-270": "4th", "-225": "4/1", "-180": "1st", "-135": "1/2", "-90": "2nd", "-45": "2/3", 0: "3rd", 45: "3/4", 90: "4th", 135: "4/1" };
 
 // The sliders under "Adjust this moment", in order. `x` is where the fencer
 // stands on the piste; every other key overrides a value of the pose. A slider
@@ -467,7 +469,7 @@ export const JOINTS = [
   { key: "foreYaw", label: "Forearm across the chest", min: -90, max: 90, unit: "°" },
   { key: "blade", label: "Blade angle", min: -180, max: 180, unit: "°" },
   { key: "yaw", label: "Blade across the body", min: -85, max: 85, unit: "°" },
-  { key: "hand", label: "Hand position", min: -180, max: 135, step: 15, unit: "°", names: HAND_POSITIONS },
+  { key: "hand", label: "Hand position", min: -270, max: 135, step: 15, unit: "°", names: HAND_POSITIONS },
   { key: "rArm", label: "Rear upper arm", min: -180, max: 180, unit: "°" },
   { key: "rFore", label: "Rear forearm", min: -180, max: 180, unit: "°" },
 ];

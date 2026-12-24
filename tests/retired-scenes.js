@@ -13,8 +13,8 @@
 //
 // In the moulinet the blade goes round outside the sword arm, turned out from it as it passes under and behind (yaw),
 // and the elbow gives a little so the hand rises as the blade goes behind: the wrist bends no further than parry 5 asks
-// of it, and the blade passes behind the shoulder and the head, not through them. The hand stays in the third, so the
-// edge leads all the way round.
+// of it, and the blade passes behind the shoulder and the head, not through them. The hand turns round
+// with the blade, as in an outer swing of the book, and is back in the third as the cut lands, edge first.
 
 // The older man's own guard, as the library had it: 3 cm higher, in a shallower bend, the sword arm bent and tucked in.
 const OLDER_GUARD = { hipY: 80, arm: -42, fore: 10, blade: 38 };
@@ -71,7 +71,8 @@ export const RETIRED = [
         { label: "En garde", hold: 600, A: youngerGuard(0), B: olderGuard(310) },
         { label: "A raises the blade", ms: 220, hold: 40, A: { pose: "prep", x: 0 } },
         { label: "A lunges to the head, B takes parry 5", ms: 260, hold: 500, ease: "snap", A: { pose: "lungeHead", x: 0, adj: { arm: 28, fore: 24, blade: 42, yaw: 10 } }, B: { pose: "parry5", x: 310, adj: { yaw: 24 } } },
-        { label: "B ripostes to the head", ms: 200, hold: 700, ease: "snap", A: { pose: "lungeHead", x: 0, adj: { arm: 26, fore: 20, blade: 52 } }, B: { pose: "riposte", x: 310 } },
+        { label: "B's hand comes forward, the palm still turned out", ms: 90, B: { pose: "riposte", x: 310, adj: { arm: 14, fore: 62, blade: 6, yaw: 22, hand: -165 } } },
+        { label: "B ripostes to the head", ms: 140, hold: 700, ease: "snap", A: { pose: "lungeHead", x: 0, adj: { arm: 26, fore: 20, blade: 52 } }, B: { pose: "riposte", x: 310 } },
         { label: "Both recover", ms: 420, hold: 500, A: youngerGuard(0), B: olderGuard(310) },
       ],
     },
@@ -102,9 +103,9 @@ export const RETIRED = [
       steps: [
         { label: "En garde", hold: 500, A: youngerGuard(90) },
         { label: "Arm extends", ms: 260, hold: 80, A: { pose: "extend", x: 90 } },
-        { label: "Blade drops forward", ms: 170, A: { pose: "extend", x: 90, adj: { blade: -77, yaw: -20 } } },
-        { label: "Passes down beside the arm", ms: 150, A: { pose: "extend", x: 90, adj: { arm: 4, fore: 8, blade: -121, yaw: -78 } } },
-        { label: "Rises behind", ms: 150, A: { pose: "extend", x: 90, adj: { arm: 16, fore: 40, blade: 147, yaw: -71 } } },
+        { label: "Blade drops forward", ms: 170, A: { pose: "extend", x: 90, adj: { blade: -77, yaw: -20, hand: 125 } } },
+        { label: "Passes down beside the arm", ms: 150, A: { pose: "extend", x: 90, adj: { arm: 4, fore: 8, blade: -121, yaw: -78, hand: -165 } } },
+        { label: "Rises behind", ms: 150, A: { pose: "extend", x: 90, adj: { arm: 16, fore: 40, blade: 147, yaw: -71, hand: -45 } } },
         { label: "Cut comes over the top", ms: 170, hold: 450, ease: "snap", A: { pose: "extend", x: 90, adj: { blade: 15, yaw: 0 } } },
         { label: "Back to guard", ms: 350, hold: 400, A: youngerGuard(90) },
       ],

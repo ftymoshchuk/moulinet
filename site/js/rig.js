@@ -9,19 +9,18 @@
 // from its parent. Both fencers are posed in that frame, as figure.js has them;
 // the fencer facing left is then turned round to face the other way.
 import { Bone, BufferAttribute, BufferGeometry, CatmullRomCurve3, CylinderGeometry, Group, Matrix4, Mesh, Quaternion, Skeleton, SkinnedMesh, SphereGeometry, TubeGeometry, Vector3 } from "../vendor/three.module.min.js";
+import { EASY_LAY, holdSabre, planElbow, strainRound } from "./arm.js";
 import { gripFrame, knee3, kneeBehind, skeleton } from "./figure.js";
+import { ease, passThrough, poseAt, samePose } from "./phrase.js";
 
 const RAD = Math.PI / 180;
 const X = new Vector3(1, 0, 0);
 const Y = new Vector3(0, 1, 0);
 
-// How far back along the blade from the hand's point on it the middle of the fist is (cm),
-// and where the forefinger and the thumb pinch the grip, which the sabre turns about in the fingers, as it does in a
-// moulinet, when the wrist cannot bend as far as the blade would have it.
+// How far back along the blade from the hand's point on it the middle of an easy fist is (cm), and where the forefinger and
+// the thumb pinch the grip, which the hand turns about as the grip comes to lie more or less across it (arm.js).
 const FIST = 4.8;
 const PINCH = 1.9;
-// How far the hand may bend at the wrist from the line of the forearm (degrees).
-const WRIST_BEND = 50;
 // The thumb lies along the back of the grip, its tip just behind the guard: its knuckle where it leaves the hand, its
 // middle joint and its tip, in the frame of the hand on the blade (cm).
 const THUMB = [
@@ -29,23 +28,28 @@ const THUMB = [
   [-3.4, -2.3, -0.3],
   [-0.8, -2.05, 0.1],
 ];
-// How the grip lies across the open hand at rest: turned this far from the line of the knuckles toward the fingers
-// (degrees), this far behind the knuckles and this far out from the bones of the hand on the side of the palm (cm).
-const GRIP_ACROSS = 40;
+// Where the grip lies in an easy fist: this far behind the knuckles and this far out from the bones of the hand on the side
+// of the palm (cm).
 const GRIP_BACK = 1.6;
 const GRIP_OUT = 2.4;
 // How far each joint of a finger bends to close round the grip, from the knuckle out (degrees), the forefinger least;
 // the thumb lies along the back of the grip. The rear hand, on the hip, is held loosely closed.
+// Each finger closes more or less than that, by as much as this lets it, until it is as far as FINGER from the middle of the
+// grip (cm): the grip and half a finger.
+// How the grip can lie in the sword hand, from the line of the knuckles toward the fingers (degrees).
+const LAID = Array.from({ length: 10 }, (_, i) => -20 + i * 10);
 const SWORD_CURL = { 2: [58, 80, 48], 3: [64, 86, 52], 4: [68, 88, 52], 5: [72, 88, 50] };
+const CURL_SHARE = [0.55, 1.3];
+const FINGER = 1.75;
 const REAR_CURL = { 1: [6, 10, 8], 2: [22, 30, 20], 3: [24, 32, 22], 4: [26, 34, 22], 5: [28, 34, 22] };
-// How much of the forearm's turn toward the hand each of its two bones takes, the elbow's end first, and how far the
-// forearm can turn the hand either way (degrees).
+// How much of the forearm's turn toward the hand each of its two bones takes, the elbow's end first.
 const FOREARM_TWIST = [0.2, 0.65];
-const FOREARM_TURN = 100;
 // How far the shoulder may come forward, turning on the collarbone, to let the hand reach (degrees), and how much of
 // the arm's length the reach may take before it does.
 const SHOULDER_REACH = 16;
 const REACH = 0.985;
+// The middle of the trunk, which the sword arm keeps out of, is this far down it from the line of the shoulders (cm).
+const CHEST = 14;
 
 const V = (p) => new Vector3(p[0], p[1], p[2] ?? 0);
 const unit = (v) => v.clone().normalize();
@@ -78,8 +82,6 @@ function hinge(a, b, c, fallback) {
 // skeleton's can bend, down or up; a knee's is its foot's.
 // How much nearer the hip the ankle is taken to be, to find which way the skeleton's knee bends (cm).
 const KNEE_SHORTER = 6;
-// How much an all but straight sword arm's elbow points out from the body, beside the way the hand turns it.
-const ELBOW_OUT = 0.4;
 const BENT = 10;
 
 /**
@@ -244,53 +246,105 @@ function makeRig(bodies, figure) {
     out.addScaledVector(across, -out.dot(across)).normalize();
     // For a left hand the palm is on this side; for a right hand, the other.
     const palm = new Vector3().crossVectors(across, out).multiplyScalar(side === "L" ? 1 : -1);
-    const g = GRIP_ACROSS * RAD;
+    const g = EASY_LAY * RAD;
     const grip = out.clone().multiplyScalar(Math.sin(g)).addScaledVector(across, -Math.cos(g));
     const centre = middle.clone().addScaledVector(out, -GRIP_BACK).addScaledVector(palm, GRIP_OUT);
     return { wrist, across, out, palm, grip, centre };
   };
 
-  // How each joint of each finger turns from its parent to close the hand, as a turn about the axis it bends on.
-  const curl = (side, angles) => {
-    const { palm } = hand(side);
-    const turns = new Map();
-    for (const [f, list] of Object.entries(angles)) {
-      list.forEach((angle, j) => {
-        const name = `finger${f}-${j + 1}.${side}`;
-        const i = at[name];
+  // The joints of each finger, from the knuckle out, each with how far it is to the next and the axis it bends on to close.
+  const fingersOf = (side, angles) =>
+    Object.entries(angles).map(([f, list]) =>
+      list.map((angle, j) => {
+        const i = at[`finger${f}-${j + 1}.${side}`];
         const next = at[`finger${f}-${j + 2}.${side}`];
-        const along = unit((next === undefined ? tails[i] : heads[next]).clone().sub(heads[i]));
-        const axis = new Vector3().crossVectors(along, palm);
-        if (axis.lengthSq() < 1e-8) return;
-        turns.set(i, new Quaternion().setFromAxisAngle(axis.normalize(), angle * RAD));
-      });
-    }
-    return turns;
-  };
+        const bone = (next === undefined ? tails[i] : heads[next]).clone().sub(heads[i]);
+        return { i, angle: angle * RAD, bone, axis: new Vector3().crossVectors(bone, hands[side].palm).normalize() };
+      }),
+    );
+  const hands = { L: hand("L"), R: hand("R") };
+  const swordFingers = fingersOf("L", SWORD_CURL);
+
+  // The way a grip that lies `lay` degrees from the knuckles points, in the sword hand at rest, and the point of it the hand
+  // turns about.
+  const layWay = (lay) => hands.L.out.clone().multiplyScalar(Math.sin(lay * RAD)).addScaledVector(hands.L.across, -Math.cos(lay * RAD));
+  const pinched = hands.L.centre.clone().addScaledVector(hands.L.grip, FIST - PINCH);
+
+  // How much each finger of the sword hand closes, for a grip that lies in it at each of LAID: as far as it can round the grip
+  // without going into it, evened out from one to the next so that no finger snaps shut or open as the grip turns in the hand.
+  const evened = (rows) => rows.map((row, k) => row.map((share, f) => (rows[Math.max(0, k - 1)][f] + 2 * share + rows[Math.min(rows.length - 1, k + 1)][f]) / 4));
+  const closest = LAID.map((lay) => {
+    const way = layWay(lay);
+    const off = (p) => {
+      const v = p.clone().sub(pinched);
+      return v.addScaledVector(way, -v.dot(way)).length();
+    };
+    return swordFingers.map((finger) => {
+      let best = { worth: Infinity, share: 1 };
+      for (let share = CURL_SHARE[0]; share <= CURL_SHARE[1]; share += 0.025) {
+        const turn = new Quaternion();
+        const p = heads[finger[0].i].clone();
+        let worth = 0;
+        finger.forEach(({ bone, axis, angle }, j) => {
+          turn.multiply(new Quaternion().setFromAxisAngle(axis, share * angle));
+          const step = bone.clone().applyQuaternion(turn);
+          for (const k of j ? [0.5, 1] : [0.5]) {
+            const d = off(p.clone().addScaledVector(step, k)) - FINGER;
+            worth += d < 0 ? 6 * d * d : d * d;
+          }
+          p.add(step);
+        });
+        if (worth < best.worth) best = { worth, share };
+      }
+      return best.share;
+    });
+  });
+  const closed = evened(evened(closest));
 
   // The sword hand's thumb lies along the back of the grip: each of its bones turns to point at the next of THUMB's
   // joints, the knuckle where it leaves the hand, the middle joint and the tip.
-  const thumbAlongGrip = (side) => {
-    const h = hand(side);
-    const g = GRIP_ACROSS * RAD;
-    const edge = h.out.clone().multiplyScalar(Math.cos(g)).addScaledVector(h.across, Math.sin(g));
-    const point = ([x, y, z]) => h.centre.clone().addScaledVector(h.grip, x + FIST).addScaledVector(edge, y).addScaledVector(h.palm, z);
-    const targets = THUMB.map(point);
-    const turns = new Map();
+  const thumb = [1, 2, 3].map((j) => {
+    const i = at[`finger1-${j}.L`];
+    return { i, bone: (j === 3 ? tails[i] : heads[at[`finger1-${j + 1}.L`]]).clone().sub(heads[i]) };
+  });
+  const thumbAlong = (lay, turns) => {
+    const way = layWay(lay);
+    const edge = new Vector3().crossVectors(way, hands.L.palm).negate();
+    if (edge.dot(hands.L.out) < 0) edge.negate();
     // The turn of the bone before, which at rest is the hand's: none.
     let before = new Quaternion();
-    const start = heads[at[`finger1-1.${side}`]].clone();
-    for (const j of [1, 2, 3]) {
-      const i = at[`finger1-${j}.${side}`];
-      const next = at[`finger1-${j + 1}.${side}`];
-      const bone = (next === undefined ? tails[i] : heads[next]).clone().sub(heads[i]);
-      const toward = targets[j - 1].clone().sub(start).normalize();
-      const turn = new Quaternion().setFromUnitVectors(unit(bone.clone().applyQuaternion(before)), toward).multiply(before);
+    const start = heads[thumb[0].i].clone();
+    thumb.forEach(({ i, bone }, j) => {
+      const [x, y, z] = THUMB[j];
+      const target = pinched.clone().addScaledVector(way, x + PINCH).addScaledVector(edge, y).addScaledVector(hands.L.palm, z);
+      const turn = new Quaternion().setFromUnitVectors(unit(bone.clone().applyQuaternion(before)), target.sub(start).normalize()).multiply(before);
       turns.set(i, before.clone().invert().multiply(turn));
-      start.add(bone.applyQuaternion(turn));
+      start.add(bone.clone().applyQuaternion(turn));
       before = turn;
-    }
+    });
+  };
+
+  // How each joint of the sword hand turns from its parent to hold a grip that lies `lay` degrees from its knuckles.
+  const gripped = (lay) => {
+    const turns = new Map();
+    const k = Math.max(0, Math.min(LAID.length - 1.001, (lay - LAID[0]) / (LAID[1] - LAID[0])));
+    const [from, to] = [closed[Math.floor(k)], closed[Math.floor(k) + 1]];
+    swordFingers.forEach((finger, f) => {
+      const share = from[f] + (to[f] - from[f]) * (k % 1);
+      for (const { i, axis, angle } of finger) turns.set(i, new Quaternion().setFromAxisAngle(axis, share * angle));
+    });
+    thumbAlong(lay, turns);
     return turns;
+  };
+  const loose = new Map(fingersOf("R", REAR_CURL).flat().map(({ i, axis, angle }) => [i, new Quaternion().setFromAxisAngle(axis, angle)]));
+
+  // The sword arm as arm.js has it: how long it is, and where the wrist is from the pinch of the grip, out along the hand,
+  // across it and on the side of the palm.
+  const fromPinch = hands.L.wrist.clone().sub(pinched);
+  const swordArm = {
+    upper: length("upperarm01.L", "lowerarm01.L"),
+    lower: length("lowerarm01.L", "wrist.L"),
+    wrist: [hands.L.out, hands.L.across, hands.L.palm].map((way) => fromPinch.dot(way)),
   };
 
   return {
@@ -300,15 +354,40 @@ function makeRig(bodies, figure) {
     heads,
     tails,
     offset,
+    swordArm,
+    // What `planArms` found for the postures it has been through.
+    known: new Map(),
     ankle: { L: head("foot.L").y - sole.L, R: head("foot.R").y - sole.R },
     legs: { L: limb("L", "upperleg01", "lowerleg01", "foot"), R: limb("R", "upperleg01", "lowerleg01", "foot") },
     arms: { L: limb("L", "upperarm01", "lowerarm01", "wrist"), R: limb("R", "upperarm01", "lowerarm01", "wrist") },
-    hands: { L: hand("L"), R: hand("R") },
-    curls: { L: new Map([...curl("L", SWORD_CURL), ...thumbAlongGrip("L")]), R: curl("R", REAR_CURL) },
+    hands,
+    gripped,
+    loose,
     restFoot: { L: unit(tails[at["foot.L"]].clone().sub(head("foot.L"))), R: unit(tails[at["foot.R"]].clone().sub(head("foot.R"))) },
     restNeck: unit(tails[at.neck03].clone().sub(head("neck01"))),
   };
 }
+
+// The trunk of a skeleton: the way it leans, the way to its left shoulder, and how the bones up to the chest are turned.
+function trunkOf(J) {
+  const up = V([J.u[0], J.u[1], 0]);
+  const shoulderLeft = unit(V(J.sh).sub(V(J.rs)));
+  const qPelvis = turnTo(Y, X, Y, unit(V(J.hipF).sub(V(J.hipB))));
+  const qChest = turnTo(Y, X, up, shoulderLeft);
+  const between = (share) => qPelvis.clone().slerp(qChest, share);
+  return { up, shoulderLeft, turns: { root: qPelvis, spine05: qPelvis, spine04: between(0.3), spine03: between(0.6), spine02: between(0.85), spine01: qChest } };
+}
+
+// What `holdSabre` asks of a skeleton whose upper arms start at `shoulder`, the sword arm's, and `other`.
+const bodyOf = (J, up, shoulder, other) => ({
+  shoulder: shoulder.toArray(),
+  elbow: J.el,
+  chest: mid(shoulder, other).addScaledVector(up, -CHEST).toArray(),
+  across: unit(other.clone().sub(shoulder)).toArray(),
+  up: up.toArray(),
+  head: [...J.hd, 0],
+});
+const sabreOf = (J, G) => ({ pinch: J.hn.map((v, i) => v - PINCH * G.a[i]), a: G.a, s: G.s });
 
 /**
  * Where every bone of a rig is and which way it faces, in the body's frame, for the pose `p`: world turns `q` and
@@ -339,19 +418,9 @@ export function poseRig(rig, p) {
   // leaning with the body, and the spine turning from one to the other.
   const hipF = V(J.hipF);
   const hipB = V(J.hipB);
-  const sh = V(J.sh);
   const rs = V(J.rs);
-  const up = V([J.u[0], J.u[1], 0]);
-  const pelvisLeft = unit(hipF.clone().sub(hipB));
-  const shoulderLeft = unit(sh.clone().sub(rs));
-  const qPelvis = turnTo(Y, X, Y, pelvisLeft);
-  const qChest = turnTo(Y, X, up, shoulderLeft);
-  set("root", qPelvis);
-  set("spine05", qPelvis);
-  set("spine04", qPelvis.clone().slerp(qChest, 0.3));
-  set("spine03", qPelvis.clone().slerp(qChest, 0.6));
-  set("spine02", qPelvis.clone().slerp(qChest, 0.85));
-  set("spine01", qChest);
+  const { up, shoulderLeft, turns } = trunkOf(J);
+  for (const [name, turn] of Object.entries(turns)) set(name, turn);
   // The neck leans as the skeleton's does, turning from the shoulders toward the opponent; the head faces the
   // opponent, or as far to the side as the pose's `look` turns it, nodding a little with the lean.
   const look = (p.look ?? 0) * RAD;
@@ -402,109 +471,138 @@ export function poseRig(rig, p) {
   }
   settle();
 
-  // The sword hand, the model's left, closes round the grip as gripFrame has the hilt in the hand: the grip along the
-  // blade, the palm the way the hand's frame says, the middle of the fist a little back from the hand's point.
-  const G = gripFrame(J);
-  const [ga, gs] = [V(G.a), V(G.s)];
-  const hand = rig.hands.L;
-  const pinch = V(J.hn).addScaledVector(ga, -PINCH);
-  const pinchAtRest = hand.centre.clone().addScaledVector(hand.grip, FIST - PINCH);
-  // The hand round the grip, bending at the wrist from `forearm` no further than a wrist can, the sabre turning in the
-  // fingers for the rest: the hand's turn, and where that puts the wrist. Given the turn of the forearm, `fore`, the
-  // hand also turns about the forearm no further than a forearm can turn it; beyond that it turns back as the sabre
-  // goes on turning in the fingers, so that a blade that goes right round, as in a moulinet, takes the hand smoothly.
-  const onBlade = turnTo(hand.grip, hand.palm, ga, gs);
-  const holding = (forearm, fore) => {
-    let turn = onBlade.clone();
-    if (fore) {
-      const along = rig.arms.L.restLower;
-      const t = twistOf(fore.clone().invert().multiply(turn), along);
-      const angle = 2 * Math.atan2(new Vector3(t.x, t.y, t.z).dot(along), t.w);
-      const most = FOREARM_TURN * RAD;
-      const kept = Math.abs(angle) <= most ? angle : (Math.sign(angle) * most * (Math.PI - Math.abs(angle))) / (Math.PI - most);
-      turn = new Quaternion().setFromAxisAngle(along.clone().applyQuaternion(fore), kept - angle).multiply(turn);
-    }
-    const fingers = hand.out.clone().applyQuaternion(turn);
-    const bent = fingers.angleTo(forearm);
-    if (bent > WRIST_BEND * RAD) {
-      const axis = new Vector3().crossVectors(fingers, forearm);
-      if (axis.lengthSq() < 1e-10) axis.copy(hand.palm).applyQuaternion(turn);
-      turn = new Quaternion().setFromAxisAngle(axis.normalize(), bent - WRIST_BEND * RAD).multiply(turn);
-    }
-    return { turn, wrist: pinch.clone().add(hand.wrist.clone().sub(pinchAtRest).applyQuaternion(turn)) };
-  };
-
-  // The turn of each forearm, as the elbow bends it, before the hand turns it.
-  const forearms = {};
-  // An arm from its shoulder to `wrist`, the elbow bending toward the skeleton's `e0` from its line from `s0` to `end`,
-  // the hand turned `qWrist` (or along the forearm) and its fingers closed.
-  const reachFor = (side, wrist, qWrist, e0, s0, end, fallback) => {
+  // If a hand is out of an arm's reach, the shoulder comes forward toward it, turning on the collarbone.
+  const comeForward = (side, wrist) => {
     const arm = rig.arms[side];
-    set(`clavicle.${side}`, q[b("spine01")]);
-    settle();
-    // If the hand is out of reach, the shoulder comes forward toward it, turning on the collarbone.
     const reach = REACH * (arm.upper + arm.lower);
     const pivot = at[b(`clavicle.${side}`)];
     const shoulder = at[b(`upperarm01.${side}`)];
-    if (shoulder.distanceTo(wrist) > reach) {
-      const axis = new Vector3().crossVectors(shoulder.clone().sub(pivot), wrist.clone().sub(pivot));
-      if (axis.lengthSq() > 1e-8) {
-        axis.normalize();
-        const moved = (angle) => shoulder.clone().sub(pivot).applyAxisAngle(axis, angle).add(pivot);
-        let [lo, hi] = [0, SHOULDER_REACH * RAD];
-        if (moved(hi).distanceTo(wrist) <= reach) {
-          for (let k = 0; k < 20; k++) {
-            const m = (lo + hi) / 2;
-            if (moved(m).distanceTo(wrist) > reach) lo = m;
-            else hi = m;
-          }
-        }
-        set(`clavicle.${side}`, new Quaternion().setFromAxisAngle(axis, hi).multiply(q[b("spine01")]));
-        settle();
+    if (shoulder.distanceTo(wrist) <= reach) return;
+    const axis = new Vector3().crossVectors(shoulder.clone().sub(pivot), wrist.clone().sub(pivot));
+    if (axis.lengthSq() < 1e-8) return;
+    axis.normalize();
+    const moved = (angle) => shoulder.clone().sub(pivot).applyAxisAngle(axis, angle).add(pivot);
+    let [lo, hi] = [0, SHOULDER_REACH * RAD];
+    if (moved(hi).distanceTo(wrist) <= reach) {
+      for (let k = 0; k < 20; k++) {
+        const m = (lo + hi) / 2;
+        if (moved(m).distanceTo(wrist) > reach) lo = m;
+        else hi = m;
       }
     }
-    const s = at[b(`upperarm01.${side}`)];
-    // A sword arm all but straight turns its elbow the way the hand on the blade would have the forearm turn least,
-    // where it bends about the axis the hand's turn gives it, and out from the body where that says little.
-    const out = side === "L" ? new Vector3().crossVectors(unit(wrist.clone().sub(s)), arm.restHinge.clone().applyQuaternion(onBlade)).addScaledVector(unit(fallback), ELBOW_OUT) : fallback;
-    const solved = solveJoint(s, wrist, arm.upper, arm.lower, e0.clone().sub(mid(s0, end)), out);
-    // The upper arm and the forearm for the elbow at `joint` bending about `axis`, and how far the hand is turned about
-    // the forearm from it.
-    const shaped = ({ joint, axis }) => {
-      const qUpper = turnTo(arm.restUpper, arm.restHinge, joint.clone().sub(s), axis);
-      const qFore = turnTo(arm.restLower, arm.restHinge, wrist.clone().sub(joint), axis);
-      const twist = twistOf(qFore.clone().invert().multiply(qWrist ?? qFore), arm.restLower);
-      return { qUpper, qFore, twist };
-    };
-    const { qUpper, qFore, twist } = shaped(solved);
-    forearms[side] = qFore;
+    set(`clavicle.${side}`, new Quaternion().setFromAxisAngle(axis, hi).multiply(q[b("spine01")]));
+    settle();
+  };
+  // An arm from its shoulder to `wrist` with its elbow at `joint`, bending about `axis`, the hand turned `qWrist` (or along
+  // the forearm) and its fingers closed.
+  const setArm = (side, wrist, { joint, axis }, qWrist, curls) => {
+    const arm = rig.arms[side];
+    const qUpper = turnTo(arm.restUpper, arm.restHinge, joint.clone().sub(at[b(`upperarm01.${side}`)]), axis);
+    const qFore = turnTo(arm.restLower, arm.restHinge, wrist.clone().sub(joint), axis);
+    const qHand = qWrist ?? qFore;
     set(`upperarm01.${side}`, qUpper);
     set(`upperarm02.${side}`, qUpper);
     // The hand's turn about the forearm is shared out along it, so the wrist does not wring.
-    const turnOfHand = qWrist ?? qFore;
+    const twist = twistOf(qFore.clone().invert().multiply(qHand), arm.restLower);
     set(`lowerarm01.${side}`, qFore.clone().multiply(new Quaternion().slerp(twist, FOREARM_TWIST[0])));
     set(`lowerarm02.${side}`, qFore.clone().multiply(new Quaternion().slerp(twist, FOREARM_TWIST[1])));
-    set(`wrist.${side}`, turnOfHand);
+    set(`wrist.${side}`, qHand);
     // The fingers close, each joint turning from the one before.
     for (let i = 0; i < n; i++) {
-      const turn = rig.curls[side].get(i);
+      const turn = curls.get(i);
       if (turn) set(rig.names[i], q[rig.parent[i]].clone().multiply(turn));
       else if (!fixed[i] && rig.parent[i] >= 0) q[i].copy(q[rig.parent[i]]);
     }
     settle();
   };
 
-  // The sword arm reaches for the hand bent from the forearm as the skeleton has it, then again with the hand bent from
-  // the forearm that gives, which the wrist can manage. The rear hand, the model's right, goes where the skeleton has it.
-  const swordArm = [V(J.el), V(J.sh), V(J.hn), new Vector3(0, -0.3, -1)];
-  let held = holding(unit(V(J.hn).sub(V(J.el))));
-  reachFor("L", held.wrist, held.turn, ...swordArm);
-  held = holding(unit(at[b("wrist.L")].clone().sub(at[b("lowerarm01.L")])), forearms.L);
-  reachFor("L", held.wrist, held.turn, ...swordArm);
-  reachFor("R", V(J.rh), null, V(J.re), rs, V(J.rh), new Vector3(-0.4, -0.3, 1));
+  // The sword hand, the model's left, holds the grip as gripFrame has the hilt in the hand, the palm the way the hand's
+  // frame says, and the arm is the most comfortable one that lets it (arm.js).
+  const G = gripFrame(J);
+  const hand = rig.hands.L;
+  const hold = () => holdSabre(rig.swordArm, sabreOf(J, G), bodyOf(J, up, at[b("upperarm01.L")], at[b("upperarm01.R")]), p.swing);
+  for (const side of ["L", "R"]) set(`clavicle.${side}`, q[b("spine01")]);
+  settle();
+  let held = hold();
+  comeForward("L", V(held.wrist));
+  if (held.over > 0) held = hold();
+  const wrist = V(held.wrist);
+  const qHand = new Quaternion().setFromRotationMatrix(
+    new Matrix4().makeBasis(V(held.hand.out), V(held.hand.across), V(held.hand.palm)).multiply(new Matrix4().makeBasis(hand.out, hand.across, hand.palm).transpose()),
+  );
+  setArm("L", wrist, { joint: V(held.elbow), axis: V(held.hinge) }, qHand, rig.gripped(held.lay));
+
+  // The rear hand, the model's right, goes where the skeleton has it, its elbow bending the way the skeleton's does.
+  const rear = V(J.rh);
+  comeForward("R", rear);
+  const bend = V(J.re).sub(mid(rs, rear));
+  setArm("R", rear, solveJoint(at[b("upperarm01.R")], rear, rig.arms.R.upper, rig.arms.R.lower, bend, new Vector3(-0.4, -0.3, 1)), null, rig.loose);
   // Where a hand out of reach falls short of where it would hold the sabre: the sabre goes with it.
-  const short = at[b("wrist.L")].clone().sub(held.wrist);
-  return { q, at, grip: G, wrists: { L: held.wrist, R: V(J.rh) }, short };
+  const short = at[b("wrist.L")].clone().sub(wrist);
+  return { q, at, grip: G, wrists: { L: wrist, R: rear }, short, held };
+}
+
+// How many moments of a move are looked at to plan the elbow: one for every so many ms, and no more than so many.
+const LOOK_MS = 60;
+const LOOKS = 5;
+// What was found for a posture is kept, for so many of them, since a scene comes back to the same ones, and the Creator changes
+// one step at a time.
+const KEPT = 4000;
+
+/**
+ * The scene with the elbows of its sword arms planned: every pose of a step with how far round its elbow is, `swing`, which moves
+ * from step to step as the joints do. `rigs`: { A, B }, the fencers'.
+ */
+export function planArms(rigs, timeline) {
+  const steps = timeline.steps.map((step) => ({ ...step }));
+  for (const who of timeline.solo ? ["A"] : ["A", "B"]) {
+    const rig = rigs[who];
+    // Where a bone starts, from the middle of the hips, with the trunk's bones turned as `turns` has them and the rest as they are.
+    const starts = (i, turns) => {
+      const pa = rig.parent[i];
+      if (pa < 0) return { at: rig.heads[i].clone(), turn: turns[rig.names[i]] };
+      const from = starts(pa, turns);
+      return { at: rig.offset[i].clone().applyQuaternion(from.turn).add(from.at), turn: turns[rig.names[i]] ?? from.turn };
+    };
+    const place = (name, turns) => starts(rig.at[name], turns).at;
+    const round = (p) => {
+      const key = Object.entries(p).map(([name, value]) => (name === "x" ? "" : value)).join();
+      const known = rig.known.get(key);
+      if (known) return known;
+      const J = skeleton(p);
+      const { up, turns } = trunkOf(J);
+      const hips = mid(place("upperleg01.L", turns), place("upperleg01.R", turns));
+      const [shoulder, other] = ["L", "R"].map((side) => place(`upperarm01.${side}`, turns).sub(hips).add(V([...J.hip, 0])));
+      const found = strainRound(rig.swordArm, sabreOf(J, gripFrame(J)), bodyOf(J, up, shoulder, other));
+      if (rig.known.size >= KEPT) rig.known.clear();
+      rig.known.set(key, found);
+      return found;
+    };
+    // The steps through which the fencer stands still are one.
+    const stops = [];
+    steps.forEach((step, k) => {
+      if (k > 0 && samePose(step[who], steps[k - 1][who])) stops.at(-1).last = k;
+      else stops.push({ first: k, last: k });
+    });
+    const swings = planElbow(
+      stops.map(({ first, last }) => {
+        const step = timeline.steps[first];
+        const ms = first > 0 ? step.holdStart - step.start : 0;
+        const looks = ms > 0 ? Math.min(LOOKS, Math.max(1, Math.round(ms / LOOK_MS))) : 0;
+        const runs = timeline.steps[first - 1]?.through || step.through;
+        const way = Array.from({ length: looks }, (_, i) => {
+          const u = (i + 0.5) / looks;
+          return { share: runs ? u : ease(u, step.ease), ...round(poseAt(timeline, step.start + u * ms)[who]) };
+        });
+        return { at: round(step[who]), hold: timeline.steps[last].end - step.holdStart, way, ms };
+      }),
+    );
+    stops.forEach(({ first, last }, i) => {
+      for (let k = first; k <= last; k++) steps[k][who] = { ...steps[k][who], swing: swings[i] };
+    });
+  }
+  passThrough(steps);
+  return { ...timeline, steps };
 }
 
 /**

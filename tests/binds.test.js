@@ -45,7 +45,7 @@ function arrives({ A, B }) {
 const SIDES = {
   inside: ({ hand, elbow }) => hand.inside > 10 && elbow.inside > 10,
   outside: ({ hand }) => hand.inside < -7,
-  above: ({ hand, elbow }) => hand.up > -1 && elbow.up > 10,
+  above: ({ hand, elbow }) => hand.up > 5 && elbow.up > 3,
   below: ({ hand, elbow }) => hand.up < -5 && elbow.up < -5,
 };
 const rowsOf = (text, kind) => BINDS.map((name) => text.split("\n").find((line) => line.startsWith("|") && new RegExp(`"?${name}"? ${kind}`, "i").test(line)).split("|")[2].replace(/[*"\\]/g, "").trim());

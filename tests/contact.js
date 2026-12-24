@@ -9,12 +9,27 @@ import { Vector3 } from "../site/vendor/three.module.min.js";
 import { readBodies } from "../site/js/bodies.js";
 import { gripFrame, skeleton } from "../site/js/figure.js";
 import { poseAt, samePose } from "../site/js/phrase.js";
-import { bladeSection, createFigure, poseRig } from "../site/js/rig.js";
+import { bladeSection, createFigure, planArms, poseRig } from "../site/js/rig.js";
 
 export const bufferOf = (bytes) => bytes.buffer.slice(bytes.byteOffset, bytes.byteOffset + bytes.byteLength);
 export const bodies = readBodies(bufferOf(gunzipSync(readFileSync(new URL("../site/models/fencers.bin", import.meta.url)))));
 export const figures = { A: createFigure(bodies, "A"), B: createFigure(bodies, "B") };
 export const DIR = { A: 1, B: -1 };
+
+const planned = new WeakMap();
+/** A scene as the page draws it, with the sword arms planned: its poses say where each elbow is, and are else as they were. */
+export function asDrawn(timeline) {
+  if (!planned.has(timeline)) planned.set(timeline, planArms({ A: figures.A.rig, B: figures.B.rig }, timeline));
+  return planned.get(timeline);
+}
+
+/** How far the sword arm is bent at the elbow as it is drawn (degrees), 180 when it is straight. */
+export function elbowOf(who, p) {
+  const { rig } = figures[who];
+  const { at } = poseRig(rig, p);
+  const [shoulder, elbow, wrist] = ["upperarm01.L", "lowerarm01.L", "wrist.L"].map((name) => at[rig.at[name]]);
+  return (shoulder.clone().sub(elbow).angleTo(wrist.clone().sub(elbow)) * 180) / Math.PI;
+}
 
 const boneOf = (v) => bodies.bones[bodies.skinIndex[4 * v]].name;
 const garmentOf = (who, v) => bodies.garments[bodies.figures[who].garment[v]];
@@ -159,6 +174,7 @@ function comesNear(blade, who, p) {
  */
 export function assertClear(timeline, where, seen = new Set()) {
   const { steps } = timeline;
+  const drawn = asDrawn(timeline);
   const still = {};
   const bodyOf = (who, p) => {
     if (!still[who] || !samePose(still[who].p, p)) still[who] = { p, body: bodySurface(who, p) };
@@ -171,7 +187,7 @@ export function assertClear(timeline, where, seen = new Set()) {
     seen.add(move);
     let before = null;
     for (let ms = step.start; ms <= step.holdStart; ms += 2) {
-      const now = poseAt(timeline, ms);
+      const now = poseAt(drawn, ms);
       const blades = { A: bladeOf("A", now.A), B: bladeOf("B", now.B) };
       const at = `${where} at ${ms} ms, ${step.label}`;
       const passing = crossing(blades.A, blades.B);
@@ -205,8 +221,9 @@ const LANDS = {
   "the arm, on the outside": ({ bone, n }) => ARM.test(bone) && n.z < -0.7,
 };
 
-/** That a cut, at the end of its lunge, lands edge first on what its step names, with the outer part of the blade and without going in; the name of the target is returned. */
-export function assertLands(cut, where) {
+/** That a cut of a scene, at the end of its lunge, lands edge first on what its step names, with the outer part of the blade and without going in; the name of the target is returned. */
+export function assertLands(timeline, step, where) {
+  const cut = asDrawn(timeline).steps[timeline.steps.indexOf(step)];
   const target = cut.label.match(/^A lunges: cut to (.+?)(?: \(|$)/)[1];
   const blade = bladeOf("A", cut.A);
   const { edge, deepest } = touch(blade, bodySurface("B", cut.B));

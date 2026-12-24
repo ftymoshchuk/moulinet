@@ -23,35 +23,35 @@ const BINDS = {
   tierce: {
     from: "quarte",
     inLine: sabre(-36, -12, 18, 6, -5, 5, -90),
-    lays: sabre(-55, 12, 16, 25, 44, -14, -8),
-    pushes: sabre(-43, 6, 11, 13, 42, -19, -26),
+    lays: sabre(-55, 12, 16, 25, 44, -14, 30),
+    pushes: sabre(-43, 6, 11, 13, 42, -19, 15),
     gives: sabre(-36, -18, 18, 14, 6, 22, -90),
-    bound: sabre(-38, -18, 21, 17, 1, 29, -90),
-    leaves: sabre(-63, 0, 2, 22, -1, 9, -13),
+    bound: sabre(-42, -27, 14, 26, 15, 34, -90),
+    leaves: sabre(-63, 0, 2, 22, -1, 9, 15),
   },
   seconde: {
     from: "quarte",
     inLine: sabre(-36, -12, 18, 6, -5, 5, -90),
-    lays: sabre(-51, -4, 13, 42, 27, -5, -25),
-    pushes: sabre(-40, -2, 13, 21, 7, -15, -80),
-    gives: sabre(-31, -21, 16, 16, -7, 18, -90),
-    bound: sabre(-31, -20, 18, 18, -7, 26, -90),
-    leaves: sabre(-63, 0, 6, 22, -4, 8, -59),
+    lays: sabre(-53, -3, 5, 44, 31, -4, -15),
+    pushes: sabre(-44, -10, 9, 15, 4, -6, -75),
+    gives: sabre(-29, -21, 9, 15, -9, 24, -150),
+    bound: sabre(-35, -27, 19, 17, -6, 30, -90),
+    leaves: sabre(-63, 0, 6, 22, -4, 8, -45),
   },
   prime: {
     from: "tierce",
     inLine: sabre(-36, -12, 18, 6, -5, 5, -90),
-    lays: sabre(-13, 1, 2, 28, -56, 16, 54),
-    pushes: sabre(-22, 11, 8, 27, -53, 29, 72),
-    gives: sabre(-36, -1, 18, -1, -11, -7, -89),
-    bound: sabre(-34, 0, 15, 1, -7, -14, -89),
-    leaves: sabre(-35, 10, 8, 12, -14, 4, 29),
+    lays: sabre(-13, 1, 6, 27, -52, 15, -165),
+    pushes: sabre(-25, 13, 6, 27, -54, 33, -165),
+    gives: sabre(-36, 0, 18, -2, -12, -8, -119),
+    bound: sabre(-38, 1, 11, -3, -7, -10, -59),
+    leaves: sabre(-35, 10, 8, 12, -14, 4, -105),
   },
   quarte: {
     from: "tierce",
     inLine: sabre(-28, -4, 19, 3, -6, 5, -90),
-    lays: sabre(-80, -8, 18, 37, 42, -5, -4),
-    pushes: sabre(-87, -4, 9, 41, 51, 23, 21),
+    lays: sabre(-80, -8, 18, 37, 42, -5, 45),
+    pushes: sabre(-87, -4, 9, 41, 51, 23, 36),
     gives: sabre(-26, 0, 17, 0, -8, -5, -90),
     bound: sabre(-23, 0, 14, 0, -11, -13, -90), reach: { hipX: 47, hipY: 76, lean: 7 },
     leaves: sabre(-68, 0, 1, 22, -3, 6, 13),
@@ -59,11 +59,11 @@ const BINDS = {
   quinte: {
     from: "seconde",
     inLine: sabre(-36, -12, 18, 6, -5, 5, -90),
-    lays: sabre(-50, 5, 20, 10, -10, 53, -151),
-    pushes: sabre(-35, 3, 43, 5, 5, 60, -165),
-    gives: sabre(-34, -19, 13, 15, 15, 8, -90),
-    bound: sabre(-36, -18, 11, 17, 28, 2, -90),
-    leaves: sabre(-33, 0, 47, 0, 5, 30, -144),
+    lays: sabre(-56, -19, 21, 40, -1, 51, -120),
+    pushes: sabre(-34, 6, 43, 4, -2, 59, -120),
+    gives: sabre(-34, -20, 13, 14, 15, 8, -60),
+    bound: sabre(-39, -16, 11, 19, 28, 3, 15),
+    leaves: sabre(-33, 0, 47, 0, 5, 30, -105),
   },
 };
 const inBind = (bind, x = MASTER_AT) => master(bind, INVITATIONS[bind], x);
@@ -96,9 +96,9 @@ const swapped = (step) => {
 // One bind goes on into the next: the binder takes the sabre back to where the next one starts, and the other brings the
 // sabre into the line again. `ONWARD` is what each passes on the way where the short way would run into the other's sabre.
 const ONWARD = {
-  seconde: { binder: sabre(-35, 0, 15, 0, 7, -9, -77), bound: sabre(-34, -16, 18, 12, -23, 25, -88) },
-  prime: { binder: sabre(-36, 10, 8, 13, -14, 2, 42) },
-  quarte: { binder: sabre(-71, 0, 13, 21, 15, 1, -32) },
+  seconde: { binder: sabre(-35, 0, 15, 0, 7, -9, -15), bound: sabre(-34, -16, 18, 12, -23, 25, -120) },
+  prime: { binder: sabre(-36, 10, 8, 13, -14, 2, -120) },
+  quarte: { binder: sabre(-71, 0, 13, 21, 15, 1, 15) },
 };
 const allBinds = () => {
   const binds = Object.keys(BINDS);
@@ -126,17 +126,17 @@ const allBinds = () => {
 const OWN = {
   tierce: {
     armInside: { at: "the arm, on the inside", cut: { hipX: 55.7, hipY: 69.2, footF: 101, lean: 6, turn: 76, ...sabre(-8, 1, -17, 4, 6, 3, 90) }, off: [1, -10, { armYaw: 6, foreYaw: 2 }] },
-    armBelow: { at: "the arm, from below", cut: { hipX: 59.5, hipY: 67.1, footF: 106, lean: 6, turn: 74, ...sabre(-5, 0, -15, 0, 2, 11, -180) }, by: { hipX: 47.5, hipY: 73.5, footF: 91.7, lean: 2, turn: 64, ...sabre(-23, 0, -7, 0, -5, 7, -112) } },
+    armBelow: { at: "the arm, from below", cut: { hipX: 59.5, hipY: 67.1, footF: 106, lean: 6, turn: 74, ...sabre(-7, 0, -14, 0, 2, 11, -180) }, by: { hipX: 47.5, hipY: 73.5, footF: 91.7, lean: 2, turn: 64, ...sabre(-23, 0, -7, 0, -5, 7, -60) } },
   },
   prime: {
-    chest: { at: "the chest", cut: { ...LUNGE, hipX: 82.4, lean: 13, turn: 72, ...sabre(-2, -1, 2, 0, 14, -8, 45) }, by: { hipX: 43.5, hipY: 75.7, footF: 86.9, lean: 1, turn: 59, ...sabre(-59, -5, 6, 1, 6, 0, 0) } },
-    belly: { ...DIRECT_CUTS.belly, off: null, by: { hipX: 41.4, hipY: 76.8, footF: 84.5, lean: 0, turn: 58, ...sabre(-50, -20, -12, -4, -26, -1, 0) } },
+    chest: { at: "the chest", cut: { ...LUNGE, hipX: 82.4, lean: 13, turn: 72, ...sabre(-2, -1, 2, 0, 14, -8, 45) }, by: { hipX: 43.5, hipY: 75.7, footF: 86.9, lean: 1, turn: 59, ...sabre(-61, -11, 3, 10, 13, -9, 15) } },
+    belly: { ...DIRECT_CUTS.belly, by: { hipX: 48, hipY: 73.4, footF: 92, lean: 2, turn: 60, ...sabre(-50, -16, -16, -4, -30, 3, -15) }, low: DIRECT_CUTS.side.low },
   },
   quarte: {
-    armAbove: { at: "the arm, from above", cut: { hipX: 66.5, hipY: 63.8, footF: 113, lean: 3, turn: 70, ...sabre(4, -4, -6, -1, -7, 12, 0) }, by: { hipX: 49.7, hipY: 72.4, footF: 94.2, lean: 2, turn: 61, ...sabre(-19, 0, 4, -1, 10, 8, -22) } },
+    armAbove: { at: "the arm, from above", cut: { hipX: 66.5, hipY: 63.8, footF: 113, lean: 3, turn: 70, ...sabre(4, -4, -6, -1, -7, 12, 0) }, by: { hipX: 49.7, hipY: 72.4, footF: 94.2, lean: 2, turn: 61, ...sabre(-19, 0, 4, -1, 10, 8, -45) } },
   },
   quinte: {
-    armBelow: { at: "the arm, from below", cut: { hipX: 61.2, hipY: 66.2, footF: 108, lean: 5, turn: 64, ...sabre(1, 0, 10, 1, -7, 18, -180) }, by: { hipX: 48.1, hipY: 73.2, footF: 92.4, lean: 2, turn: 60, ...sabre(-20, 0, 1, 0, 6, 8, -112) } },
+    armBelow: { at: "the arm, from below", cut: { hipX: 61.2, hipY: 66.2, footF: 108, lean: 5, turn: 64, ...sabre(0, 2, 13, -3, -7, 18, -195) }, by: { hipX: 48.1, hipY: 73.2, footF: 92.4, lean: 2, turn: 60, ...sabre(-20, 0, 1, 0, 6, 8, -45) } },
   },
 };
 const cutAt = (bind, target) => OWN[bind]?.[target] ?? DIRECT_CUTS[target];
@@ -147,10 +147,10 @@ const reachingFor = (land, [arm, fore, up, aside, held]) =>
 const toward = ({ at }) => at.replace(/^the arm/, "B's arm");
 const lands = (command, { at, cut }) => ({ label: `${command}: cut to ${at}`, ms: 200, hold: 600, ease: "snap", A: pupil(cut) });
 /** The thrust with a lunge from where the arm reaches out for it, and back out into tierce position. */
-const thrustsHome = ({ side, point, off }) => [
+const thrustsHome = ({ side, point, off, low }) => [
   { label: `A lunges: thrust ${side}`, ms: 260, hold: 600, A: pupil(point) },
   { label: "The point comes back the way it went in", ms: 160, A: pupil({ ...beside(point, off), hipX: point.hipX - 9, hipY: point.hipY + 3 }) },
-  { label: "“Position!” A is back in tierce position", ms: 420, hold: 250, A: pupil() },
+  ...comeBack({ low }),
 ];
 /** One scene of attacks from a bind: the bind before each of them, and the master back after it. */
 const fromBind = (group, id, name, event, note, bind, attacks) => pair(group, id, name, event, note, [startsFrom(bind), ...attacks.flatMap((attack) => [...makesBind(bind), ...attack, ...leavesBind(bind)])]);
@@ -162,11 +162,11 @@ const fromBind = (group, id, name, event, note, bind, attacks) => pair(group, id
 // are off where the attack lands as the arm goes out: [upper arm, forearm, blade up, blade across].
 const goesRound = (round) => round.map((held, i) => ({ label: i ? "On past B's hand" : "The point goes round B's basket", ms: i ? 200 : 220, A: pupil({ hipX: 44, hipY: 76, lean: 2, ...held }) }));
 const DISENGAGE_THRUSTS = {
-  tierce: { side: "inside", round: [sabre(-20, -1, 11, 10, -22, 16, -90)], out: [0, 0, 0, 0], point: { hipX: 70.8, hipY: 61.1, footF: 119, lean: 10, turn: 63, ...sabre(-3, -1, 0, -2, 6, -2, -90) }, off: [0, 0] },
-  seconde: { side: "above", round: [sabre(-12, 17, -1, 5, -18, 6, -90)], out: [0, 0, -3, 0], point: { hipX: 77.1, hipY: 57.7, footF: 126, lean: 4, turn: 66, ...sabre(20, 13, 17, 8, 4, -5, -90) }, off: [2, 0, { armYaw: 16, fore: 18, foreYaw: 6 }] },
-  prime: { side: "below", round: [sabre(-11, -4, 10, -12, 4, 3, -90)], out: [-1, 0, 2, 4], point: { hipX: 69.7, hipY: 61.3, footF: 118, lean: 8, turn: 60, ...sabre(11, -9, 8, -1, -17, 15, -90) }, off: [0, 8] },
-  quarte: { side: "outside", round: [sabre(-11, -3, 9, -5, -27, 3, -90)], out: [0, -7, -4, 3], point: { hipX: 69.8, hipY: 60.9, footF: 119, lean: 8, turn: 60, ...sabre(0, -14, 2, -13, -4, 22, -90) }, off: [-15, 33] },
-  quinte: { side: "below", round: [sabre(-18, -1, 7, 15, 29, 30, -90)], out: [-2, -1, -5, 14], point: { hipX: 71.4, hipY: 60.6, footF: 120, lean: 4, turn: 62, ...sabre(0, -9, -1, -13, -11, 8, -90) }, off: [1, 0, { arm: -6, armYaw: -7, fore: -5, foreYaw: -14 }] },
+  tierce: { side: "inside", round: [sabre(-20, -1, 11, 10, -22, 16, -105)], out: [0, 0, 0, 0], point: { hipX: 70.8, hipY: 61.1, footF: 119, lean: 10, turn: 63, ...sabre(-3, -1, 0, -2, 6, -2, -90) }, off: [0, 0] },
+  seconde: { side: "above", round: [sabre(-12, 17, -1, 5, -18, 6, -120)], out: [0, 0, -3, 0], point: { hipX: 77.1, hipY: 57.7, footF: 126, lean: 4, turn: 66, ...sabre(20, 13, 17, 8, 4, -5, -90) }, off: [2, 0, { armYaw: 16, fore: 18, foreYaw: 6 }] },
+  prime: { side: "below", round: [sabre(-7, -8, 3, -17, 22, 17, -90), sabre(-17, 0, 0, -5, -11, 29, -105)], out: [-5, -9, -6, 5, { armYaw: -1, foreYaw: -4 }], point: { hipX: 65.9, hipY: 60, footF: 118, lean: 8, turn: 60, ...sabre(5, -9, -3, -1, -9, 14, -90) }, off: [0, 0], low: DIRECT_CUTS.side.low },
+  quarte: { side: "outside", round: [sabre(-11, -3, 9, -5, -27, 3, -135)], out: [0, -7, -4, 3], point: { hipX: 69.8, hipY: 60.9, footF: 119, lean: 8, turn: 60, ...sabre(0, -14, 2, -13, -4, 22, -90) }, off: [-15, 33] },
+  quinte: { side: "below", round: [sabre(-18, -1, 7, 15, 29, 30, -45)], out: [-2, -2, -5, 18, { armYaw: -11, foreYaw: -11 }], point: { hipX: 71.4, hipY: 60.6, footF: 120, lean: 4, turn: 62, ...sabre(0, -9, -1, -13, -11, 8, -90) }, off: [1, 0, { arm: -6, armYaw: -7, fore: -5, foreYaw: -14 }] },
 };
 const disengageThrust = (bind) => {
   const { round, out, point } = DISENGAGE_THRUSTS[bind];
@@ -174,27 +174,27 @@ const disengageThrust = (bind) => {
 };
 const DISENGAGES = {
   tierce: {
-    armInside: { round: [sabre(-15, -12, -11, 3, -20, 32, 0)], out: [0, 0, 0, -7] },
-    outerFace: { round: [sabre(-33, 1, 5, 36, -7, 9, -90), sabre(-65, 7, -8, 11, 12, -3, -90)], out: [0, 2, -8, 23] },
-    armBelow: { round: [sabre(-22, -12, 1, 2, -11, 34, -135)], out: [0, 0, -13, 0] },
+    armInside: { round: [sabre(-5, -19, -17, 10, -27, 30, -75)], out: [-2, 0, -7, 5, { foreYaw: -3, hand: 15 }] },
+    outerFace: { round: [sabre(-33, 1, 5, 36, -7, 9, 45), sabre(-65, 7, -8, 11, 12, -3, 0)], out: [0, 2, -8, 23] },
+    armBelow: { round: [sabre(-22, -12, 1, 2, -11, 34, -120)], out: [0, 0, -13, 0] },
     side: { round: [sabre(-20, 10, 10, 4, -20, 22, -112)], out: [1, 0, -30, 9] },
   },
   seconde: {
-    armAbove: { round: [sabre(-12, 6, -5, 10, 1, 4, -67)], out: [0, 0, -1, 3] },
-    outerFace: { round: [sabre(-9, 5, -3, 5, -4, 1, -90)], out: [1, 0, -11, 21] },
-    head: { round: [sabre(-6, -1, 2, -12, -9, 19, -45)], out: [0, 0, -9, 0] },
+    armAbove: { round: [sabre(-12, 6, -5, 10, 1, 4, -90)], out: [-2, 2, -1, -5, { armYaw: -2, hand: -90 }] },
+    outerFace: { round: [sabre(-9, 5, -3, 5, -4, 1, -105)], out: [2, 1, -4, 12, { armYaw: -5, foreYaw: 1 }] },
+    head: { round: [sabre(-6, -1, 2, -12, -9, 19, -90)], out: [0, 0, -8, -3, { armYaw: 3, foreYaw: 0, hand: -90 }] },
   },
   prime: {
-    armBelow: { round: [sabre(-25, -4, 0, -2, 23, 1, -112)], out: [0, 0, -10, 8] },
-    side: { round: [sabre(-18, -11, 10, -1, 10, 4, -112)], out: [0, 0, -26, 13] },
+    armBelow: { round: [sabre(-25, -4, 0, -2, 23, 1, -45)], out: [-1, 0, -6, 8, { foreYaw: 8 }] },
+    side: { round: [sabre(-11, -6, 13, -7, 16, 10, -60), sabre(-29, -1, 5, 3, -3, 26, -75)], out: [-1, -1, -26, 13, { foreYaw: 9, hand: -75 }] },
   },
   quarte: {
-    armOutside: { round: [sabre(-16, 8, 5, 3, -25, -5, -90)], out: [0, 0, -7, 18] },
-    outerFace: { round: [sabre(-4, 9, 7, 5, -27, -6, -90)], out: [0, 0, -19, 20] },
+    armOutside: { round: [sabre(-16, 8, 5, 3, -25, -5, -150)], out: [0, 0, -7, 18] },
+    outerFace: { round: [sabre(-4, 9, 7, 5, -27, -6, -150)], out: [0, 0, -19, 20] },
   },
   quinte: {
-    armBelow: { round: [sabre(-9, -3, 11, 14, 23, 26, -135)], out: [0, -1, -13, 2] },
-    side: { round: [sabre(-19, -10, 14, -4, 27, 31, -112)], out: [0, 0, -27, 15] },
+    armBelow: { round: [sabre(-9, -3, 11, 14, 23, 26, -60)], out: [1, -2, -14, 3, { armYaw: 4, hand: -90 }] },
+    side: { round: [sabre(-19, -10, 14, -4, 27, 31, -75)], out: [0, 0, -27, 15] },
   },
 };
 const disengageCut = (bind) => ([target, { round, out }]) => {
@@ -209,9 +209,9 @@ const disengageCut = (bind) => ([target, { round, out }]) => {
 const FROM_FURTHER = {
   reach: { hipX: 47, hipY: 76, lean: 7 },
   inLine: sabre(-9, -5, 3, -1, -5, 5, -90),
-  gives: sabre(-15, -7, 6, 0, 6, 22, -90),
+  gives: sabre(-15, -7, 6, 0, 6, 22, -75),
   bound: sabre(-19, -8, 12, 3, 1, 29, -90),
-  along: sabre(-20, -4, 16, 9, -4, 24, -90),
+  along: sabre(-20, -4, 16, 9, -4, 24, -105),
   closer: sabre(-37, -7, 34, 17, -6, 23, -90),
 };
 const disengageThrustForward = () => {
@@ -265,26 +265,26 @@ const swings = (way, landing, { first, instead = {} }, start) => {
 };
 const SWUNG = {
   tierce: {
-    innerFace: { first: sabre(-85, 0, -32, -10, 20, 18, -61) },
-    chest: { first: sabre(-30, 0, 8, 21, -33, 2, -65) },
-    belly: { first: sabre(-85, 17, 26, 13, -23, -7, -61) },
-    side: { instead: { 0: sabre(-10, 27, 7, 38, 75, 54, -106), 1: sabre(5, 46, 8, 49, 117, 39, -164) } },
+    innerFace: { first: sabre(-85, 0, -32, -10, 20, 18, -15) },
+    chest: { first: sabre(-30, 0, 8, 21, -33, 2, -165) },
+    belly: { first: sabre(-80, 22, 27, 21, -20, -14, 0) },
+    side: { instead: { 0: sabre(-10, 27, 7, 38, 75, 54, 0), 1: sabre(3, 46, 8, 50, 116, 39, 45) } },
   },
   seconde: {
     head: {},
-    innerFace: { instead: { 0: sabre(-18, -11, -17, -11, 13, -43, -33), 1: sabre(7, -9, 114, -19, 160, -38, -154) } },
-    chest: { instead: { 0: sabre(-24, -15, -17, 2, 15, -46, -40) } },
+    innerFace: { instead: { 0: sabre(-18, -11, -17, -11, 13, -43, 15), 1: sabre(7, -9, 114, -19, 160, -38, -15) } },
+    chest: { instead: { 0: sabre(-24, -15, -17, 2, 15, -46, 60) } },
   },
   prime: {
-    side: { instead: { 0: sabre(1, 19, 11, 33, 75, 0, -106), 1: sabre(5, 46, 8, 49, 117, 39, -164) } },
-    outerFace: { instead: { 0: sabre(5, 4, 2, 22, 53, -2, -30), 1: sabre(14, 13, 62, 72, 135, 38, 12) } },
-    armBelow: { instead: { 0: sabre(1, 27, 9, 35, 76, -9, -106), 1: sabre(5, 46, 8, 49, 117, 39, -164), 4: sabre(-1, -4, -18, 24, -63, 30, -140) } },
+    side: { instead: { 0: sabre(3, 18, 10, 30, 79, -1, 30), 1: sabre(3, 46, 8, 50, 116, 39, 45) } },
+    outerFace: { instead: { 0: sabre(5, 4, 2, 22, 53, -2, 0), 1: sabre(14, 13, 62, 72, 135, 38, 30), 4: sabre(11, 5, -1, 30, 13, 48, -60) } },
+    armBelow: { instead: { 0: sabre(0, 26, 9, 33, 81, -11, 45), 1: sabre(3, 46, 8, 50, 116, 39, 45), 4: sabre(-1, -4, -18, 24, -63, 30, -140) } },
   },
   quarte: {
-    outerFace: { first: sabre(-23, 0, 20, -1, -18, -3, -60) },
+    outerFace: { first: sabre(-23, 0, 20, -1, -18, -3, -135) },
   },
   quinte: {
-    side: { instead: { 0: sabre(1, 27, 9, 35, 75, 10, -106) } },
+    side: { instead: { 0: sabre(1, 27, 9, 35, 75, 10, 30) } },
     innerFace: {},
     chest: {},
     belly: {},
@@ -296,23 +296,23 @@ const swungCut = (bind) => ([target, how]) => {
 };
 const COUPES = {
   tierce: {
-    head: { first: sabre(-83, 0, -15, 0, 16, 12, -52) },
-    outerFace: { instead: { 4: sabre(-12, 16, 2, 57, -21, 58, -99) } },
-    armInside: { first: sabre(-84, 0, 13, 1, -2, 17, -57), instead: { 2: sabre(8, 15, 40, -40, 77, -52, -17) } },
+    head: { first: sabre(-85, 3, -16, 0, 12, 11, -15) },
+    outerFace: { instead: { 4: sabre(-12, 16, 2, 57, -21, 58, -150) } },
+    armInside: { first: sabre(-84, 0, 13, 1, -2, 17, -75), instead: { 2: sabre(8, 15, 40, -40, 77, -52, -17) } },
   },
   quarte: {
-    head: { first: sabre(-37, 0, -7, 0, 9, -18, -52) },
-    innerFace: { first: sabre(-36, 0, 20, -1, -5, -15, -57), instead: { 2: sabre(1, -15, 40, -32, 81, -40, -17) } },
-    outerFace: { first: sabre(-22, 0, 10, 1, -17, 1, -76), instead: { 4: sabre(-9, 7, 13, 54, -12, 54, -99) } },
-    armAbove: { round: [sabre(19, -3, 16, 16, -29, -19, -60), sabre(-19, 2, -2, 26, 4, -16, -30)], out: [6, 14, 3, -7] },
+    head: { first: sabre(-37, 0, -7, 0, 9, -18, 0) },
+    innerFace: { first: sabre(-36, 0, 20, -1, -5, -15, -30), instead: { 2: sabre(1, -15, 40, -32, 81, -40, -17) } },
+    outerFace: { first: sabre(-22, 0, 10, 1, -17, 1, -105), instead: { 4: sabre(-9, 7, 13, 54, -12, 54, -150) } },
+    armAbove: { round: [sabre(19, 1, 20, 7, -30, -13, -151), sabre(-21, -23, -6, 23, 9, 5, -89)], out: [6, 14, 3, -7] },
   },
   seconde: {
-    side: { round: [sabre(25, 8, 0, 2, -61, 18, -105), sabre(25, 3, -29, 23, -39, 8, -120)], out: [0, -2, -34, 18] },
-    thrust: { side: "below", round: [sabre(25, -3, -25, -23, -44, 36, -90), sabre(25, 13, -4, 0, -34, 7, -90)], out: [0, 0, -3, 1], point: { hipX: 72.4, hipY: 60.4, footF: 120, lean: 4, turn: 67, ...sabre(2, 3, -4, 6, -9, -7, -90) }, off: [0, 0] },
+    side: { round: [sabre(25, 8, 0, 2, -61, 18, -165), sabre(25, 3, -29, 23, -39, 8, -180)], out: [0, -2, -34, 18] },
+    thrust: { side: "below", round: [sabre(25, -3, -25, -23, -44, 36, -135), sabre(25, 13, -4, 0, -34, 7, -150)], out: [0, 0, -3, 1], point: { hipX: 72.4, hipY: 60.4, footF: 120, lean: 4, turn: 67, ...sabre(2, 3, -4, 6, -9, -7, -90) }, off: [0, 0] },
   },
   prime: {
-    belly: { round: [sabre(-48, -2, 42, -24, 17, 17, -45), sabre(-50, -10, 33, -8, -9, 23, 0)], out: [-11, -2, 3, -9] },
-    chest: { round: [sabre(-73, 0, 9, -30, -36, -38, -45), sabre(-6, -3, -40, -23, -53, -23, 0)], out: [-1, -15, -12, -16, { armYaw: 6, foreYaw: -2 }] },
+    belly: { round: [sabre(-48, -2, 42, -24, 17, 17, -105), sabre(-50, -10, 33, -8, -9, 23, -120)], out: [-11, -2, 2, -6, { armYaw: -5, foreYaw: 0, hand: 15 }] },
+    chest: { round: [sabre(-86, -1, 0, -27, -29, -38, -15), sabre(-14, 1, -49, -22, -42, -32, 45)], out: [-1, -20, -16, -11, { armYaw: 13, foreYaw: -4 }] },
   },
 };
 const coupe = (bind) => ([target, how]) => {

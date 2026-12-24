@@ -7,7 +7,7 @@
 // page's own.
 
 import { LANDING } from "./aircuts.js";
-import { BOOK, FOOT, INVITATIONS, LUNGE, STANCE, inTheBook } from "./movements.js";
+import { BOOK, FOOT, INVITATIONS, LUNGE, PRIME_ON_THE_WAY, STANCE, inTheBook } from "./movements.js";
 
 // The master stands a lunge away from the pupil.
 export const MASTER_AT = 300;
@@ -18,9 +18,6 @@ export const REACHING = { hipX: 50, hipY: 73, footF: STANCE };
 export const sabre = (arm, armYaw, fore, foreYaw, blade, yaw, hand) => ({ arm, armYaw, fore, foreYaw, blade, yaw, hand });
 export const pupil = (adj, x = 0) => (adj ? { pose: "tierce", x, adj: { yaw: 0, ...adj } } : { pose: "tierce", x });
 export const master = (position, adj, x = MASTER_AT) => (adj ? { pose: position, x, adj } : { pose: position, x });
-// From prime position the forearm, upright in front of the chest, comes down as the hand goes forward, and the blade hangs
-// all the while: the hand goes round by the left on the way, there and back, or the wrist would have to bend too far.
-const PRIME_ON_THE_WAY = { arm: -70, armYaw: 16, fore: 58, foreYaw: 68, blade: -37, yaw: 40 };
 /** What the master does for the length of a scene: gives an invitation, `steps` happen, and the master takes it back. */
 const during = (invitation, x, first, steps) => {
   // How long the move into the invitation and back out of it takes, and the step it goes through where it has one.
@@ -57,9 +54,9 @@ export const pair = (group, id, name, event, note, steps) => ({
 // master's arm, as the page says beside the table.
 const THRUST_AT = MASTER_AT + 14;
 const THRUSTS = {
-  tierce: { side: "inside", line: sabre(-2, -1, 3, -5, -4, 2, -90), leaning: sabre(0, 2, -2, 2, -2, -3, -90), point: { ...LUNGE, hipX: 83.2, lean: 11, turn: 60, ...sabre(2, -2, 3, -3, 8, 1, -90) }, off: [7, -7] },
-  seconde: { side: "above", line: sabre(-1, 2, 4, -1, -2, 5, -90), leaning: sabre(-1, -1, 4, -3, 2, 6, -90), point: { ...LUNGE, hipX: 83.2, lean: 12, turn: 66, ...sabre(11, 0, 15, 4, 13, 4, -90) }, off: [-7, -12] },
-  prime: { side: "below", line: sabre(-2, 3, 3, 3, -11, 7, -90), leaning: sabre(1, 3, -1, 1, -12, 10, -90), point: { ...LUNGE, hipX: 82.2, lean: 8, turn: 60, ...sabre(6, 11, 10, 8, -9, 6, -90) }, off: [-12, 12] },
+  tierce: { side: "inside", line: sabre(-2, -1, 3, -5, -4, 2, -90), leaning: sabre(0, 2, -2, 2, -2, -3, -90), point: { ...LUNGE, hipX: 83.2, lean: 11, turn: 60, ...sabre(2, -2, 3, -3, 8, 1, -90) }, off: [6, -8, { arm: 3, armYaw: -4, foreYaw: -6 }] },
+  seconde: { side: "above", line: sabre(-1, 2, 4, -1, -2, 5, -90), leaning: sabre(-1, -1, 4, -3, 2, 6, -90), point: { ...LUNGE, hipX: 83.7, lean: 12, turn: 66, ...sabre(22, 0, 25, 4, 4, 2, -90) }, off: [-7, -12] },
+  prime: { side: "below", line: sabre(-2, 2, 3, 4, -11, 9, -90), leaning: sabre(1, 3, -1, 1, -12, 10, -90), point: { ...LUNGE, hipX: 82.2, lean: 8, turn: 60, ...sabre(6, 11, 10, 8, -9, 6, -90) }, off: [-11, 15] },
   quarte: { side: "outside", line: sabre(2, -2, 2, -2, -10, 9, -90), leaning: sabre(2, -1, -5, 1, -6, 5, -90), point: { ...LUNGE, hipX: 81, lean: 9, turn: 57, ...sabre(14, 4, 6, -1, -7, 12, -90) }, off: [-1, -3, { arm: 13, armYaw: 13, foreYaw: -5 }] },
   quinte: { side: "below", line: sabre(-4, 1, 3, 2, -12, -1, -90), leaning: sabre(-1, 0, -1, 4, -13, -4, -90), point: { ...LUNGE, hipX: 83.1, lean: 8, turn: 63, ...sabre(1, 4, 4, 2, -7, -5, -90) }, off: [6, -2] },
 };
@@ -96,7 +93,7 @@ const stepsBack = (x, held, command, from, to) => [
   { label: `${command} The back foot goes a foot-length back`, ms: 280, A: inPosition(held, x - FOOT, { hipX: 53, footF: STANCE + FOOT }), ...(to !== from && { B: invites(from, { hipX: 46, footF: STANCE + 18, liftF: 5 }) }) },
   { label: "The front foot comes back after it", ms: 300, hold: 200, A: inPosition(held, x - FOOT), ...(to !== from && { B: invites(to) }) },
 ];
-const byPrime = (x, label, adj) => ({ label, ms: 260, A: inPosition("prime", x, { ...PRIME_ON_THE_WAY, ...adj }) });
+const byPrime = (x, label) => ({ label, ms: 260, A: inPosition("prime", x, PRIME_ON_THE_WAY) });
 const inThe = (position, x, command) => ({ label: `“${command}” A is in ${position} position`, ms: 420, hold: 400, A: inPosition(position, x) });
 // Between them they go two foot-lengths up the piste, so the pupil starts further back than in the other scenes: the
 // Creator's position slider ends at 340.
@@ -115,7 +112,7 @@ const thrustsOnCommand = () => {
     inThe("quinte", 2 * FOOT, "Quinte position!"),
     ...stepsBack(2 * FOOT, "quinte", "“Back and thrust!”", far, mid),
     ...thrust("tierce", FOOT),
-    byPrime(FOOT, "“Prime position!” The hand comes back in front, the point hanging", { foreYaw: 74, blade: -35, yaw: 57 }),
+    byPrime(FOOT, "“Prime position!” The hand comes back in front, the point hanging"),
     inThe("prime", FOOT, "Prime position!"),
     byPrime(FOOT, "“Seconde, back and thrust!” The hand goes out in front"),
     ...stepsBack(FOOT, "seconde", "The sabre goes into seconde.", mid, near),
@@ -159,64 +156,64 @@ export const DIRECT_CUTS = {
   },
   outerFace: {
     at: "the outer face",
-    bend: { arm: -46, fore: 16, blade: 38, yaw: 14, hand: -90 },
+    bend: { arm: -46, fore: 16, blade: 38, yaw: 14, hand: -30 },
     from: [6, 16],
     cut: LANDING.outerFace,
     off: [6, 16],
   },
   innerFace: {
     at: "the inner face",
-    bend: { arm: -40, fore: 5, blade: 23, yaw: -4, hand: 45 },
+    bend: { arm: -40, fore: 5, blade: 23, yaw: -4, hand: 15 },
     from: [-10, -6],
     cut: LANDING.innerFace,
     off: [2, -9],
   },
   chest: {
     at: "the chest",
-    bend: { arm: -46, fore: 14, blade: 32, yaw: -14, hand: 45 },
+    bend: { arm: -46, fore: 14, blade: 32, yaw: -14, hand: 15 },
     from: [10, -14],
     cut: LANDING.chest,
   },
   belly: {
     at: "the belly",
-    bend: { arm: -46, fore: 16, blade: 30, yaw: -14, hand: 45 },
+    bend: { arm: -46, fore: 16, blade: 30, yaw: -14, hand: 30 },
     from: [8, -14],
     cut: LANDING.belly,
     off: [4, -12],
   },
   side: {
     at: "the side",
-    bend: { arm: -50, fore: 20, blade: -5, yaw: 1, hand: -90 },
+    bend: { arm: -46, armYaw: -3, fore: 3, foreYaw: 6, blade: 8, yaw: -10, hand: -45 },
     from: [-26, 5],
     cut: LANDING.side,
-    low: { hipX: 43, hipY: 76, footF: 90, lean: 0, turn: 64, arm: -56, armYaw: 2, fore: 0, foreYaw: 3, blade: -9, yaw: 5, hand: -80 },
+    low: { hipX: 43, hipY: 76, footF: 90, lean: 0, turn: 64, arm: -77, armYaw: -3, fore: -11, foreYaw: 5, blade: 1, yaw: 9, hand: -45 },
   },
   armAbove: {
     at: "the arm, from above",
-    bend: { arm: -46, fore: 16, blade: 50, yaw: 6, hand: -45 },
+    bend: { arm: -46, fore: 16, blade: 50, yaw: 6, hand: -15 },
     from: [22, 0],
-    cut: { ...SHORT_LUNGE, lean: 14, turn: 69, arm: 8, armYaw: 2, fore: 9, foreYaw: 2, blade: 6, yaw: 16, hand: -45 },
+    cut: { ...SHORT_LUNGE, lean: 14, turn: 69, arm: 11, armYaw: -3, fore: 12, foreYaw: 3, blade: 7, yaw: 12, hand: -15 },
   },
   armBelow: {
     at: "the arm, from below",
-    bend: { arm: -62, fore: 17, blade: 24, yaw: 12, hand: -90 },
+    bend: { arm: -62, fore: 17, blade: 24, yaw: 12, hand: -30 },
     from: [-4, 15],
-    cut: { ...SHORT_LUNGE, lean: 9, turn: 71, arm: -15, armYaw: 4, fore: -14, foreYaw: 5, blade: 11, yaw: 2, hand: -135 },
+    cut: { ...SHORT_LUNGE, lean: 9, turn: 71, arm: -7, armYaw: 6, fore: -18, foreYaw: 4, blade: 19, yaw: 13, hand: -120 },
     off: [0, 15],
   },
   armOutside: {
     at: "the arm, on the outside",
-    bend: { arm: -46, fore: 16, blade: 30, yaw: 14, hand: -90 },
+    bend: { arm: -46, fore: 16, blade: 30, yaw: 14, hand: -30 },
     from: [4, 16],
-    cut: { ...LUNGE, lean: 11, turn: 65, arm: -7, armYaw: 3, fore: -6, foreYaw: 3, blade: 2, yaw: 21, hand: -90 },
+    cut: { ...LUNGE, lean: 11, turn: 65, arm: -8, armYaw: 4, fore: -5, foreYaw: 3, blade: 2, yaw: 21, hand: -90 },
     off: [4, 16],
   },
 };
-/** From a cut back into tierce position on “Position!”: the blade off the way it came, low under the arm, or by a pose. */
+/** From a cut back into tierce position on “Position!”: the blade off the way it came, by a pose, and low under the arm. */
 export const comeBack = ({ cut, off, low, by }) => [
   ...(off ? [{ label: "A takes the blade off", ms: 130, A: pupil(beside(cut, off)) }] : []),
-  ...(low ? [{ label: "A draws back low, under the arm", ms: 240, A: pupil(low) }] : []),
   ...(by ? [{ label: "A leads the blade out past B's arm", ms: 240, A: pupil(by) }] : []),
+  ...(low ? [{ label: "A draws back low, under the arm", ms: 240, A: pupil(low) }] : []),
   { label: "“Position!” A is back in tierce position", ms: low || by ? 330 : 450, hold: 250, A: pupil() },
 ];
 // One cut of a row, `[name, figure]` with the number of the book's photograph of it, if it has one.

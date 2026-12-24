@@ -30,7 +30,7 @@ import {
 } from "../vendor/three.module.min.js";
 import { loadBodies } from "./bodies.js";
 import { PIVOT, lightsFor } from "./figure.js";
-import { createFigure } from "./rig.js";
+import { createFigure, planArms } from "./rig.js";
 
 const RAD = Math.PI / 180;
 // The colours are the page's own, as they are written, with no conversion.
@@ -468,6 +468,8 @@ export async function createStage3d(canvas) {
     fencers[who] = figure;
   }
   stage.fencers = fencers;
+  /** The scene with its sword arms planned for these fencers, as it is to be drawn. */
+  stage.plan = (timeline) => planArms({ A: fencers.A.rig, B: fencers.B.rig }, timeline);
   const meshes = [];
   scene.traverse((o) => {
     if (o.isMesh) meshes.push(o);

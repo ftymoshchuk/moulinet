@@ -377,9 +377,12 @@ function openTab() {
   return state.mode === "creator" ? "creator" : TAB_OF[state.section];
 }
 
+// The scene with its sword arms planned, where there are 3D figures to have them.
+const withArms = (scene) => stage3d?.plan(scene) ?? scene;
+
 function usePhrase(phrase) {
   state.phrase = phrase;
-  timeline = buildTimeline(phrase);
+  timeline = withArms(buildTimeline(phrase));
   trails = null;
 }
 
@@ -1089,6 +1092,7 @@ function start3d() {
     .then(({ createStage3d }) => createStage3d(canvas3dEl))
     .then((stage) => {
       stage3d = stage;
+      timeline = withArms(timeline);
     })
     .catch((error) => noteStickFigures(error.why ?? `their 3D figures could not be loaded (${error.message})`))
     .finally(() => {
@@ -2321,6 +2325,7 @@ function createBookMotion(targets) {
   const motion = createMotion(targets.map(motionChoice), {
     settings: motionSettings,
     drawFencers: drawMotionFencers,
+    withArms,
     open: openFromBook,
     changed: () => motions.forEach((other) => other.draw()),
   });

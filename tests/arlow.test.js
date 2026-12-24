@@ -13,7 +13,7 @@ import { sectionPlace } from "../site/js/book.js";
 import { gripFrame, skeleton } from "../site/js/figure.js";
 import { HAND_POSITIONS, PRESETS } from "../site/js/library.js";
 import { buildTimeline, poseAt, resolvePose } from "../site/js/phrase.js";
-import { bladeOf, ownBody, touch } from "./contact.js";
+import { asDrawn, bladeOf, ownBody, touch } from "./contact.js";
 
 const SOURCE = new URL("../sources/arlow-1902/", import.meta.url);
 const SOURCE_FIGURES = new URL("figures/", SOURCE);
@@ -236,7 +236,7 @@ test("the movements stand in three groups, one fencer makes them, and no step pa
     assert.equal(timeline.solo, true, id);
     for (const { start, holdStart, label } of timeline.steps) {
       for (let t = start; t <= holdStart; t += 20) {
-        const { A } = poseAt(timeline, t);
+        const { A } = poseAt(asDrawn(timeline), t);
         const { deepest } = touch(bladeOf("A", A), ownBody("A", A), 4);
         assert.ok(deepest > 2, `${id}, ${label}, at ${t} ms: the blade is ${deepest.toFixed(1)} cm from the body`);
       }

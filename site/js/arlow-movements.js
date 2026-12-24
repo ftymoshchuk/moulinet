@@ -30,7 +30,7 @@ const SALUTE = [
   { label: "3. The sabre is lowered again, the arm stretched out level", ms: 650, hold: 500, A: saluting(LEVEL) },
 ];
 const saluteEnd = (label) => [
-  { label, ms: 300, A: saluting({ arm: -14, armYaw: -5, fore: -14, foreYaw: -5, blade: -8, yaw: 4, hand: -90 }) },
+  { label, ms: 300, A: saluting({ arm: -14, armYaw: -5, fore: -14, foreYaw: -5, blade: -8, yaw: 4, hand: -60 }) },
   { label: "First position again", ms: 600, hold: 900, A: first() },
 ];
 
@@ -124,8 +124,8 @@ const AT_CHEST = { lean: 4, arm: -5, armYaw: -4, fore: -5, foreYaw: -4, blade: -
 const AT_BELLY = { lean: 4, arm: -12, armYaw: -4, fore: -12, foreYaw: -4, blade: -24, yaw: -6, hand: 135 };
 
 const TO_HEAD_STRAIGHT = {
-  first: [["First count: the arm bends at the elbow", 260, { arm: -8, armYaw: -14, fore: 50, foreYaw: 6, blade: 58, yaw: 4, hand: 0 }]],
-  held: ["First count: the forearm and the sabre upright beside the right temple", 240, { arm: -31, armYaw: -34, fore: 88, foreYaw: 16, blade: 88, yaw: 0, hand: 0 }],
+  first: [["First count: the arm bends at the elbow", 260, { arm: -8, armYaw: -14, fore: 50, foreYaw: 6, blade: 58, yaw: 4, hand: -15 }]],
+  held: ["First count: the forearm and the sabre upright beside the right temple", 240, { arm: -31, armYaw: -34, fore: 88, foreYaw: 16, blade: 88, yaw: 0, hand: 15 }],
   second: [["Second count: vigorously forward", 130, { arm: -8, armYaw: -14, fore: 46, foreYaw: 6, blade: 60, yaw: 3, hand: 0 }]],
   end: ["The arm stretched out, the edge down: at the head", 130, AT_HEAD],
 };
@@ -133,9 +133,9 @@ const TO_HEAD_INSIDE = {
   first: [
     ["First count: the hand passes into the first position, the edge up", 300, { ...THIRD, hand: -180 }],
     ["The point and the forearm go down, the elbow rising out to the right", 260, { arm: 5, armYaw: -14, fore: -52, foreYaw: 34, blade: -66, yaw: 27, hand: -165 }],
-    ["Round in a circle from the elbow, the edge turning back", 210, { arm: 24, armYaw: -9, fore: -97, foreYaw: 58, blade: -118, yaw: 38, hand: -95 }],
+    ["Round in a circle from the elbow, the edge turning back", 210, { arm: 24, armYaw: -9, fore: -97, foreYaw: 58, blade: -118, yaw: 38, hand: 120 }],
   ],
-  held: ["First count: the fist over the left temple, seeing out under the arm (Fig. 12)", 230, { arm: 42, armYaw: -25, fore: 129, foreYaw: 60, blade: -141, yaw: 40, hand: -20 }],
+  held: ["First count: the fist over the left temple, seeing out under the arm (Fig. 12)", 230, { arm: 42, armYaw: -25, fore: 129, foreYaw: 60, blade: -141, yaw: 40, hand: 0 }],
   second: [
     ["Second count: the forearm turns on in its circle", 150, { arm: 36, armYaw: -28, fore: 110, foreYaw: 55, blade: 140, yaw: 36, hand: 0 }],
     ["Over and forward, the elbow in its place", 130, { arm: 22, armYaw: -22, fore: 62, foreYaw: 26, blade: 84, yaw: 11, hand: 0 }],
@@ -145,50 +145,50 @@ const TO_HEAD_INSIDE = {
 const TO_HEAD_OUTSIDE = {
   first: [
     ["First count: the edge turns to the left and up, the 4/1", 320, { ...THIRD, hand: 135 }],
-    ["The arm bends, and the point goes down on the outside", 260, { arm: 10, armYaw: -20, fore: -34, foreYaw: -20, blade: -56, yaw: -44, hand: 110 }],
-    ["The elbow turns to the right and up", 210, { arm: 4, armYaw: -8, fore: 96, foreYaw: -48, blade: -122, yaw: -40, hand: 62 }],
+    ["The arm bends, and the point goes down on the outside", 260, { arm: 10, armYaw: -20, fore: -34, foreYaw: -20, blade: -56, yaw: -44, hand: 150 }],
+    ["The elbow turns to the right and up", 210, { arm: 4, armYaw: -8, fore: 96, foreYaw: -48, blade: -122, yaw: -40, hand: -75 }],
   ],
   held: ["First count: the edge up, the hand at the right temple (Fig. 11)", 220, { arm: 22, armYaw: -16, fore: 137, foreYaw: 11, blade: -145, yaw: -1, hand: 0 }],
-  second: [["Second count: the forearm turns on in its circle, over and forward", 170, { arm: 14, armYaw: -12, fore: 84, foreYaw: 4, blade: 98, yaw: 0, hand: 0 }]],
+  second: [["Second count: the forearm turns on in its circle, over and forward", 170, { arm: 14, armYaw: -12, fore: 84, foreYaw: 4, blade: 98, yaw: 0, hand: 15 }]],
   end: ["The arm springs out like a cut, the edge down: at the head", 150, AT_HEAD],
 };
 const TO_OUTER_FACE = {
   first: [
-    ["First count: the arm bends, and the elbow rises outward to the right", 260, { arm: 4, armYaw: -22, fore: 3, foreYaw: 44, blade: 2, yaw: 46, hand: -40 }],
-    ["The sabre goes round by the left, level", 200, { arm: 12, armYaw: -38, fore: 70, foreYaw: 80, blade: 90, yaw: 80, hand: 20 }],
+    ["First count: the arm bends, and the elbow rises outward to the right", 260, { arm: 4, armYaw: -22, fore: 3, foreYaw: 44, blade: 2, yaw: 46, hand: -135 }],
+    ["The sabre goes round by the left, level", 200, { arm: 12, armYaw: -38, fore: 70, foreYaw: 80, blade: 90, yaw: 80, hand: 0 }],
   ],
-  held: ["First count: the forearm and the sabre level, the hand in front of the neck (Fig. 13)", 200, { arm: 19, armYaw: -50, fore: 150, foreYaw: 74, blade: 180, yaw: 63, hand: 70 }],
+  held: ["First count: the forearm and the sabre level, the hand in front of the neck (Fig. 13)", 200, { arm: 19, armYaw: -50, fore: 150, foreYaw: 74, blade: 180, yaw: 63, hand: 30 }],
   second: [
-    ["Second count: the elbow stretches springily", 140, { arm: 12, armYaw: -38, fore: 70, foreYaw: 80, blade: 90, yaw: 80, hand: -20 }],
-    ["Round by the left and forward, level", 120, { arm: 5, armYaw: -20, fore: 4, foreYaw: 40, blade: 2, yaw: 44, hand: -100 }],
+    ["Second count: the elbow stretches springily", 140, { arm: 12, armYaw: -38, fore: 70, foreYaw: 80, blade: 90, yaw: 80, hand: 0 }],
+    ["Round by the left and forward, level", 120, { arm: 5, armYaw: -20, fore: 4, foreYaw: 40, blade: 2, yaw: 44, hand: -135 }],
   ],
   end: ["The point in the high line, the edge slightly up: at the outer face", 130, AT_OUTER_FACE],
 };
 const TO_SIDE = {
   first: [
-    ["First count: the arm bends, and the elbow rises outward to the right", 260, { arm: -8, armYaw: -20, fore: -14, foreYaw: 44, blade: -6, yaw: 46, hand: -40 }],
-    ["The sabre goes round by the left, lower", 200, { arm: -13, armYaw: -30, fore: -80, foreYaw: 78, blade: -90, yaw: 72, hand: 40 }],
+    ["First count: the arm bends, and the elbow rises outward to the right", 260, { arm: -8, armYaw: -20, fore: -14, foreYaw: 44, blade: -6, yaw: 46, hand: -120 }],
+    ["The sabre goes round by the left, lower", 200, { arm: -13, armYaw: -30, fore: -80, foreYaw: 78, blade: -90, yaw: 72, hand: 165 }],
   ],
-  held: ["First count: as for the face, but at the height of the breastbone (Fig. 14)", 200, { arm: -17, armYaw: -38, fore: -140, foreYaw: 71, blade: -140, yaw: 62, hand: 95 }],
+  held: ["First count: as for the face, but at the height of the breastbone (Fig. 14)", 200, { arm: -17, armYaw: -38, fore: -140, foreYaw: 71, blade: -140, yaw: 62, hand: 120 }],
   second: [
-    ["Second count: the elbow stretches", 140, { arm: -13, armYaw: -30, fore: -80, foreYaw: 78, blade: -90, yaw: 72, hand: 0 }],
-    ["Round by the left and forward", 120, { arm: -11, armYaw: -18, fore: -18, foreYaw: 40, blade: -26, yaw: 44, hand: -100 }],
+    ["Second count: the elbow stretches", 140, { arm: -13, armYaw: -30, fore: -80, foreYaw: 78, blade: -90, yaw: 72, hand: -180 }],
+    ["Round by the left and forward", 120, { arm: -11, armYaw: -18, fore: -18, foreYaw: 40, blade: -26, yaw: 44, hand: -120 }],
   ],
   end: ["The point in the low line, the edge slightly up: at the side", 130, AT_SIDE],
 };
 // F) and G) have the same first count.
 const FROM_THE_RIGHT = {
-  first: [["First count: the forearm bends at the elbow, and the elbow turns up", 280, { lean: 0, arm: 6, armYaw: -10, fore: 58, foreYaw: 2, blade: 84, yaw: 2, hand: -40 }]],
-  held: ["First count: the hand at the right side of the head (Fig. 15)", 260, { lean: 0, arm: 2, armYaw: -28, fore: 142, foreYaw: 13, blade: -155, yaw: 16, hand: -85 }],
+  first: [["First count: the forearm bends at the elbow, and the elbow turns up", 280, { lean: 0, arm: 6, armYaw: -10, fore: 58, foreYaw: 2, blade: 84, yaw: 2, hand: -15 }]],
+  held: ["First count: the hand at the right side of the head (Fig. 15)", 260, { lean: 0, arm: 2, armYaw: -28, fore: 142, foreYaw: 13, blade: -155, yaw: 16, hand: -15 }],
   round: [
-    ["Second count: outward and round by the right", 190, { lean: -2, arm: 8, armYaw: -22, fore: 100, foreYaw: -40, blade: 150, yaw: -60, hand: -40 }],
-    ["Forward, with a bend of the waist", 130, { lean: 1, arm: 6, armYaw: -14, fore: 48, foreYaw: -50, blade: 70, yaw: -76, hand: 15 }],
+    ["Second count: outward and round by the right", 190, { lean: -2, arm: 8, armYaw: -22, fore: 100, foreYaw: -40, blade: 150, yaw: -60, hand: 0 }],
+    ["Forward, with a bend of the waist", 130, { lean: 1, arm: 6, armYaw: -14, fore: 48, foreYaw: -50, blade: 70, yaw: -76, hand: -15 }],
   ],
 };
 const fromTheRight = (last, end) => ({ first: FROM_THE_RIGHT.first, held: FROM_THE_RIGHT.held, second: [...FROM_THE_RIGHT.round, last], end });
-const TO_INNER_FACE = fromTheRight(["The arm stretches like a cut", 110, { lean: 3, arm: 5, armYaw: -8, fore: 14, foreYaw: -24, blade: 10, yaw: -48, hand: 60 }], ["The edge to the left, the fourth position: at the inner face", 130, AT_INNER_FACE]);
-const TO_CHEST = fromTheRight(["The arm stretches, slanting to the left and down", 110, { lean: 3, arm: 0, armYaw: -8, fore: 6, foreYaw: -24, blade: 4, yaw: -48, hand: 45 }], ["The edge to the left and down, the 3/4: at the chest", 130, AT_CHEST]);
-const TO_BELLY = fromTheRight(["The arm stretches, lower, slanting to the left and up", 120, { lean: 3, arm: -6, armYaw: -8, fore: -2, foreYaw: -26, blade: -12, yaw: -50, hand: 85 }], ["The edge to the left and up, the 4/1: at the belly", 140, AT_BELLY]);
+const TO_INNER_FACE = fromTheRight(["The arm stretches like a cut", 110, { lean: 3, arm: 5, armYaw: -8, fore: 14, foreYaw: -24, blade: 10, yaw: -48, hand: 105 }], ["The edge to the left, the fourth position: at the inner face", 130, AT_INNER_FACE]);
+const TO_CHEST = fromTheRight(["The arm stretches, slanting to the left and down", 110, { lean: 3, arm: 0, armYaw: -8, fore: 6, foreYaw: -24, blade: 4, yaw: -48, hand: 105 }], ["The edge to the left and down, the 3/4: at the chest", 130, AT_CHEST]);
+const TO_BELLY = fromTheRight(["The arm stretches, lower, slanting to the left and up", 120, { lean: 3, arm: -6, armYaw: -8, fore: -2, foreYaw: -26, blade: -12, yaw: -50, hand: 105 }], ["The edge to the left and up, the 4/1: at the belly", 140, AT_BELLY]);
 
 const swing = (letter, id, name, pages, note, camera, steps) => solo(SWINGS, `swing-${id}`, `${letter}) ${name}`, inTheBook(`4 ${letter}`, pages), note, camera, steps);
 const TWICE = "It is made once in its two counts, and then once in one movement. The timing is this page's choice.";
@@ -227,7 +227,7 @@ export const ARLOW_MOVEMENTS = [
       { label: "Stretched out to the left", ms: 700, hold: 500, A: saluting(OUT_LEFT) },
       { label: "Raised in the same way again", ms: 700, hold: 250, A: saluting(UPRIGHT) },
       { label: "The edge turning to the right, stretched out toward the right side", ms: 750, hold: 500, A: saluting(OUT_RIGHT) },
-      { label: "The sabre comes forward", ms: 520, A: saluting({ arm: -2, armYaw: -14, fore: 4, foreYaw: -20, blade: 6, yaw: -20, hand: -90, turn: 42, look: -8 }) },
+      { label: "The sabre comes forward", ms: 520, A: saluting({ arm: -2, armYaw: -14, fore: 4, foreYaw: -20, blade: 6, yaw: -20, hand: -105, turn: 42, look: -8 }) },
       ...saluteEnd("And down"),
     ],
   ),

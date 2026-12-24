@@ -134,7 +134,7 @@ test("versions are held to what the page can use", () => {
   assert.deepEqual(cleanVersions(messy), { guard: { arm: -30 } }, "a number for a slider's joint of a pose the library has, and nothing else");
   for (const nothing of [null, undefined, [], "guard", 5, true]) assert.deepEqual(cleanVersions(nothing), {}, String(nothing));
   // Held to the range of the slider, as a pasted or old store cannot be trusted.
-  assert.deepEqual(cleanVersions({ guard: { arm: 999, hipY: -5, hand: -999, blade: 180 } }), { guard: { hipY: 48, arm: 120, blade: 180, hand: -180 } });
+  assert.deepEqual(cleanVersions({ guard: { arm: 999, hipY: -5, hand: -999, blade: 180 } }), { guard: { hipY: 48, arm: 120, blade: 180, hand: -270 } });
   // A copy, in the order of the library, so the original is not shared.
   const given = { parry3: { arm: -100 }, guard: { arm: -30 } };
   const clean = cleanVersions(given);

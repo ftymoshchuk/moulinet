@@ -34,7 +34,7 @@ const toTheGuest = [
   { label: "5. There it turns into the 2nd attitude", ms: 360, hold: 200, A: held({ ...LEFT, hand: -90 }) },
   { label: "Level, back past the front", ms: 460, A: held({ ...FOURTH, hand: -90, turn: 56 }) },
   { label: "All the way out to the right, the body and the eyes with it", ms: 460, hold: 400, A: held(RIGHT) },
-  { label: "6. The sabre comes forward", ms: 360, A: held({ arm: -4, armYaw: -8, fore: 2, foreYaw: -10, blade: 24, yaw: -16, hand: -98, turn: 50 }) },
+  { label: "6. The sabre comes forward", ms: 360, A: held({ arm: -4, armYaw: -8, fore: 2, foreYaw: -10, blade: 24, yaw: -16, hand: -30, turn: 50 }) },
 ];
 const ending = [{ label: "It arrives in seconde position", ms: 320, hold: 900, A: { pose: "seconde", x: AT } }];
 

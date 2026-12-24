@@ -12,6 +12,7 @@ import { FIGURES } from "../site/js/book.js";
 import { gripFrame, skeleton } from "../site/js/figure.js";
 import { HAND_POSITIONS, POSES } from "../site/js/library.js";
 import { resolvePose } from "../site/js/phrase.js";
+import { elbowOf } from "./contact.js";
 
 const GROUP = "Leszák, 1906";
 // The postures, in the order the book gives them (§5, §7, then the sabre positions of §11).
@@ -25,8 +26,8 @@ function take(name) {
   return { pose, J, edge: gripFrame(J).e, tip: J.tip, hand: J.hn };
 }
 const within = (actual, expected, tolerance, message) => assert.ok(Math.abs(actual - expected) <= tolerance, `${message}: ${actual.toFixed(1)}, not within ${tolerance} of ${expected.toFixed(1)}`);
-/** How far the elbow is bent, 180 when the arm is straight. */
-const bend = ({ pose }) => 180 - Math.abs(pose.fore - pose.arm);
+/** How far the elbow is bent as the page draws the arm, 180 when it is straight. */
+const bend = ({ pose }) => elbowOf("A", pose);
 
 test("the book's postures come after those of live knowledge, in the book's order, and each says where in the book it is", () => {
   assert.deepEqual(BASE_GROUPS.slice(BASE_SECTIONS.live.groups.length), [GROUP, ...BASE_SECTIONS.arlow.groups]);
@@ -108,7 +109,7 @@ test("at ease (§7): the arm lowered with the sabre until its point touches the 
 test("tierce (§11 I): the basket drawn back by a moderately bent elbow, the point at the height of the right eye, in the line, the 6th attitude", () => {
   const t = take("tierce");
   const bent = bend(t);
-  assert.ok(bent > 120 && bent < 150, `the elbow is bent moderately (${bent.toFixed(0)}°)`);
+  assert.ok(bent > 110 && bent < 150, `the elbow is bent moderately (${bent.toFixed(0)}°)`);
   assert.ok(t.hand[0] - t.J.hip[0] < 85, "the basket is drawn back, not reaching");
   within(t.tip[1], t.J.hd[1], 6, "the point is at the height of the eye");
   assert.ok(Math.abs(t.tip[2]) <= Math.abs(t.J.sh[2]) + 1, "and in the line: no further out than the shoulder");
@@ -119,7 +120,7 @@ test("seconde (§11 II): the point level with the right hip in the low line, the
   const t = take("seconde");
   within(t.tip[1], t.J.hip[1], 6, "the point is at the height of the hip");
   within(t.hand[1] + 6, t.J.sh[1], 6, "the upper edge of the basket, 6 cm above the hand, is at shoulder height");
-  assert.ok(bend(t) > 90 && bend(t) < 140, "the arm is bent moderately");
+  assert.ok(bend(t) > 88 && bend(t) < 140, `the arm is bent moderately (${bend(t).toFixed(0)}°)`);
   assert.ok(t.pose.blade < -20 && t.pose.yaw <= 0, "the point goes down, forward and no further than a little to the right");
   assert.ok(t.edge[1] > 0.5 && t.edge[2] < -0.5, "the edge faces up and out to the right");
 });

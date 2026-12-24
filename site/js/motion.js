@@ -48,11 +48,12 @@ const twoDigits = (n) => String(n).padStart(2, "0");
  * what `open(target)` opens on the stage. `settings` are the page's own, read as they are and shared: { speed, trail, ink, large },
  * the last whether the motions are shown large, which the page lays out.
  * `drawFencers(canvas, view)` draws the 3D figures on `canvas`, and says "drawn", "waiting" while they load, or "none".
+ * `withArms(timeline)` gives a scene back with its sword arms planned, or the scene itself while there are no 3D figures.
  * `changed()` is called when a setting is changed here.
  *
  * Returns { el, draw, stop }: the element, `draw()` to draw it again, and `stop()` for when it leaves the page.
  */
-export function createMotion(choices, { settings, drawFencers, open, changed }) {
+export function createMotion(choices, { settings, drawFencers, withArms, open, changed }) {
   const el = make("figure", "motion");
   // What is shown: which choice, its timeline, where in it, and the angle the person has turned it to.
   let shown = null;
@@ -168,6 +169,10 @@ export function createMotion(choices, { settings, drawFencers, open, changed }) 
   }
 
   function redraw() {
+    if (!shown.armed) {
+      const armed = withArms(shown.timeline);
+      Object.assign(shown, { timeline: armed, armed: armed !== shown.timeline });
+    }
     const { timeline, choice, time, box } = shown;
     const camera = shown.camera + choice.side;
     const now = poseAt(timeline, time);

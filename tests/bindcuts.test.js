@@ -10,7 +10,7 @@ import { test } from "node:test";
 import { PRESETS } from "../site/js/library.js";
 import { INVITATIONS } from "../site/js/movements.js";
 import { buildTimeline, poseAt, resolvePose, samePose } from "../site/js/phrase.js";
-import { assertClear, assertLands, bladeOf, crossing, ownBody, touch } from "./contact.js";
+import { asDrawn, assertClear, assertLands, bladeOf, crossing, ownBody, touch } from "./contact.js";
 
 const BINDS = ["tierce", "seconde", "prime", "quarte", "quinte"];
 const KINDS = { "disengage-cuts": ["## 24.", "## 25."], "swung-cuts": ["## 25.", "## 26."], "angle-cuts": ["## 26.", null] };
@@ -133,7 +133,7 @@ test("a swing goes round the pupil's own body, and the short ones of the coupé 
   for (const { id, timeline } of SCENES) {
     for (const { landing, bound } of attacksIn(timeline)) {
       for (let ms = bound.end; ms <= landing.start; ms += 20) {
-        const { A } = poseAt(timeline, ms);
+        const { A } = poseAt(asDrawn(timeline), ms);
         const { deepest } = touch(bladeOf("A", A), ownBody("A", A), 4);
         assert.ok(deepest > 2, `${id}, ${landing.label}, at ${ms} ms: the blade is ${deepest.toFixed(1)} cm from the body`);
       }
@@ -145,7 +145,7 @@ const seen = new Set();
 for (const [kind, what] of [["disengage-cuts", "the disengage cut"], ["swung-cuts", "the swung cut"], ["angle-cuts", "the angle cut (coupé)"]]) {
   for (const { bind, id, timeline } of SCENES.filter((scene) => scene.kind === kind)) {
     test(`${what} at the ${bind} bind lands edge first on what it is named for, and no blade goes into a body or a basket, or through the other blade, at any moment`, () => {
-      for (const { landing } of attacksIn(timeline)) if (landing.label.startsWith("A lunges: cut")) assertLands(landing, `${id}, ${landing.label}`);
+      for (const { landing } of attacksIn(timeline)) if (landing.label.startsWith("A lunges: cut")) assertLands(timeline, landing, `${id}, ${landing.label}`);
       assertClear(timeline, id, seen);
     });
   }
