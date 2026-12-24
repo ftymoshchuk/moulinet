@@ -119,8 +119,31 @@ convert pdf14-000.jpg -crop 666x921+421+385 +repage fig-01.jpg
 
 The captions of the figures are printed in the book as "(N. ábra)"; Hungarian captions are in the manifest exactly as printed.
 
+## Exercises made from it
+
+The practice library of the Book knowledge tab has five exercises in pairs, one for each row of the table in §21, the direct cuts at the five invitations (`book-direct-cuts-…` in `site/js/library.js`). `tests/exercises.test.js` holds the cuts, their order and the figure numbers to the table and the captions of the translation, and measures where each cut lands.
+
+| Exercise | Book | Cuts, in the book's order | Photographed |
+|---|---|---|---|
+| Tierce invitation | §21, p. 23 | side, head, inner face, chest, belly | chest (Fig. 18) |
+| Seconde invitation | §21, pp. 23–24 | arm (above), outer face, head, chest | head (Fig. 19) |
+| Prime invitation | §21, p. 24 | side, arm (below), outer face, inner face | inner face (Fig. 20) |
+| Quarte invitation | §21, p. 25 | arm, outer face, head | outer face (Fig. 21) |
+| Quinte invitation | §21, pp. 25–26 | side, belly, chest, inner face | side (Fig. 22), belly (Fig. 23) |
+
+What the app chose, where the book leaves it open or the model cannot follow it:
+
+- The timing. The book gives none.
+- The start. The book lets the pupil start from any position and cut with a circular swing or a straight cut; here it is always tierce position and the straight cut.
+- The cuts to the arm from above and from below are made with a short lunge, since the master holds the arm out nearest.
+- The cut to the arm at the quarte invitation lands on its outside. The book says only "arm".
+- For the inner face the hand turns a step beyond the 4th position, so that the edge lands flat on the face.
+- The commands "Forward and …" are not made yet.
+
+The figures are cited by number only. The photographs of this chapter are not copied into the site.
+
 ## Suggested next steps
 
 - Translate Chapters IV–V (§§27–35, book pp. 30–46): the blade attacks, which start from the binds of §22, and the parries proper, which §12 B points to (§33, counter-parry).
-- Make the first exercises in pairs from Chapter III: the direct cuts at the five invitations (§21), each of which has a photograph (Figs. 18–23).
+- Go on with the exercises in pairs from Chapter III: the thrusts (§20), and the attacks from the binds (§§22–26).
 - Derive postures and exercises from the translation by citing sections and figures, for example "Leszák, *Kardvívás* (1906), §11 IV, Fig. 10".

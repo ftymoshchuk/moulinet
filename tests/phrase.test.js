@@ -81,15 +81,33 @@ test("the built-in phrases have the lengths the page reports", () => {
     [6, 3140],
     [10, 4760],
     [20, 7140],
+    [24, 11430],
+    [20, 9590],
+    [24, 9960],
+    [17, 7870],
+    [20, 9580],
   ]);
 });
 
-test("the library lists only what was learned live: each built-in scene says it is live learning, and which class, in the order of the classes", () => {
-  for (const { id, phrase } of PRESETS) assert.equal(phrase.source, "Live learning", id);
+test("each built-in scene says where it is from: live learning and which class, in the order of the classes, and then the book and which pages, in the order of the book", () => {
+  const SOURCES = { live: "Live learning", book: "Book" };
+  for (const { id, section, phrase } of PRESETS) assert.equal(phrase.source, SOURCES[section], id);
   assert.deepEqual(PRESETS.map(({ phrase }) => phrase.event), [
     ...Array(3).fill("Warsaw advanced sabre, 15 Nov 2026"),
     ...Array(4).fill("Warsaw advanced sabre, 6 Dec 2026"),
+    ...["p. 23", "pp. 23–24", "p. 24", "p. 25", "pp. 25–26"].map((pages) => `Leszák Károly, Kardvívás (1906), §21, ${pages}`),
   ]);
+});
+
+test("every built-in scene can be opened and saved in the Creator: its texts fit, and it comes back from its own text as it was", () => {
+  for (const { id, phrase } of PRESETS) {
+    for (const key of TEXT_KEYS) assert.ok((phrase[key] ?? "").length <= TEXT_LIMITS[key], `${id}: the ${key} is ${phrase[key]?.length} characters`);
+    for (const { label, ms = 0, hold = 0 } of phrase.steps) {
+      assert.ok(label.length <= TEXT_LIMITS.label, `${id}: "${label}"`);
+      assert.ok(ms <= MAX_STEP_MS && hold <= MAX_STEP_MS, `${id}: ${label}`);
+    }
+    assert.deepEqual(parsePhrase(phraseToText(phrase)), phrase, id);
+  }
 });
 
 test("the built-in phrases, and the retired ones kept as test data, use only library poses, and only the moulinets are solo", () => {

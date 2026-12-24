@@ -276,9 +276,9 @@ let framed = { timeline: null, frame: DEFAULT_FRAME };
 let parked = null;
 
 // What each section last had on stage, for when its tab is opened again: its
-// practice library or its base postures, and the posture it was on. A section with
-// no scenes of its own opens on its postures.
-const views = Object.fromEntries(SECTIONS.map(({ id }) => [id, { mode: "library", base: 0 }]));
+// practice library or its base postures, and the scene and the posture it was on.
+// A section with no scenes of its own opens on its postures.
+const views = Object.fromEntries(SECTIONS.map(({ id }) => [id, { mode: "library", base: 0, scene: null }]));
 
 // The scenes saved on this device, and every scene the library shows: the
 // built-in ones, then the saved ones. `libraryVersion` says when to redraw its list.
@@ -314,10 +314,10 @@ function scenesOf(section) {
   return scenes.filter((scene) => scene.section === section);
 }
 
-// The scene a section opens on: the one last on stage if it is the section's own, or its first. Null if it has none.
+// The scene a section opens on: the one it last had on stage, if it is still there, or its first. Null if it has none.
 function sceneFor(section) {
   const own = scenesOf(section);
-  return own.find((scene) => scene.key === state.scene) ?? own[0] ?? null;
+  return own.find((scene) => scene.key === views[section].scene) ?? own[0] ?? null;
 }
 
 // The tab that is open: a section's, or the Creator's.
@@ -433,11 +433,11 @@ function showCreator() {
 function leaveMode() {
   if (state.mode === "base") {
     state.base = currentIndex();
-    views[state.section] = { mode: "base", base: state.base };
+    views[state.section] = { ...views[state.section], mode: "base", base: state.base };
     // The numbers of a posture are open to change only while the postures are on show.
     state.editPosture = false;
   } else if (state.mode === "library") {
-    views[state.section] = { ...views[state.section], mode: "library" };
+    views[state.section] = { ...views[state.section], mode: "library", scene: state.scene };
   } else if (state.mode === "creator") {
     parked = {
       phrase: state.phrase,
@@ -657,7 +657,7 @@ function save(asCopy) {
   // tab since it was opened. Saving over it would lose that work, so this is
   // kept as a new scene beside it.
   let target = asCopy ? null : state.editing;
-  let news = "Saved to the practice library on this device.";
+  let news = state.section === "live" ? "Saved to the practice library on this device." : `Saved to the practice library of ${SECTION_NAMES.live} on this device.`;
   if (target !== null) {
     const stored = readSaved(getStorage()).find((scene) => scene.id === target);
     if (!stored) {
@@ -1374,6 +1374,10 @@ function renderBaseList() {
   basesNoteEl.classList.toggle("hidden", !note);
 }
 
+// What the library says where no scene is saved: in live knowledge what the page's own text says, and in another section, which
+// never lists any, where they are.
+const NOTHING_SAVED = scenesEmptyEl.textContent;
+
 // The library's list follows the scenes, so it is rebuilt when they change.
 let sceneButtons = [];
 let listShown = "";
@@ -1394,6 +1398,7 @@ function renderSceneList() {
   scenesBuiltinEl.replaceChildren(...sceneButtons.filter((scene) => scene.builtin).map((scene) => scene.button));
   scenesSavedEl.replaceChildren(...sceneButtons.filter((scene) => !scene.builtin).map((scene) => scene.button));
   scenesEmptyEl.classList.toggle("hidden", sceneButtons.some((scene) => !scene.builtin));
+  setText(scenesEmptyEl, state.section === "live" ? NOTHING_SAVED : `The scenes you save are in the practice library of ${SECTION_NAMES.live}.`);
   const sources = [...new Set(scenes.map((scene) => sceneText(scene.phrase, "source")).filter(Boolean))].sort();
   sourceListEl.replaceChildren(...sources.map((source) => Object.assign(document.createElement("option"), { value: source })));
 }

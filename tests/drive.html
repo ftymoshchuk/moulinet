@@ -52,7 +52,7 @@
       // one that is not, which took the browser's virtual clock, and the driver's share of it, tens of seconds.
       async function driveFigures(win, doc, seen) {
         const $$ = (selector) => [...doc.querySelectorAll(selector)];
-        $$("button").find((b) => b.textContent.trim() === "Book knowledge").click();
+        for (const name of ["Book knowledge", "Base postures"]) $$("button").find((b) => b.textContent.trim() === name).click();
         const asked = $$(".base-button").map((posture) => {
           posture.click();
           return $$("#base-figures img");
@@ -357,6 +357,7 @@
         posture.leftOpen = { open: visible($("#posture-panel")), button: text("#posture-edit"), stage: $("#main").classList.contains("is-editing-posture") };
         $("#posture-edit").click();
         button("Book knowledge").click();
+        button("Base postures").click();
         goTo(2);
         posture.bookClosed = { open: visible($("#posture-panel")), button: text("#posture-edit"), stage: $("#main").classList.contains("is-editing-posture") };
         // The book's postures can be edited too, with the same sliders.
@@ -886,6 +887,7 @@
         out.builtIn = looks();
         // Book knowledge's postures too, and leaving the postures closes their numbers, and the dots and the plan with them.
         button("Book knowledge").click();
+        button("Base postures").click();
         $("#posture-edit").click();
         out.book = looks();
         button("Live knowledge").click();
@@ -1015,7 +1017,11 @@
           const transfer = new win.DataTransfer();
           transfer.items.add(new win.File([contents], name, { type: "application/json" }));
           fileBox.files = transfer.files;
+          const [file] = transfer.files;
           fileBox.dispatchEvent(new win.Event("change", { bubbles: true }));
+          // The browser's virtual clock does not wait for a file to be read, so on a busy machine the wait below could run out
+          // first. The page asked for the file before this does, so once this has it, the page has too.
+          await file.text();
           for (let i = 0; i < 200 && !text("#backup-status"); i++) await sleep(5);
           return { ...status(), emptied: fileBox.value === "" };
         };
@@ -1449,8 +1455,36 @@
 
         // ---------- The book's section ----------
 
-        // Book knowledge has postures of its own and no scenes, so it opens on them, with no switch between a library and postures.
+        // Book knowledge opens on its own library, as live knowledge does: the pair exercises made from the book, and no saved scenes.
         button("Book knowledge").click();
+        seen.bookLibrary = { ...showing(), tabs: openTabs(), switchShown: visible($("#view-switch")), title: text("#scene-title"), saved: $$("#scenes-saved .scene-button").length, savedSays: hidden("#scenes-empty") ? null : text("#scenes-empty") };
+        seen.bookScenes = $$("#scenes-builtin .scene-button").map((card) => {
+          card.click();
+          checkPaths();
+          const summary = {
+            title: text("#scene-title"),
+            card: card.querySelector(".scene-button__meta").textContent,
+            source: card.querySelector(".scene-button__source").textContent,
+            event: text("#scene-event"),
+            note: text("#scene-note"),
+            play: $("#play-button").getAttribute("aria-label"),
+            count: text("#step-count"),
+            view: $("#stage").getAttribute("viewBox"),
+          };
+          for (const step of $$(".step-button")) {
+            step.click();
+            checkPaths();
+          }
+          const timeline = $("#timeline");
+          for (let t = 0; t <= Number(timeline.max); t += 100) {
+            input(timeline, t);
+            checkPaths();
+          }
+          return summary;
+        });
+        // Its postures are behind the switch.
+        $$(".scene-button")[2].click();
+        button("Base postures").click();
         seen.bookShows = { ...showing(), tabs: openTabs(), switchShown: visible($("#view-switch")) };
         seen.bookStage = { label: text("#step-label"), count: text("#step-count"), intro: text("#bases-intro"), note: text("#bases-note"), noteShown: !hidden("#bases-note") };
         seen.bookPostures = lookAtPostures();
@@ -1474,7 +1508,11 @@
         // Live knowledge still has its scenes, and the switch brings them back.
         button("Practice library").click();
         seen.liveLibrary = { tabs: openTabs(), cards: $$(".scene-button").length, chosen: showing().chosen };
+        // Each tab goes back to the scene it had on stage, not to the other's or to its own first.
+        $$(".scene-button")[1].click();
         button("Book knowledge").click();
+        button("Practice library").click();
+        seen.bookLibraryKept = { tabs: openTabs(), chosen: showing().chosen, title: text("#scene-title") };
         button("Live knowledge").click();
         seen.liveLibraryKept = { tabs: openTabs(), chosen: showing().chosen, title: text("#scene-title") };
         button("Base postures").click();
