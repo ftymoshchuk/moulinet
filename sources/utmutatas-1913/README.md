@@ -97,7 +97,7 @@ What the app chose, where the book leaves it open:
 
 Not shown: the thrust above after the quarte parry (Lesson 32) and the thrust below after the tierce parry (Lesson 33). The thrusts of the scenes are the ones made from the 1906 book, which has none that goes there after those parries, and no new ones were made.
 
-Not made yet: the exercises in which the blades meet, such as cut, parry and cut (Lessons 17–20), the beats (from Lesson 28), the bound thrusts (32, 33), the stop thrust (58) and the evading thrust into the tempo (61).
+Not made yet: cut, parry and cut (Lessons 17–20), and from Lesson 28 on everything but the six feints above. That is the beats (from Lesson 28), the bound thrusts (32, 33), the thrust feints round a circular parry and the double parries (34–38), the tempo attacks (39–57), the stop thrust (58, 65), the second intention (59, 60), the evading of a beat into the tempo (61, 62, 66–71), and the repeat cut, the counter-time and the repeated attacks (72–77). Parts of the book with no motion beside them have none for this reason.
 
 ## The comparison with the 1906 book
 
@@ -105,6 +105,6 @@ Not made yet: the exercises in which the blades meet, such as cut, parry and cut
 
 ## Suggested next steps
 
-- Make the exercises in which the blades meet, beginning with cut, parry and cut.
+- Make the exercises that have no scene yet, beginning with cut, parry and cut.
 - Translate the later sections of the 1906 book (§§27–50), which describe what these lessons only name: the bound thrust, the beats, the feints and the attacks into the tempo.
 - Settle the question of the rights.
