@@ -66,13 +66,13 @@ test("the camera for the postures is within the range the slider has", () => {
   assert.equal(basePhrase().camera, BASE_CAMERA);
 });
 
-test("the base postures are kept in the sections of the page, each with groups, an introduction and postures of its own", () => {
+test("the base postures are kept in the sections of the page, each with groups, an introduction and postures, its own or some of another's", () => {
   assert.deepEqual(Object.keys(BASE_SECTIONS), SECTIONS.map(({ id }) => id), "a list of postures for each section, in the order of the tabs");
   const seen = [];
-  for (const [id, { groups, intro }] of Object.entries(BASE_SECTIONS)) {
+  for (const [id, { groups, shares, intro }] of Object.entries(BASE_SECTIONS)) {
     assert.ok(groups.length > 0, `${id} has groups`);
     assert.ok(intro.endsWith("."), `${id} has an introduction`);
-    for (const group of groups) {
+    for (const group of shares ? [] : groups) {
       assert.ok(!seen.includes(group), `${group} is in one section only`);
       seen.push(group);
     }
@@ -81,8 +81,13 @@ test("the base postures are kept in the sections of the page, each with groups, 
   assert.deepEqual(BASE_GROUPS, seen);
 });
 
-test("the sections share the postures out between them, in order, so every posture is in one section and each section's numbers climb from 1", () => {
-  assert.deepEqual(SECTIONS.flatMap(({ id }) => basesOf(id)), BASES);
+test("the sections share the postures out between them, in order, so every posture is in one section and each section's numbers climb from 1; and one shows some of another's", () => {
+  assert.deepEqual(SECTIONS.filter(({ id }) => !BASE_SECTIONS[id].shares).flatMap(({ id }) => basesOf(id)), BASES);
+  assert.deepEqual(SECTIONS.filter(({ id }) => BASE_SECTIONS[id].shares).map(({ id }) => id), ["lessons"]);
+  const { shares, figureNote } = BASE_SECTIONS.lessons;
+  assert.deepEqual(basesOf("lessons").map(({ pose }) => pose).toSorted(), shares.toSorted());
+  assert.deepEqual(basesOf("lessons"), basesOf("leszak").filter(({ pose }) => shares.includes(pose)), "the 1906 book's own, in its order");
+  assert.match(figureNote, /1906/, "it says whose the pictures are");
   for (const { id } of SECTIONS) {
     for (const base of basesOf(id)) assert.ok(BASE_SECTIONS[id].groups.includes(base.group), `${base.pose} is in ${id}`);
   }

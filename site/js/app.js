@@ -614,11 +614,12 @@ function readInBook(section, id) {
 }
 
 // From a book to the stage: a posture, a movement or an exercise that a part of it speaks of. Of a scene that the page showed
-// some steps of, `part`, the stage opens on the first of them.
-function openFromBook({ pose, scene, part }) {
+// some steps of, `part`, the stage opens on the first of them. Two books may share a posture, which opens in `book`, the one it
+// was seen in.
+function openFromBook({ book, pose, scene, part }) {
   leaveMode();
   if (pose) {
-    state.section = SECTIONS.find(({ id }) => sectionBases[id].some((base) => base.pose === pose)).id;
+    state.section = [book, ...SECTIONS.map(({ id }) => id)].find((id) => sectionBases[id]?.some((base) => base.pose === pose));
     showBase(sectionBases[state.section].findIndex((base) => base.pose === pose));
   } else {
     showScene(scene);
@@ -1477,8 +1478,9 @@ makeTurnable(frameEl, {
   free: (event) => !drag && !event.target.closest("#handles, #marks"),
 });
 
-// The poses, in groups as the sections of the page keep their base postures: each section's postures are its own poses.
-const poseGroups = SECTIONS.map(({ id, name }) => ({ name, keys: sectionBases[id].map(({ pose }) => pose) }));
+// The poses, in groups as the sections of the page keep their base postures: each section's postures are its own poses. Those
+// that a section shares with another are listed there.
+const poseGroups = SECTIONS.filter(({ id }) => !BASE_SECTIONS[id].shares).map(({ id, name }) => ({ name, keys: sectionBases[id].map(({ pose }) => pose) }));
 const grouped = new Set(poseGroups.flatMap(({ keys }) => keys));
 const loose = Object.keys(POSES).filter((key) => !grouped.has(key));
 if (loose.length) poseGroups.push({ name: "Other", keys: loose });
@@ -2169,10 +2171,10 @@ function renderFigures(index) {
   const base = bases[index];
   const figures = (base ? base.figures : state.mode === "library" ? BOOKS[state.section]?.sceneFigures[state.scene] : null) ?? [];
   figuresPanelEl.classList.toggle("hidden", figures.length === 0 && !bases.some((other) => other.figures?.length));
-  const shown = `${state.mode}:${base ? base.pose : state.scene}`;
+  const shown = `${state.section}:${state.mode}:${base ? base.pose : state.scene}`;
   if (figuresShown === shown) return;
   figuresShown = shown;
-  const note = figures.length ? element("p", "book-figures__note", base ? FIGURE_NOTE : timeline.solo ? BOOKS[state.section].movementNote : EXERCISE_FIGURE_NOTE) : element("p", "panel__intro", "The book has no photograph of this posture.");
+  const note = figures.length ? element("p", "book-figures__note", base ? BASE_SECTIONS[state.section].figureNote ?? FIGURE_NOTE : timeline.solo ? BOOKS[state.section].movementNote : EXERCISE_FIGURE_NOTE) : element("p", "panel__intro", "The book has no photograph of this posture.");
   baseFiguresEl.replaceChildren(...figures.map(figureCard), note);
 }
 
@@ -2311,18 +2313,19 @@ function drawMotionFencers(canvas, view) {
 
 // What a motion shows, looked at as it is on the stage: a posture, by itself, or a scene of the practice library.
 // `part` is [first, last], the steps of a scene to show, if not all of it.
-function motionChoice({ pose, scene, name, part }) {
+// `book` is the book it is seen in.
+function motionChoice({ pose, scene, name, part }, book) {
   if (pose) {
     const title = POSE_NAMES[pose];
-    return { name: name ?? title, title, phrase: postureScene(pose, BOOK_CAMERA), side: POSTURE_SIDE, blade: BASE_BLADE, target: { pose } };
+    return { name: name ?? title, title, phrase: postureScene(pose, BOOK_CAMERA), side: POSTURE_SIDE, blade: BASE_BLADE, target: { book, pose } };
   }
   const { phrase, readable } = scenes.find(({ key }) => key === scene);
   const shown = part ? { ...phrase, steps: phrase.steps.slice(part[0], part[1] + 1) } : phrase;
   return { name, title: sceneName(phrase), phrase: shown, readable, side: SCENE_SIDE, target: { scene, part } };
 }
 
-function createBookMotion(targets) {
-  const motion = createMotion(targets.map(motionChoice), {
+function createBookMotion(targets, book) {
+  const motion = createMotion(targets.map((target) => motionChoice(target, book)), {
     settings: motionSettings,
     drawFencers: drawMotionFencers,
     withArms,
@@ -2354,7 +2357,7 @@ function bookPassages(part) {
     const side = element("div", "passage__side");
     if (passage.motions) {
       el.classList.add("passage--moves");
-      side.append(createBookMotion(passage.motions));
+      side.append(createBookMotion(passage.motions, state.section));
     }
     if (passage === pictured) {
       side.append(readFiguresEl);
@@ -2451,7 +2454,7 @@ function compareSide(section, { at, motions: targets = [], figures = [] }) {
   const head = element("h3", "compare-side__title", author);
   head.append(element("span", "compare-side__book", `${title}, ${year}`));
   side.append(head);
-  if (targets.length) side.append(createBookMotion(targets));
+  if (targets.length) side.append(createBookMotion(targets, section));
   if (figures.length) {
     const row = element("div", "book-figures compare-side__figures");
     row.append(...figures.map((n) => figureCard(pictures[n])));
@@ -2469,9 +2472,13 @@ function compareSide(section, { at, motions: targets = [], figures = [] }) {
 const ROW_KINDS = { same: "Same", changed: "Changed", gap: "In one book only" };
 const rowKind = ({ both, gap }) => (both !== undefined ? "same" : gap ? "gap" : "changed");
 
+// The two books a topic is of, the older first.
+const booksOf = ({ sides }) => BOOK_IDS.filter((id) => sides[id]);
+
 // The points of a topic, a row each. One that both books teach alike has one cell for the two. The roles are said, as on a
 // phone the rows are laid out as blocks and would lose them.
-function compareTable(rows) {
+function compareTable(topic) {
+  const books = booksOf(topic);
   const part = (tag, role, className, text) => {
     const el = element(tag, className, text);
     el.setAttribute("role", role);
@@ -2479,20 +2486,20 @@ function compareTable(rows) {
   };
   const table = part("table", "table", "compare-table");
   const top = part("tr", "row", "compare-table__head");
-  top.append(...["Point", ...BOOK_IDS.map((id) => `${BOOKS[id].author.split(" ")[0]}, ${BOOKS[id].year}`)].map((text) => part("th", "columnheader", "", text)));
+  top.append(...["Point", ...books.map((id) => `${BOOKS[id].author.split(" ")[0]}, ${BOOKS[id].year}`)].map((text) => part("th", "columnheader", "", text)));
   const thead = part("thead", "rowgroup", "");
   thead.append(top);
   const tbody = part("tbody", "rowgroup", "");
-  for (const row of rows) {
+  for (const row of topic.rows) {
     const alike = row.both !== undefined;
     const kind = rowKind(row);
     const tr = part("tr", "row", `compare-table__row is-${kind}`);
     const name = part("th", "rowheader", "compare-table__what");
     name.append(element("span", "", row.what), element("span", "compare-table__tag", ROW_KINDS[kind]));
-    const cells = alike ? [part("td", "cell", "", row.both)] : BOOK_IDS.map((id) => part("td", "cell", "", row[id]));
+    const cells = alike ? [part("td", "cell", "", row.both)] : books.map((id) => part("td", "cell", "", row[id]));
     if (alike) {
-      cells[0].colSpan = BOOK_IDS.length;
-      cells[0].setAttribute("aria-colspan", BOOK_IDS.length);
+      cells[0].colSpan = books.length;
+      cells[0].setAttribute("aria-colspan", books.length);
     }
     tr.append(name, ...cells);
     tbody.append(tr);
@@ -2516,8 +2523,8 @@ function renderComparison() {
   setText(compareSummaryEl, topic.summary);
   const counts = [[count("same"), "the same"], [count("changed"), "changed"], [count("gap"), "in one book only"]].filter(([n]) => n > 0);
   setText(compareCountEl, `${topic.rows.length} points: ${counts.map(([n, what]) => `${n} ${what}`).join(", ")}.`);
-  compareSidesEl.replaceChildren(...BOOK_IDS.map((id) => compareSide(id, topic.sides[id])));
-  compareRowsEl.replaceChildren(compareTable(topic.rows));
+  compareSidesEl.replaceChildren(...booksOf(topic).map((id) => compareSide(id, topic.sides[id])));
+  compareRowsEl.replaceChildren(compareTable(topic));
   // They are drawn at the size they have, now that they are on the page.
   for (const motion of motions) motion.draw();
   renderMotionVersions(compareVersionsNoteEl);

@@ -26,10 +26,18 @@ export const BASE_SECTIONS = {
     intro: "From the first four chapters of Arlow Gusztáv's A kardvívás (1902): the first position, the sabre in the high line, the two guards and the five invitations. Pick one here, or use the arrows under the stage.",
     note: "The book's movements are in this section's practice library, and everything the book says, as far as it is translated, is in its Chapters.",
   },
+  // The lessons name seven postures and describe none of them: the author's book of 1906 has, and they are that one's.
+  lessons: {
+    shares: ["basicStance", "atEase", "tierce", "seconde", "prime", "quinte", "quarte"],
+    groups: ["Leszák, 1906"],
+    intro: "The postures that the lessons of 1913 name. The lessons do not describe them, so they are shown as in the author's Kardvívás (1906), and what is said of each is from that book. Pick one here, or use the arrows under the stage.",
+    note: "What a class does on command and the feints in pairs are in this section's practice library, and the 77 lessons with all their exercises are in its Chapters.",
+    figureNote: "As printed in the author's Kardvívás (1906); the lessons have no pictures. The fencer in it is right-handed, and so is the one on the stage.",
+  },
 };
 
-// Every group, in the order of the postures.
-export const BASE_GROUPS = Object.values(BASE_SECTIONS).flatMap(({ groups }) => groups);
+// Every group, in the order of the postures. A section that `shares` some of another's has no group of its own.
+export const BASE_GROUPS = Object.values(BASE_SECTIONS).flatMap(({ groups, shares }) => (shares ? [] : groups));
 
 // Where the one fencer stands for every posture (cm), the same for all, so
 // moving from one to the next changes the fencer and not the view.
@@ -503,10 +511,10 @@ export const BASES = [
   },
 ];
 
-/** The base postures of a section of the page, in the order they are shown. */
+/** The base postures of a section of the page, in the order they are shown: its own groups', or those it `shares` of another's. */
 export function basesOf(section) {
-  const { groups } = BASE_SECTIONS[section];
-  return BASES.filter(({ group }) => groups.includes(group));
+  const { groups, shares } = BASE_SECTIONS[section];
+  return BASES.filter(({ group, pose }) => groups.includes(group) && (!shares || shares.includes(pose)));
 }
 
 /**

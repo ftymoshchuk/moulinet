@@ -1,8 +1,10 @@
 // The books of the Book knowledge tab: which there are, in the order they came out, and what the page has of each. A book is a
 // section of the page (SECTIONS in library.js), and is found by the section's id: its chapters and figures are here, its
-// postures in bases.js and its movements in library.js. What two books teach of the same thing is set side by side in compare.js.
+// postures in bases.js and its movements in library.js. What two of the books teach of the same thing is set side by side in
+// compare.js.
 import * as arlow from "./arlow.js";
 import * as leszak from "./book.js";
+import * as lessons from "./lessons.js";
 
 export const BOOKS = {
   arlow: {
@@ -25,6 +27,17 @@ export const BOOKS = {
     sceneFigures: leszak.SCENE_FIGURES,
     intro: "Leszák Károly's Kardvívás (1906), section by section, in this page's own words, with its movements playing beside them. The first three of its thirteen chapters are here.",
     movementNote: "As printed in the book. Each photograph is the first movement of its swing, the swing-back, which the stage holds for a moment.",
+  },
+  lessons: {
+    author: "Leszák Károly",
+    title: "Útmutatás a kardvívás csoporttanításához",
+    year: 1913,
+    chapters: lessons.CHAPTERS,
+    figures: lessons.FIGURES,
+    sceneFigures: lessons.SCENE_FIGURES,
+    intro: "Leszák Károly's Útmutatás a kardvívás csoporttanításához (1913), a guide to teaching sabre to a class in 77 lessons, in this page's own words. The whole book is here, with every exercise. It has no pictures and describes hardly any movement, so some of what plays beside it is made from the author's book of 1906.",
+    // It has no pictures.
+    movementNote: "",
   },
 };
 

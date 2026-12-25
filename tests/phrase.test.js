@@ -3,6 +3,7 @@ import { test } from "node:test";
 
 import { AIR_CUTS } from "../site/js/aircuts.js";
 import { ARLOW_MOVEMENTS } from "../site/js/arlow-movements.js";
+import { LESSON_SCENES } from "../site/js/lesson-scenes.js";
 import { HAND_POSITIONS, JOINTS, POSES, PRESETS } from "../site/js/library.js";
 import { MOVEMENTS } from "../site/js/movements.js";
 import {
@@ -167,11 +168,24 @@ test("the built-in phrases have the lengths the page reports", () => {
     [15, 8000],
     [15, 9220],
     [11, 13200],
+    [15, 10300],
+    [41, 13260],
+    [16, 7000],
+    [46, 16750],
+    [15, 7200],
+    [24, 10430],
+    [15, 7100],
+    [27, 14100],
+    [27, 14110],
+    [20, 9830],
+    [20, 9820],
+    [33, 16030],
+    [33, 16020],
   ]);
 });
 
 test("each built-in scene says where it is from: live learning and which class, in the order of the classes, and then the books and which pages, each in its own order", () => {
-  const SOURCES = { live: "Live learning", leszak: "Book", arlow: "Book" };
+  const SOURCES = { live: "Live learning", leszak: "Book", arlow: "Book", lessons: "Book" };
   for (const { id, section, phrase } of PRESETS) assert.equal(phrase.source, SOURCES[section], id);
   assert.deepEqual(PRESETS.map(({ phrase }) => phrase.event), [
     ...Array(3).fill("Warsaw advanced sabre, 15 Nov 2026"),
@@ -193,6 +207,10 @@ test("each built-in scene says where it is from: live learning and which class, 
       ...["§4 A, pp. 21–22", "§4 B, p. 22", "§4 C, p. 23", "§4 D, p. 23", "§4 E, pp. 23–24", "§4 F, p. 24", "§4 G, p. 24"],
       "§5, pp. 26–28",
     ].map((where) => `Arlow Gusztáv, A kardvívás (1902), ${where}`),
+    ...[
+      ...["Lesson 4, p. 9", "Lessons 8 and 9, p. 10", "Lesson 14, p. 12", "Lessons 15 to 17, pp. 13–14", "Lesson 19, p. 15", "Lesson 21, p. 16", "Lesson 22, p. 16"],
+      ...["Lesson 30, p. 20", "Lesson 31, p. 21", "Lesson 32, p. 21", "Lesson 33, p. 22", "Lesson 63, p. 41", "Lesson 64, p. 41"],
+    ].map((where) => `Leszák Károly, Útmutatás a kardvívás csoporttanításához (1913), ${where}`),
   ]);
 });
 
@@ -207,9 +225,9 @@ test("every built-in scene can be opened and saved in the Creator: its texts fit
   }
 });
 
-test("the built-in phrases, and the retired ones kept as test data, use only library poses, and only the moulinets and the books' movements, air cuts and salutes are solo", () => {
+test("the built-in phrases, and the retired ones kept as test data, use only library poses, and only the moulinets and the books' movements, air cuts, salutes and commands are solo", () => {
   const moulinets = ["Moulinet to the head", "Internal moulinet, the hand pushed forward to finish the cut on the head"];
-  const movements = [...MOVEMENTS, ...AIR_CUTS, ...SALUTES, ...ARLOW_MOVEMENTS].map(({ phrase }) => phrase.name);
+  const movements = [...MOVEMENTS, ...AIR_CUTS, ...SALUTES, ...ARLOW_MOVEMENTS, ...LESSON_SCENES.filter(({ group }) => group === "On command")].map(({ phrase }) => phrase.name);
   for (const { phrase } of LIBRARY) {
     const timeline = buildTimeline(phrase);
     assert.deepEqual(timeline.unknown, [], phrase.name);

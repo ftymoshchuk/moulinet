@@ -800,10 +800,12 @@ test("the hand position turns the hand about the blade: the edge down in the thi
 
 test("no scene passes a blade through its own fencer's head", () => {
   // Side on, the closest the blade comes to the middle of the head. The books' swings, the circles and its air cuts go round
-  // the head and the body and not only past them, and so do the salute and the cuts with a swing from the bind, so side on they
-  // cross it: movements.test.js, aircuts.test.js, salute.test.js, bindcuts.test.js and arlow.test.js hold those to the body itself.
+  // the head and the body and not only past them, and so do the salute, the cuts with a swing from the bind and those of the
+  // lessons on command, so side on they cross it: movements.test.js, aircuts.test.js, salute.test.js, bindcuts.test.js,
+  // arlow.test.js and lessons.test.js hold those to the body itself.
   const ARLOW_ROUND = ["head-inside", "head-outside", "outer-face", "inner-face", "chest-and-belly"];
-  const ROUND = ["book-inner-swings", "book-outer-swings", "book-short-swings", "book-counter-parry-swings", ...ARLOW_ROUND.map((name) => `arlow-swing-${name}`), ...[...AIR_CUTS, ...SALUTES, ...BOUND_EXERCISES.filter(({ id }) => /-(swung|angle)-cuts-/.test(id))].map(({ id }) => id)];
+  const LESSONS_ROUND = ["first-commands", "step-and-cut", "beats-in-the-air", "cut-and-two-parries", "parry-and-cut-swings"];
+  const ROUND = [...LESSONS_ROUND.map((name) => `lesson-${name}`), "book-inner-swings", "book-outer-swings", "book-short-swings", "book-counter-parry-swings", ...ARLOW_ROUND.map((name) => `arlow-swing-${name}`), ...[...AIR_CUTS, ...SALUTES, ...BOUND_EXERCISES.filter(({ id }) => /-(swung|angle)-cuts-/.test(id))].map(({ id }) => id)];
   const round = new Set(PRESETS.filter(({ id }) => ROUND.includes(id)).map(({ phrase }) => phrase));
   assert.equal(round.size, ROUND.length);
   const clear = (pose) => {

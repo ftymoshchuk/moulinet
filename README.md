@@ -107,23 +107,27 @@ the book's fencer does in its photographs: the sabre is in his right hand and th
 sword arm on the far side of his chest, which is turned toward you, with the rear
 hand on the hip nearer to you. Pick a posture from the list, or use the arrows under the stage. The
 postures are the poses of the library, thirty-five of them, shared between live
-knowledge and the two books and numbered from 1 within each. **Live knowledge** has the first
+knowledge and the books of 1902 and 1906 and numbered from 1 within each. **Live knowledge** has the first
 fourteen, in the order they are learned: the guard; the two halves of an advance;
 the arm extended and the blade up; the lunge in flight, to the head and to the
 chest; parry 3, and parry 3 with the weight drawn back; face protection; parry
 5, and parry 5 with the weight drawn back; and the riposte.
 
-**Book knowledge: which book.** Two old Hungarian sabre books are here so far, and at the
-top of the tab you pick the one to study: Lovag Arlow Gusztáv's *A kardvívás* (1902) or
-Leszák Károly's *Kardvívás* (1906), four years apart. Each is a section of its own, with a
-practice library, base postures and chapters, and keeps its place while the other is open.
-The third button, **Compare the books**, sets the two side by side.
+**Book knowledge: which book.** Three old Hungarian sabre books are here so far, and at the
+top of the tab you pick the one to study: Lovag Arlow Gusztáv's *A kardvívás* (1902),
+Leszák Károly's *Kardvívás* (1906), or the same author's *Útmutatás a kardvívás
+csoporttanításához* (1913), a guide to teaching sabre to a class in 77 lessons. Each is a
+section of its own, with a practice library, base postures and chapters, and keeps its place
+while another is open. The last button, **Compare the books**, sets two of them side by side.
 
-**Book knowledge: comparing the books.** One topic at a time, twenty-one of them: the grip and
+**Book knowledge: comparing the books.** One topic at a time, twenty-seven of them. Twenty-one
+are about the books of 1902 and 1906: the grip and
 the hand positions; the first stance, the fencing stance, the line and the distance, and
 the salute; tierce, seconde, prime, quarte and quinte, and the invitations; how to swing, and
-the swings to each part of the body; the steps, the lunge and the rushes. Each says in a few
-words what changed between the books, then shows what each of them has: the posture or the
+the swings to each part of the body; the steps, the lunge and the rushes. Six are about
+Leszák's two books, 1906 and 1913: what the actions are called, the first lessons, the master,
+the pupil and the class, the distance, the thrust, and the cuts at an invitation. Each says in a few
+words what changed between the two, then shows what each of them has: the posture or the
 movement, playing as it does in the chapters, its photographs, and buttons to where it is
 read in the book. Under them the topic is gone through point by point, each marked **Same**,
 **Changed** or, where one of the books says nothing of it, **In one book only**. It is about
@@ -237,6 +241,21 @@ a stop where the photograph was taken (§4); and the five invitations, each from
 (§5). Where the book's words and its photograph differ, the scene's note says which was followed.
 The double step back, the jump back and the jump aside are to read but not to see yet.
 
+**Book knowledge: Leszák, 1913.** The whole of the guide to teaching a class, translated in
+[`sources/utmutatas-1913`](sources/utmutatas-1913/): why teach in a group, the master–pupil
+method and the way to free fencing, what the actions are called now, and the 77 lessons, from
+the grip to a competition, with every exercise in tables under its lesson's number and its own.
+The chapters are told in thirty-two parts. The book has no pictures and describes no posture
+and hardly a movement, as the author's book of 1906 has done that; so the seven postures it
+names are shown as in that book, with its photographs, and many of the movements beside the
+words are that book's too, and the page says so. Thirteen scenes are made from the lessons.
+Seven are what a class does on command, one fencer alone: the first commands with the sabre, a
+step forward and a cut, parry swings with a step, beats in the air, feints, a cut and two parry
+swings after it, and a parry swing and a cut swing together. Six are the feints in pairs, four
+simple ones (Lessons 30 to 33) and two double ones (63 and 64), each round the parry it draws and
+into the openings the lesson names; two of those ends are to read only, and the notes say which.
+The exercises in which the blades meet, such as cut, parry and cut, are to read but not to see yet.
+
 **Check yourself.** Each posture's points are a checklist to go through in front
 of a mirror: tick a point when it is right, and the count says how many are. Open
 a point to read it; one is open at a time, the first to begin with. The figure on
@@ -333,7 +352,7 @@ camera turns it from there.
 
 The library and the Creator, which play scenes, add:
 - **Playback** at ¼, ½ or full speed, a step at a time, or scrubbed along the
-  timeline, looped or once through. The pair exercises of the 1906 book go through
+  timeline, looped or once through. The pair exercises of the books go through
   short steps at a cut's own speed, so at ½ and ¼ speed they are slowed further, each
   movement evenly from start to end, until every step is on show long enough for its
   title to be read; at full speed they keep their own time.
@@ -428,7 +447,7 @@ The fencers are not pictures. Each is worked out from a pose, a few numbers for
 the joints, and drawn in the browser: two people modelled in three dimensions,
 the young man and the older one, drawn in ink. The look follows the line
 illustrations of old sabre training books, as a model to draw from; none of them
-is scanned or traced into the figures. The two old books used here are sources for
+is scanned or traced into the figures. The old books used here are sources for
 postures and movements, not pictures to draw from: their translations are kept under
 `sources/`, and their photographs are shown beside what is made from them in Book
 knowledge, as printed.
@@ -552,7 +571,7 @@ of the hair are painted on the head, being too small for a pen that follows the
 surface. The young man's hair is dark, the older man's grey, in strokes of the
 pen; everything else keeps its flat colour. The scenes and postures of **Live
 knowledge** and the Creator are in white; in **Book knowledge** the fencers are
-dressed as in the book's photographs, with their moustaches, the first in dark
+dressed as in the books' photographs, with their moustaches, the first in dark
 cloth and the second, the master, in light. With **Ink texture** on, the pen
 wavers a little along its lines. The drawing is made finer than the screen, so
 the lines are smooth, on a canvas laid over the stage, whose floor, motion
@@ -727,7 +746,11 @@ the tables, the commands and the pictures held to the translation, and every pos
 and exercise made from it beside some passage), the 1902 book in the same way (its chapters, its
 commands and its pictures held to the translation, the postures and the invitations to where the book
 has the hand, the point and the edge, the feet to the lengths it gives, and each count of its swing
-exercises to where it ends), the comparison of the two (that every part, posture, scene and picture it
+exercises to where it ends), the lessons of 1913 in the same way (every lesson and every page told, every
+exercise as the translation has it, the minutes and the commands, and its scenes: the swing before the
+step, the sabre in tierce until the left foot is down, each feint drawing the parry and ending where its
+lesson says, with every cut edge first and the blades clear of each other), the comparison of the books
+(that every part, posture, scene and picture it
 names is there, and that it leaves out no posture and no movement of the 1902 one), the movements made
 from the 1906 book (where each swing passes and how it ends, the twenty parry swings, which way
 each counter-parry's circle starts, which foot goes first and how the lunge stands, all held to the
@@ -758,14 +781,14 @@ disengage going round the basket, every thrust in on the side the book gives and
 first on the part it is named for, with no blade going into a body or a basket or through the
 other blade at any moment), and the published files (only relative links to
 files that exist, no outside requests, every element the scripts need, and the
-licences of what is bundled). Sixty-nine more run in a real browser: headless
+licences of what is bundled). Seventy-one more run in a real browser: headless
 Chrome or Chromium loads the page, then a driver page works every control of
 every tab and mode, with hostile input among it, and checks the result, down to
 the page opening paused, the stage turned in its mirror, the camera on the side
 of the piste it should be and turning all the way round, the stage staying where it is
 through every step of every scene, wide and narrow, and turned by dragging it, the
-motions in the chapters played, turned and opened on the stage, one book picked and then the
-other, and the two compared, topic by topic, the menu beside them folded away and the
+motions in the chapters played, turned and opened on the stage, one book picked and then
+another, and the books compared, topic by topic, the menu beside them folded away and the
 motions made large, two browser tabs saving
 the same scene, a posture's numbers changed, kept, copied and put back, the
 parts of a fencer taken hold of and dragged with the pointer, on the stage and on
@@ -815,10 +838,12 @@ Project layout:
 - `site/js/binds.js`: its binds, and the thrusts and cuts made from them, as scenes for the library
 - `site/js/bases.js`: the base postures, in words, which section each belongs to, and where on the figure each point's note goes
 - `site/js/arlow-movements.js`: the movements of the 1902 book, its salutes, its swing exercises and its invitations, as scenes for the library
+- `site/js/lesson-scenes.js`: what the lessons of 1913 do on command, and their feints in pairs, as scenes for the library
 - `site/js/books.js`: which books there are, and what the page has of each
 - `site/js/book.js`: the 1906 book: its pictures, and its chapters in this page's words
 - `site/js/arlow.js`: the 1902 book, the same
-- `site/js/compare.js`: the two books side by side, topic by topic: what changed
+- `site/js/lessons.js`: the lessons of 1913, the same; `site/js/lesson-exercises.js`: every exercise of the 77 lessons, for its tables
+- `site/js/compare.js`: the books side by side, two at a time, topic by topic: what changed
 - `site/js/motion.js`: the motions in the chapters and the comparison, each a small stage beside the words
 - `site/js/reading.js`: whether the menu beside the chapters is folded away and the motions are large, kept on this device
 - `site/js/turn.js`: turning a view by dragging across it, the stage and the motions alike
@@ -839,7 +864,8 @@ Project layout:
 - `scripts/serve.js`: the local server; `scripts/bake-fencers.js`: the bodies from MakeHuman's files; `scripts/protect-repo.sh`: repository settings
 - `sources/kardvivas-1906/`: the translation of the first three chapters of a Hungarian sabre book of 1906, with its glossary and figures; twelve of the base postures, the movements for one fencer and the air cuts are taken from the first two, and the salute and the pair exercises from the third (not part of the published site, except for its twenty-three figures, copied into `site/img/kardvivas-1906/`; the chapters on the page are told from it in other words)
 - `sources/arlow-1902/`: the translation of the beginning of an older one, of 1902, with its glossary and figures; nine base postures and fourteen movements for one fencer are taken from it (not part of the published site, except for its twenty figures, copied into `site/img/arlow-1902/`)
-- `sources/pdf/`: the scans of the two books
+- `sources/utmutatas-1913/`: the translation of the whole of a third, the 1913 guide to teaching a class by the author of the first, with its glossary; thirteen scenes are made from it (not part of the published site)
+- `sources/pdf/`: the scans of the three books
 - `tests/`
 
 ## Publishing

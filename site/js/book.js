@@ -885,14 +885,19 @@ export const CHAPTERS = [
 /** Every section of the book the page has, in the book's order. */
 export const BOOK_SECTIONS = CHAPTERS.flatMap(({ sections }) => sections);
 
-/** A section's number as the book has it, such as "§9" or "§§1–2", or "" for one the book does not number. */
-export function sectionNumber({ sections }) {
+/**
+ * A section's number as the book has it, such as "§9" or "§§1–2", or "" for one the book does not number. In a book that has
+ * lessons for sections, its `unit`, the number is bare, "9" or "1–2", which is what a list has room for.
+ */
+export function sectionNumber({ sections, unit }) {
   if (sections.length === 0) return "";
-  return sections.length === 1 ? `§${sections[0]}` : `§§${sections[0]}–${sections.at(-1)}`;
+  const numbers = sections.length === 1 ? `${sections[0]}` : `${sections[0]}–${sections.at(-1)}`;
+  return unit ? numbers : `${sections.length === 1 ? "§" : "§§"}${numbers}`;
 }
 
-/** Where in the book a section is, such as "§4, book pp. 1–2". */
+/** Where in the book a section is, such as "§4, book pp. 1–2" or "Lessons 2–3, book p. 8". */
 export function sectionPlace(section) {
-  const number = sectionNumber(section);
+  const { sections, unit } = section;
+  const number = unit && sections.length ? `${unit}${sections.length > 1 ? "s" : ""} ${sectionNumber(section)}` : sectionNumber(section);
   return `${number ? `${number}, book` : "Book"} ${section.pages.includes("–") ? "pp." : "p."} ${section.pages}`;
 }
