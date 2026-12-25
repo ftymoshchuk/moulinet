@@ -56,6 +56,11 @@ function findBrowser() {
 // page costs the same real time however much there is, but one that does its work in the real time of a slow machine can
 // spend a small budget on waiting before the work is done, and then the driver is cut off partway.
 const VIRTUAL_TIME = 120_000;
+// The clock stands still while a request is open. The driver opens this one while the browser reads a file, which the clock would
+// not wait for, and closes it when it has what it waited for. One that is never closed is answered in the end (ms of real time),
+// so that the driver is cut off and says so.
+const HELD = "/held";
+const HELD_AT_MOST = 30_000;
 
 const browser = findBrowser();
 const skip = !browser && process.env.REQUIRE_BROWSER !== "1" && "no Chrome or Chromium found; set CHROME_BIN to run it";
@@ -68,7 +73,9 @@ async function openInBrowser(path, flags = []) {
   assert.ok(browser, "REQUIRE_BROWSER=1, but no Chrome or Chromium was found; set CHROME_BIN");
   const site = siteHandler();
   const server = createServer((request, response) => {
-    if (new URL(request.url, "http://localhost").pathname !== "/drive.html") return site(request, response);
+    const { pathname } = new URL(request.url, "http://localhost");
+    if (pathname === HELD) return void setTimeout(() => response.writeHead(204).end(), HELD_AT_MOST).unref();
+    if (pathname !== "/drive.html") return site(request, response);
     response.writeHead(200, { "Content-Type": "text/html; charset=utf-8" });
     response.end(DRIVER);
   });
