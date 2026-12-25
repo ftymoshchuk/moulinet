@@ -56,6 +56,20 @@
         document.getElementById("results").textContent = JSON.stringify(results);
       });
 
+      // Waits for `work` that the browser does somewhere other than in the page, such as reading a file. The virtual clock does
+      // not wait for that: with nothing else going on it jumps to the end of its budget, and the driver is cut off. It stands
+      // still while a request is open, so one is kept open until the work is done (HELD in browser.test.js). No timer of the
+      // page's goes off in the meantime, so `work` must not need one.
+      async function held(work) {
+        const request = new AbortController();
+        fetch("/held", { signal: request.signal }).catch(() => {});
+        try {
+          return await work;
+        } finally {
+          request.abort();
+        }
+      }
+
       // Whether each of the images, in the lists they are in, loads at the size the page says it has.
       function allLoaded(asked) {
         const loaded = (image) =>
@@ -1543,7 +1557,6 @@
         const button = (name) => $$("button").find((b) => b.textContent.trim() === name || b.getAttribute("aria-label") === name);
         const text = (selector) => $(selector).textContent;
         const visible = (el) => el.getClientRects().length > 0;
-        const sleep = (ms) => new Promise((resolve) => win.setTimeout(resolve, ms));
         seen.backup = {};
         const out = seen.backup;
 
@@ -1590,12 +1603,15 @@
           const transfer = new win.DataTransfer();
           transfer.items.add(new win.File([contents], name, { type: "application/json" }));
           fileBox.files = transfer.files;
-          const [file] = transfer.files;
+          const said = new Promise((resolve) => {
+            new win.MutationObserver((_, watch) => {
+              if (!text("#backup-status")) return;
+              watch.disconnect();
+              resolve();
+            }).observe($("#backup-status"), { childList: true, characterData: true, subtree: true });
+          });
           fileBox.dispatchEvent(new win.Event("change", { bubbles: true }));
-          // The browser's virtual clock does not wait for a file to be read, so on a busy machine the wait below could run out
-          // first. The page asked for the file before this does, so once this has it, the page has too.
-          await file.text();
-          for (let i = 0; i < 200 && !text("#backup-status"); i++) await sleep(5);
+          await held(said);
           return { ...status(), emptied: fileBox.value === "" };
         };
         const savedNames = () => $$("#scenes-saved .scene-button__title").map((el) => el.textContent);
@@ -1615,14 +1631,14 @@
         button("Back up to a file").click();
         const [file] = offered;
         const blob = blobs.get(file?.href);
-        const contents = blob ? await blob.text() : "";
+        const contents = blob ? await held(blob.text()) : "";
         out.backedUp = { ...status(), offered: offered.length, name: file?.name, type: blob?.type, keepAsked, file: contents ? JSON.parse(contents) : null };
         // Backed up again, the browser is not asked again.
         button("Back up to a file").click();
         out.again = { offered: offered.length, keepAsked };
         // The link's address is taken back in time: the page waits a minute, which is why this driver has a page of its own.
         out.revoked = await new Promise((resolve) => {
-          win.setTimeout(() => fetch(file.href).then(() => resolve(false), () => resolve(true)), 61_000);
+          win.setTimeout(() => held(fetch(file.href)).then(() => resolve(false), () => resolve(true)), 61_000);
         });
 
         // The browser clears what the page kept; the file brings it back.

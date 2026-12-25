@@ -254,7 +254,8 @@ step forward and a cut, parry swings with a step, beats in the air, feints, a cu
 swings after it, and a parry swing and a cut swing together. Six are the feints in pairs, four
 simple ones (Lessons 30 to 33) and two double ones (63 and 64), each round the parry it draws and
 into the openings the lesson names; two of those ends are to read only, and the notes say which.
-The exercises in which the blades meet, such as cut, parry and cut, are to read but not to see yet.
+The other exercises are to read but not to see yet: cut, parry and cut (17 to 20), and from Lesson 28
+on everything but those feints, such as the beats, the tempo attacks and the stop thrust.
 
 **Check yourself.** Each posture's points are a checklist to go through in front
 of a mirror: tick a point when it is right, and the count says how many are. Open
