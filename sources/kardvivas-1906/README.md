@@ -1,6 +1,6 @@
 # Leszák Károly, *Kardvívás* ("Sabre Fencing"), 2nd edition, 1906 — English source
 
-An English translation of the first three chapters of a Hungarian sabre-fencing textbook, kept here as source material: the translation, a glossary and the figures. The postures, the movements and the exercises of the app that are made from it are listed below. The app sets it beside an older book, Lovag Arlow Gusztáv's *A kardvívás* of 1902 ([`../arlow-1902`](../arlow-1902/README.md)), to show what changed.
+An English translation of the first three chapters of a Hungarian sabre-fencing textbook, kept here as source material: the translation, a glossary and the figures. The postures, the movements and the exercises of the app that are made from it are listed below. The app sets it beside an older book, Lovag Arlow Gusztáv's *A kardvívás* of 1902 ([`../arlow-1902`](../arlow-1902/README.md)), and beside the author's own guide to teaching a class of 1913 ([`../utmutatas-1913`](../utmutatas-1913/README.md)), to show what changed.
 
 ## The book
 

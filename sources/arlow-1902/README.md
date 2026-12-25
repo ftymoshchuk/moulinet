@@ -1,6 +1,6 @@
 # Lovag Arlow Gusztáv, *A kardvívás* ("Sabre Fencing"), 1902 — English source
 
-An English translation of the beginning of a Hungarian sabre-fencing textbook, up to book p. 30 of about 230, kept here as source material. It is the second book of the app's Book knowledge tab, and the older of the two: the app sets it beside Leszák Károly's *Kardvívás* of 1906 ([`../kardvivas-1906`](../kardvivas-1906/README.md)), to show what changed from the one to the other.
+An English translation of the beginning of a Hungarian sabre-fencing textbook, up to book p. 30 of about 230, kept here as source material. It is the oldest of the three books of the app's Book knowledge tab: the app sets it beside Leszák Károly's *Kardvívás* of 1906 ([`../kardvivas-1906`](../kardvivas-1906/README.md)), to show what changed from the one to the other.
 
 ## The book
 

@@ -1,21 +1,26 @@
-// What changed from one book of the Book knowledge tab to the other, one stance, position, swing or foot movement at a time.
+// What changed from one book of the Book knowledge tab to another, one thing at a time: from Arlow's book to Leszák's a stance, a
+// position, a swing or a foot movement, and from Leszák's book of 1906 to the lessons of 1913 what a class is taught, and how.
 //
-// A topic says in a few words what changed, then has what each book teaches side by side, `sides`, by the book's section
-// (BOOKS in books.js), and then the points, `rows`. A side has
+// A topic says in a few words what changed, then has what each of its books teaches side by side, `sides`, by the book's
+// section (BOOKS in books.js), and then the points, `rows`. A side has
 //   at       the parts of the book it is from, by their ids in its chapters, the one to read first
 //   motions  what is seen in motion, as in the chapters (book.js): a posture by its `pose`, or a scene of the practice library
 //            by its id, with a `name` to pick it by. `part` is [first, last], the steps of the scene to show, where the scene
 //            shows more than the topic is about
 //   figures  the book's figures, by their numbers
-// A row is one point: { what, both } where the books teach the same, { what, arlow, leszak } where they do not, and that with
-// `gap` where one of them says nothing of it, which is no change. The words are this page's own, from the translations in
-// sources/, so what a book is said not to say is what it does not say in the chapters that are translated.
+// A row is one point: { what, both } where the books teach the same, { what, arlow, leszak } or whatever two books the topic is
+// of where they do not, and that with `gap` where one of them says nothing of it, which is no change. The words are this
+// page's own, from the translations in sources/, so what a book is said not to say is what it does not say in the chapters
+// that are translated.
 
 const posture = (pose, name) => ({ pose, ...(name && { name }) });
 const scene = (id, name, part) => ({ scene: id, name, ...(part && { part }) });
 const same = (what, both) => ({ what, both });
 const changed = (what, arlow, leszak) => ({ what, arlow, leszak });
 const inOne = (what, arlow, leszak) => ({ what, arlow, leszak, gap: true });
+// The same two for the topics of Leszák's book of 1906 and the lessons of 1913.
+const later = (what, leszak, lessons) => ({ what, leszak, lessons });
+const laterInOne = (what, leszak, lessons) => ({ what, leszak, lessons, gap: true });
 
 export const COMPARISONS = [
   {
@@ -398,6 +403,115 @@ export const COMPARISONS = [
           changed("The jump forward", "Both feet at once, the body unchanged.", "The right foot lifts, and the left pushes off."),
           changed("The jump back", "Mainly from the left leg. In the air the right foot is thrown back behind the left. Without a reason it is a great fault.", "With both feet at once, the right lower leg swinging in. The quickest way out of any attack."),
           inOne("What the other has not", "The double step back, and the jump aside (inquartata).", "Bending the knees deeply, as an exercise."),
+        ],
+      },
+    ],
+  },
+  {
+    title: "Teaching, 1906 and 1913",
+    topics: [
+      {
+        id: "names",
+        title: "What the actions are called",
+        summary: "Leszák's lessons of 1913 keep nearly all the names of the book of 1906 and replace a few with words that were in general use. One of them moves from one action to another: the evading thrust of 1913 is not the evading thrust of 1906.",
+        sides: {
+          leszak: { at: ["parry-swings", "disengage-thrust", "thrusts"], motions: [scene("book-counter-parry-swings", "Counter-parry"), scene("book-half-counter-parry-swings", "Half-counter"), scene("book-disengage-thrust-tierce", "Disengage thrust")] },
+          lessons: { at: ["words"] },
+        },
+        rows: [
+          later("Round, and back into the same position", "Counter-parry (ellen-).", "Circular parry (kör-)."),
+          later("Half of that way, and into another", "Half-counter-parry (félellen-).", "Half-circular parry (félkör-)."),
+          later("Out of the opponent's bind, to the other side of the arm", "Disengage thrust (váltószúrás), also cavazione.", "Evading thrust (kitérő szúrás)."),
+          later("Away from a blade that is only coming", "Evading thrust (kitérő szúrás), also cavazione in's tempó.", "Evading thrust into the tempo (kitérő szúrás a tempóba)."),
+          later("The parry itself", "Hárítás.", "Védés. In English both are “parry”."),
+          same("The positions, the invitations and the binds", "Tierce, seconde, prime, quarte and quinte."),
+        ],
+      },
+      {
+        id: "first-lessons",
+        title: "The first lessons",
+        summary: "Both put the sabre in the beginner's hand at once. The lessons then go more slowly: the short swings before the circular ones, the feet at first without the sabre, and one position in a lesson.",
+        sides: {
+          leszak: { at: ["foreword", "circular-swings", "positions"], motions: [posture("basicStance"), posture("tierce")] },
+          lessons: { at: ["lesson-1", "lessons-2-3", "lessons-4-7", "lessons-8-9"], motions: [scene("lesson-first-commands", "The first commands")] },
+        },
+        rows: [
+          same("The sabre", "In the first lesson, beginning with the grip."),
+          laterInOne("Before the sabre", "Not said.", "A few words on how to behave in the hall. Nobody fences without a mask and a jacket."),
+          later("The first swings", "One or two. The chapters have the circular swings first, and then the short ones.", "The three short ones: to the face, the side and the head. The circular ones come in Lessons 2 and 3."),
+          later("Tierce and the fencing stance", "Both in the first lesson: tierce, and from it the fencing stance.", "The fencing stance in the first lesson, without a sabre. Tierce in Lesson 3, and the two together from Lesson 4 on."),
+          later("The sabre and the feet", "They take turns all the time.", "In Lesson 1 the sabre is laid on the ground for the foot exercises, as the arm tires. From Lesson 4 on it is always in the hand."),
+          later("The order of the positions", "Tierce, seconde, prime, quinte, quarte. First in the basic stance, and straight afterwards in the fencing stance.", "Tierce, seconde, quinte, quarte, prime. One in a lesson, in the basic stance."),
+          laterInOne("The other positions", "Low tierce, two low quartes, sixte and septime, as auxiliary parries.", "Not said: the lessons use the first five only."),
+        ],
+      },
+      {
+        id: "class",
+        title: "Master, pupil and class",
+        summary: "The book of 1906 argues for the master–pupil method. The lessons take it as settled, and add what a master with a full hall needs: how the class stands, how the hour is divided, and a plan.",
+        sides: {
+          leszak: { at: ["master-and-pupil", "foreword"] },
+          lessons: { at: ["class", "towards-free-fencing", "foreword"] },
+        },
+        rows: [
+          same("The pairs", "One of the two acts as the master, stands comfortably and corrects the other. So this one learns to teach as well, and the pupils can practise without a master."),
+          later("What speaks for it", "Nobody can stand for an hour with bent knees, and a fencer in the stance who corrects another spoils it.", "In a group each pupil works for almost the whole hour. Taught alone, a beginner would hardly stand ten minutes."),
+          laterInOne("How the class stands", "Not said.", "In two open rows that face each other, or in rows of four or perhaps six."),
+          laterInOne("How the hour is divided", "Not said.", "On command through the whole hour as far as Lesson 10, then for 30 minutes, and less and less down to 10. The rest is school fencing, and free fencing in the end."),
+          later("The plan", "The master makes it, by the hours there are in the week. The order of the book need not be kept to the letter.", "Ready made: 77 lessons for a season of seven months, or two of them in an hour."),
+          later("The way to free fencing", "Little by little. The chapters on it are not translated yet.", "First an attacker and a defender beside the wall, with simple attacks (from Lesson 42), and then free fencing at the end of the hour (from Lesson 50)."),
+        ],
+      },
+      {
+        id: "distances",
+        title: "The fencing distance",
+        summary: "The book of 1906 says what each distance is. The lessons have the master show three of them, and say with single exercises at which they are done.",
+        sides: {
+          leszak: { at: ["distance"] },
+          lessons: { at: ["lesson-10", "lessons-14-16", "lessons-23-27", "lessons-42-46"] },
+        },
+        rows: [
+          later("Which there are", "Short, middle and long, and besides these closed distance and outside fencing distance.", "Short, middle and long."),
+          laterInOne("What they are", "Without a lunge; from the lunge; with a step forward and a lunge.", "Not said. They are shown to the pupils before school fencing begins."),
+          same("The first parries and ripostes", "At the short distance."),
+          laterInOne("The bind", "Not said.", "Always from the long distance: touch, step forward and bind, and attack with a lunge."),
+          same("Free fencing", "It starts from the long distance."),
+        ],
+      },
+      {
+        id: "thrust",
+        title: "The thrust",
+        summary: "The lessons take over both tables of the thrust: where it goes at each invitation, and where out of each bind. Only the thrust out of the quinte bind is missing, and the thrust with a step forward has its moment.",
+        sides: {
+          leszak: { at: ["thrusts", "disengage-thrust"], motions: [scene("book-simple-thrust-tierce", "At an invitation"), scene("book-disengage-thrust-tierce", "Out of a bind"), scene("book-disengage-thrust-forward", "With a step")] },
+          lessons: { at: ["lesson-10", "lessons-21-22", "lessons-14-16"] },
+        },
+        rows: [
+          same("Why so much of it", "Nothing else gets fencers used to a long lunge, and it is the first school in guiding the sabre."),
+          laterInOne("How it is made", "In three movements: the arm out into the line, the body forward, and the lunge.", "Not described. Before a lunge the arm is stretched out (Lesson 4)."),
+          same("At the invitations", "Tierce: inside. Seconde: above. Prime: below. Quarte: outside. Quinte: below."),
+          same("Out of the binds", "Tierce: inside. Seconde: above. Prime: below. Quarte: outside."),
+          laterInOne("Out of the quinte bind", "Below.", "Not said."),
+          same("Out of a bind, with a step forward", "The sabre does not leave the opponent's. Its point is lowered and it is pushed forward, without pushing the other out of its place."),
+          later("When it leaves the bind then", "Only after that.", "At the same moment as the left foot is set down."),
+        ],
+      },
+      {
+        id: "cuts-at-invitations",
+        title: "Cuts at an invitation",
+        summary: "The book of 1906 lists every cut that an invitation leaves room for. The lessons begin with one or two at each, add a step, and then go on at once: the master parries and cuts back.",
+        sides: {
+          leszak: { at: ["cuts"], motions: [scene("book-direct-cuts-seconde", "At seconde"), scene("book-direct-cuts-quinte", "At quinte"), scene("book-direct-cuts-quarte", "At quarte"), scene("book-direct-cuts-tierce", "At tierce")] },
+          lessons: { at: ["lessons-11-13", "lessons-14-16", "lessons-17-20"], motions: [scene("lesson-step-and-cut", "On command, with a step")] },
+        },
+        rows: [
+          later("At seconde", "Arm from above, outer face, head, chest.", "Head (Lessons 11, 14 and 17)."),
+          later("At quinte", "Side, belly, chest, inner face.", "Side (Lessons 12, 14 and 18) and chest (13 and 15)."),
+          later("At quarte", "Arm, outer face, head.", "Outer face (Lessons 13, 15 and 20)."),
+          later("At tierce", "Side, head, inner face, chest, belly.", "Chest (Lesson 19)."),
+          later("At prime", "Side, arm from below, outer face, inner face.", "None in Lessons 11 to 20."),
+          same("From where", "From any sabre position."),
+          laterInOne("What comes after it", "Not said.", "The master parries and cuts, and the pupil parries and cuts again: “cut–parry and cut” (Lessons 17 to 20)."),
         ],
       },
     ],

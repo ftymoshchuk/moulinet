@@ -145,6 +145,19 @@ test("a scene is described in words: pair or solo, steps, seconds", () => {
     "Solo · 15 steps · 8.0 s",
     "Solo · 15 steps · 9.2 s",
     "Solo · 11 steps · 13.2 s",
+    "Solo · 15 steps · 10.3 s",
+    "Solo · 41 steps · 13.3 s",
+    "Solo · 16 steps · 7.0 s",
+    "Solo · 46 steps · 16.8 s",
+    "Solo · 15 steps · 7.2 s",
+    "Solo · 24 steps · 10.4 s",
+    "Solo · 15 steps · 7.1 s",
+    "Pair · 27 steps · 14.1 s",
+    "Pair · 27 steps · 14.1 s",
+    "Pair · 20 steps · 9.8 s",
+    "Pair · 20 steps · 9.8 s",
+    "Pair · 33 steps · 16.0 s",
+    "Pair · 33 steps · 16.0 s",
   ]);
   // A solo scene, as the Creator can make one, says so.
   assert.equal(sceneSummary({ solo: true, steps: [{ label: "Alone", hold: 500 }, { ms: 200, hold: 500 }] }), "Solo · 2 steps · 1.2 s");

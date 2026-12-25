@@ -3,6 +3,7 @@
 import { AIR_CUTS } from "./aircuts.js";
 import { ARLOW_MOVEMENTS } from "./arlow-movements.js";
 import { BOUND_EXERCISES } from "./binds.js";
+import { LESSON_SCENES } from "./lesson-scenes.js";
 import { MOVEMENTS } from "./movements.js";
 import { PAIR_EXERCISES } from "./pairs.js";
 import { SALUTES } from "./salute.js";
@@ -292,6 +293,7 @@ export const SECTIONS = [
   { id: "live", tab: "live", name: "Live knowledge" },
   { id: "leszak", tab: "book", name: "Leszák, 1906" },
   { id: "arlow", tab: "book", name: "Arlow, 1902" },
+  { id: "lessons", tab: "book", name: "Leszák, 1913" },
 ];
 
 // These are the scenes the practice library starts with, each in a `section` of
@@ -300,7 +302,8 @@ export const SECTIONS = [
 // comes from, an `event`, where it was noted, and a `reference` link. The section of
 // Leszák's book has its movements for one fencer (movements.js, aircuts.js for the air
 // cuts, and salute.js) and the pair exercises made from it (pairs.js, and binds.js for
-// those from a bind), and that of Arlow's its movements (arlow-movements.js), each
+// those from a bind), that of Arlow's its movements (arlow-movements.js), and that of
+// Leszák's lessons what a class does on command and in pairs (lesson-scenes.js), each
 // saying which section and pages, in the book's order and each in a `group`, the
 // heading it has in the list.
 // A `readable` one is slowed further at the slow speeds, until each step is on show
@@ -439,6 +442,7 @@ export const PRESETS = [
   ...PAIR_EXERCISES,
   ...BOUND_EXERCISES,
   ...ARLOW_MOVEMENTS,
+  ...LESSON_SCENES,
 ];
 
 // The hand positions the books name, by how far the hand is turned (see `hand`

@@ -144,7 +144,7 @@ export const givingWith = ({ armYaw = 0, foreYaw = 0 }) => Math.round(Math.min(1
 const inStance = (x, adj) => ({ pose: "tierce", x, adj });
 
 /** The passing steps of a swing at a target, from wherever the sabre is, and the cut it ends in. */
-const swing = (x, kind, target, first = "") => {
+export const swing = (x, kind, target, first = "") => {
   let way = CIRCULAR[kind]?.[target];
   if (kind === "short") {
     const { on, back, hands } = SHORT[target];
@@ -182,9 +182,9 @@ const HOMEWARD = {
   quarte: { arm: -13, armYaw: 12, fore: 3, foreYaw: 17, blade: 29, yaw: 44, hand: -45 },
   quinte: { arm: 32, armYaw: 5, fore: 55, foreYaw: 10, blade: 45, yaw: 43, hand: -75 },
 };
-const inPosition = (position, x) => ({ pose: position, x });
-const inInvitation = (position, x, adj) => ({ pose: position, x, adj: { ...INVITATIONS[position], ...adj } });
-const recover = (x, command, A) => [
+export const inPosition = (position, x) => ({ pose: position, x });
+export const inInvitation = (position, x, adj) => ({ pose: position, x, adj: { ...INVITATIONS[position], ...adj } });
+export const recover = (x, command, A) => [
   { label: `“${command}” The front leg pushes off, and the body comes back`, ms: 260, A: inStance(x, { ...HOMEWARD[A.pose], hipX: 62, hipY: 67, footF: 118, liftF: 4, lean: 5, turn: 66 }) },
   ...(A.pose === "prime" ? [{ label: "The hand comes back in front of the chest, the point sinking", ms: 220, A: { pose: "prime", x, adj: PRIME_ON_THE_WAY } }] : []),
   { label: `In the ${A.pose} ${A.adj ? "invitation" : "position"}`, ms: 280, hold: 450, A },
@@ -192,7 +192,7 @@ const recover = (x, command, A) => [
 // From prime the forearm, folded in front of the chest, first opens as the hand goes forward.
 const outOfPrime = (x, command) => ({ label: `${command} The hand comes out in front`, ms: 200, A: { pose: "prime", x, adj: PRIME_ON_THE_WAY } });
 // The step forward of §14, the sabre staying in its position.
-const stepForward = (x, position, command) => [
+export const stepForward = (x, position, command) => [
   { label: `${command} The front foot steps forward`, ms: 200, A: { pose: position, x, adj: { hipX: 46, footF: STANCE + 18, liftF: 5 } } },
   { label: "It comes down on the heel, a foot-length on", ms: 130, A: { pose: position, x, adj: { hipX: 53, footF: STANCE + FOOT } } },
   { label: "The back foot follows", ms: 220, A: inPosition(position, x + FOOT) },

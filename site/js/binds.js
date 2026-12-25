@@ -142,12 +142,12 @@ const OWN = {
 const cutAt = (bind, target) => OWN[bind]?.[target] ?? DIRECT_CUTS[target];
 
 /** The arm out toward where an attack lands, before the front foot has left: [arm, forearm, blade up, blade across] off it, and the arm otherwise as it is there but for `held`. */
-const reachingFor = (land, [arm, fore, up, aside, held]) =>
+export const reachingFor = (land, [arm, fore, up, aside, held]) =>
   pupil({ ...beside(land, [up, aside, held]), arm: land.arm + arm, fore: land.fore + fore, ...REACHING, lean: Math.round(land.lean / 2) });
 const toward = ({ at }) => at.replace(/^the arm/, "B's arm");
-const lands = (command, { at, cut }) => ({ label: `${command}: cut to ${at}`, ms: 200, hold: 600, ease: "snap", A: pupil(cut) });
+export const lands = (command, { at, cut }) => ({ label: `${command}: cut to ${at}`, ms: 200, hold: 600, ease: "snap", A: pupil(cut) });
 /** The thrust with a lunge from where the arm reaches out for it, and back out into tierce position. */
-const thrustsHome = ({ side, point, off, low }) => [
+export const thrustsHome = ({ side, point, off, low }) => [
   { label: `A lunges: thrust ${side}`, ms: 260, hold: 600, A: pupil(point) },
   { label: "The point comes back the way it went in", ms: 160, A: pupil({ ...beside(point, off), hipX: point.hipX - 9, hipY: point.hipY + 3 }) },
   ...comeBack({ low }),
@@ -161,7 +161,7 @@ const fromBind = (group, id, name, event, note, bind, attacks) => pair(group, id
 // the arm while the pupil's own arm stretches forward. `round` is the sabre as it goes, and `out` how the arm and the blade
 // are off where the attack lands as the arm goes out: [upper arm, forearm, blade up, blade across].
 const goesRound = (round) => round.map((held, i) => ({ label: i ? "On past B's hand" : "The point goes round B's basket", ms: i ? 200 : 220, A: pupil({ hipX: 44, hipY: 76, lean: 2, ...held }) }));
-const DISENGAGE_THRUSTS = {
+export const DISENGAGE_THRUSTS = {
   tierce: { side: "inside", round: [sabre(-20, -1, 11, 10, -22, 16, -105)], out: [0, 0, 0, 0], point: { hipX: 70.8, hipY: 61.1, footF: 119, lean: 10, turn: 63, ...sabre(-3, -1, 0, -2, 6, -2, -90) }, off: [0, 0] },
   seconde: { side: "above", round: [sabre(-12, 17, -1, 5, -18, 6, -120)], out: [0, 0, -3, 0], point: { hipX: 77.1, hipY: 57.7, footF: 126, lean: 4, turn: 66, ...sabre(21, 13, 17, 8, 4, -5, -90) }, off: [2, 0, { armYaw: 16, fore: 18, foreYaw: 6 }] },
   prime: { side: "below", round: [sabre(-7, -8, 3, -17, 22, 17, -90), sabre(-17, 0, 0, -5, -11, 29, -105)], out: [-5, -9, -6, 5, { armYaw: -1, foreYaw: -4 }], point: { hipX: 65.9, hipY: 60, footF: 118, lean: 8, turn: 60, ...sabre(5, -9, -3, -1, -9, 14, -90) }, off: [0, 0], low: DIRECT_CUTS.side.low },

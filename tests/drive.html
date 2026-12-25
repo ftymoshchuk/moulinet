@@ -39,6 +39,7 @@
           else if (location.search === "?stage") driveStage(win, frame.contentDocument, results.seen);
           else if (location.search === "?motions") await driveMotions(win, frame.contentDocument, results.seen);
           else if (location.search === "?books") await driveBooks(win, frame.contentDocument, results.seen);
+          else if (location.search === "?lessons") await driveLessons(win, frame.contentDocument, results.seen);
           else if (location.search === "?layout") await driveLayout(win, frame.contentDocument, results.seen);
           else {
             drive(win, frame.contentDocument, results.seen);
@@ -108,7 +109,7 @@
         for (const width of [1280, 390]) {
           frame.width = width;
           const scenes = [];
-          for (const [section, book] of [["Live knowledge"], ["Book knowledge", 1], ["Book knowledge", 0]]) {
+          for (const [section, book] of [["Live knowledge"], ["Book knowledge", 1], ["Book knowledge", 0], ["Book knowledge", 2]]) {
             library(section, book);
             for (let i = 0; i < $$(".scene-button").length; i++) {
               $$(".scene-button")[i].click();
@@ -350,7 +351,7 @@
         button("Book knowledge").click();
         books.names = $$(".book-button").map((b) => [...b.children].map((part) => part.textContent));
         books.opened = { ...picker(), title: text("#scene-title") };
-        const [second, first, compare] = $$(".book-button");
+        const [second, first, , compare] = $$(".book-button");
         second.click();
         books.second = { ...picker(), title: text("#scene-title"), announced: text("#announcer") };
         books.scenes = lookAtScenes(win, doc, check);
@@ -461,6 +462,66 @@
         win.dispatchEvent(new win.StorageEvent("storage", { key: "moulinet.postures" }));
         seen.compare.version = { without, note: note() };
 
+        seen.images = (await allLoaded(images)).flat();
+      }
+
+      // The book of lessons, which has postures and movements of another book's beside its own.
+      async function driveLessons(win, doc, seen) {
+        const $ = (selector) => doc.querySelector(selector);
+        const $$ = (selector) => all(doc, selector);
+        const text = (selector) => says(doc, selector);
+        const button = (name) => $$("button").find((b) => b.textContent.trim() === name);
+        seen.badPaths = 0;
+        const check = () => {
+          seen.badPaths += $$("#stage path").filter((path) => /NaN|Infinity|undefined/.test(path.getAttribute("d") ?? "")).length;
+        };
+        const now = () => ({ book: $$(".book-button[aria-pressed=true]").map((b) => b.textContent), chosen: $$("[data-mode][aria-pressed=true]").map((b) => b.dataset.mode) });
+        const part = (title) => $$("#chapter-list .chapter-button").find((b) => says(b, ".chapter-button__title") === title).click();
+
+        button("Book knowledge").click();
+        $$(".book-button")[2].click();
+        seen.opened = { ...now(), title: text("#scene-title"), announced: text("#announcer") };
+        seen.scenes = lookAtScenes(win, doc, check);
+        seen.list = sceneList(doc);
+        button("Base postures").click();
+        seen.base = { intro: text("#bases-intro"), note: text("#bases-note"), camera: $("#camera").value };
+        seen.postures = lookAtPostures(doc, check);
+        const images = $$(".base-button").map((posture) => (posture.click(), $$("#base-figures img")));
+        // The same posture in the book it is from: the words under its pictures are that book's.
+        const notes = () => $("#base-figures .book-figures__note").textContent;
+        $$(".base-button")[2].click();
+        const here = notes();
+        $$(".book-button")[1].click();
+        button("Base postures").click();
+        $$(".base-button")[2].click();
+        seen.notes = { here, there: notes(), name: text("#base-name") };
+        $$(".book-button")[2].click();
+        button("Chapters").click();
+        seen.numbers = $$("#chapter-list .chapter-button__number").map((number) => number.textContent);
+        seen.parts = lookAtParts(doc);
+
+        // A posture opens on the stage in this book, though the other has it too; a movement opens in the book it is from.
+        part("The positions, the cuts and the salute");
+        all($$("#read-body .motion")[1], ".motion__pick")[1].click();
+        all($$("#read-body .motion")[1], ".motion__open")[0].click();
+        seen.posture = { ...now(), name: text("#base-name") };
+        button("Chapters").click();
+        all($$("#read-body .motion")[2], ".motion__open")[0].click();
+        seen.earlier = { ...now(), title: text("#scene-title") };
+        $$(".book-button")[2].click();
+        seen.kept = { ...now(), title: text("#read-title") };
+
+        // Every motion, on a wide page and a narrow one.
+        seen.steady = {};
+        for (const width of [1280, 390]) {
+          frame.width = width;
+          seen.steady[width] = [];
+          for (const chapter of $$("#chapter-list .chapter-button")) {
+            chapter.click();
+            seen.steady[width].push(...motionsOnShow(win, doc, "#read-body"));
+          }
+        }
+        frame.width = 1280;
         seen.images = (await allLoaded(images)).flat();
       }
 

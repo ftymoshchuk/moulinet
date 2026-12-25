@@ -2047,7 +2047,7 @@ code {
 
 /* ---------- The books to choose from ---------- */
 
-/* Two books side by side, and under them the button that compares them. */
+/* The books two by two, the last across both columns where it would stand alone, and under them the button that compares them. */
 .book-picker {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -2060,6 +2060,10 @@ code {
   display: flex;
   flex-direction: column;
   gap: 2px;
+}
+
+.book-button:nth-last-child(2):nth-child(odd) {
+  grid-column: 1 / -1;
 }
 
 .book-button__year {
