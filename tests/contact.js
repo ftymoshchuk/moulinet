@@ -5,7 +5,7 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { gunzipSync } from "node:zlib";
 
-import { Vector3 } from "../site/vendor/three.module.min.js";
+import { DoubleSide, Mesh, MeshBasicMaterial, Raycaster, Vector3 } from "../site/vendor/three.module.min.js";
 import { readBodies } from "../site/js/bodies.js";
 import { gripFrame, skeleton } from "../site/js/figure.js";
 import { poseAt, samePose } from "../site/js/phrase.js";
@@ -171,6 +171,46 @@ export function atGuard(blade, place) {
 export function outsideBell(blade, place) {
   const { off, out, rim } = atGuard(blade, place);
   return out || rim ? off - HALF_BLADE : -off;
+}
+
+const GUARD = new Mesh(figures.A.sabre.children.find((part) => part.name === "guard").geometry, new MeshBasicMaterial({ side: DoubleSide }));
+GUARD.updateMatrixWorld();
+// Where the opponent's hand is for a cut at the arm, seen from the opponent's sword shoulder: how far it is turned aside from the arm, and up (degrees).
+const STOP_CUTS = { straight: [0, 0], above: [0, 18], below: [0, -18], inside: [18, 0], outside: [-18, 0] };
+
+/**
+ * How much of A's sword arm, the sleeve from the glove to the elbow, A's guard is in the way of when B cuts at it, from 0 to 1: `straight`
+ * from B's sword shoulder, and `all`, that and from above, below and either side as well. B's blade is taken as straight on from B's hand,
+ * which is half or all of the way out.
+ */
+export function guarded(a, b) {
+  const blade = bladeOf("A", a);
+  const from = blade.middle(0);
+  const [along, edge] = [blade.middle(1).sub(from).normalize(), blade.edge.clone().normalize()];
+  const flat = along.clone().cross(edge);
+  const inSabre = (p) => [along, edge, flat].map((axis) => p.clone().sub(from).dot(axis));
+  const sleeve = armSurface("A", a).filter(({ glove }) => !glove);
+  const middle = sleeve.reduce((sum, { p }) => sum.add(p), new Vector3()).divideScalar(sleeve.length);
+  const J = skeleton(b);
+  const shoulder = new Vector3(b.x - J.sh[0], J.sh[1], -J.sh[2]);
+  const toArm = middle.sub(shoulder).normalize();
+  const ray = new Raycaster();
+  const shares = Object.entries(STOP_CUTS).map(([name, [aside, up]]) => {
+    const [round, rise] = [Math.atan2(toArm.z, -toArm.x) + (aside * Math.PI) / 180, Math.asin(toArm.y) + (up * Math.PI) / 180];
+    const way = new Vector3(-Math.cos(rise) * Math.cos(round), Math.sin(rise), Math.cos(rise) * Math.sin(round));
+    const seen = [30, 55].flatMap((reach) => {
+      const hand = shoulder.clone().addScaledVector(way, reach);
+      const start = new Vector3(...inSabre(hand));
+      return sleeve.filter(({ p, n }, i) => i % 3 === 0 && n.dot(hand.clone().sub(p)) > 0).map(({ p }) => {
+        const line = new Vector3(...inSabre(p)).sub(start);
+        ray.far = line.length() - 0.3;
+        ray.set(start, line.normalize());
+        return ray.intersectObject(GUARD).length > 0;
+      });
+    });
+    return [name, seen.filter(Boolean).length / seen.length];
+  });
+  return { straight: shares[0][1], all: shares.reduce((sum, [, share]) => sum + share, 0) / shares.length };
 }
 
 /**

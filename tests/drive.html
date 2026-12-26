@@ -2187,7 +2187,7 @@
         // Live knowledge still has its scenes, and the switch brings them back.
         button("Practice library").click();
         seen.liveLibrary = { tabs: openTabs(), cards: $$(".scene-button").length, chosen: showing().chosen };
-        seen.liveHeadings = $$("#scenes-builtin h4").length;
+        seen.liveList = sceneList(doc);
         // Each tab goes back to the scene it had on stage, not to the other's or to its own first.
         $$(".scene-button")[1].click();
         button("Book knowledge").click();

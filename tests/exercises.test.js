@@ -56,9 +56,9 @@ test("the exercises are the book's table, row by row: at each invitation its cut
   assert.equal(EXERCISES.flatMap(({ landing }) => landing).length, 20);
 });
 
-test("at half speed every step of the pair exercises is on show long enough for its title to be read, and at a quarter for twice that", () => {
+test("at half speed every step of the pair exercises, and of the Borsody school's, is on show long enough for its title to be read, and at a quarter for twice that", () => {
   const readable = PRESETS.filter((preset) => preset.readable);
-  assert.deepEqual(readable, PRESETS.filter(({ group }) => group?.startsWith("Pair exercises")), "the pair exercises, and no other scene");
+  assert.deepEqual(readable, PRESETS.filter(({ group }) => group === "Borsody school" || group?.startsWith("Pair exercises")), "those, and no other scene");
   const FRAME = 1000 / 60;
   for (const { id, phrase } of readable) {
     const timeline = buildTimeline(phrase);

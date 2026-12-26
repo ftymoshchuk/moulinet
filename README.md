@@ -25,9 +25,9 @@ book, the scene, the posture and the part of the book, and comes back to it.
 **Live knowledge: the practice library.** Scenes to practise from, each with the kind of learning
 it comes from, such as a class taken in person, a video or a book, the event it
 was noted at and a link to a reference, such as a video of the bout. The library
-holds only what was learned live: the seven built in are drills from two classes, as
-they were taught there. The page opens paused, and so does each scene you pick;
-nothing on it plays until you press Play. Under the stage each step of the scene
+holds only what was learned live: seven of the nine built in are drills from two classes, as
+they were taught there, and the other two are the Borsody school's. The page opens paused,
+and so does each scene you pick; nothing on it plays until you press Play. Under the stage each step of the scene
 is a card: a small drawing of the fencers in it, who moves into it (A, B or both,
 in the colours of their blade paths), when it is reached, and its label. Pick one
 to go to it.
@@ -64,8 +64,25 @@ on the outside of the raised forearm; then he moves back to guard. B stands 10 c
 nearer than in the drills of November, so that his cut reaches the glove from the
 guard.
 
+The last two have a heading of their own, **Borsody school**: the cut to the head and the
+cut to the glove, each in the five steps the school teaches it in. From tierce, the cup
+turns, so that the edge faces the target, and for the glove the blade is aimed at it; the
+blade goes very close to the target, the opponent's mask or the top of the glove, without
+touching it; the fingers cut, the arm and the hand staying where they are; the cup turns
+back to protection with the arm still out; and the arm moves back to guard. Both cuts are
+made with the tip of the blade. The cut to the head is made at an angle: the arm goes out
+no higher than the shoulder and the blade goes up from it to the head, so that the cup is
+in the way of a cut at the arm. The postures are Leszák's, of 1906: the fencers stand in
+his tierce position (Figs. 7 and 17), for the cut to the head the partner giving his tierce
+invitation, the point outside the line; and the arm goes out as in his head cut (Fig. 19),
+level with the shoulder and the blade rising from it. By the school's account Borsody was
+Leszák's assistant; no source in this repository says so. The two stand near enough for
+the arm to reach without a lunge; that distance, how steep the angle is and the timing are
+this page's choice. They are a pilot: more of the school's technique can go under the
+same heading, in `site/js/borsody.js`.
+
 The drills say where they come from: live learning, at Warsaw advanced sabre on 15
-November or 6 December 2026. A scene's source shows as a tag on its card. Scenes you
+November or 6 December 2026, or at the Borsody fencing school. A scene's source shows as a tag on its card. Scenes you
 save in the Creator are listed below them, with whatever you noted, and a link opens in a new tab. They live in
 your browser's storage, so one saved or deleted in another tab of the page
 appears or goes here too.
@@ -365,10 +382,10 @@ camera turns it from there.
 
 The library and the Creator, which play scenes, add:
 - **Playback** at ¼, ½ or full speed, a step at a time, or scrubbed along the
-  timeline, looped or once through. The pair exercises of the books go through
-  short steps at a cut's own speed, so at ½ and ¼ speed they are slowed further, each
-  movement evenly from start to end, until every step is on show long enough for its
-  title to be read; at full speed they keep their own time.
+  timeline, looped or once through. The pair exercises of the books, and the Borsody
+  school's cuts, go through short steps at a cut's own speed, so at ½ and ¼ speed they
+  are slowed further, each movement evenly from start to end, until every step is on
+  show long enough for its title to be read; at full speed they keep their own time.
 - **Motion ghosts and blade paths** show how each moment was reached: four
   fading stick figures trail each fencer who is moving, and dotted lines trace
   both blade tips through the whole scene.
@@ -782,7 +799,10 @@ internal moulinet going all the way round from the elbow, inside the arm and in 
 of the body, before the hand pushes forward into the cut on the head, B's circular cut
 made the same way, and each cut of the exercise level and edge first on the outside of
 the glove or the raised forearm, with no blade going into an arm and the blades
-passing each other, never through each other), the sword arm (in every scene the elbow never
+passing each other, never through each other; and the Borsody school's two cuts,
+each of their five steps doing what it says and nothing else, the fingers alone landing the
+tip on top of the head or the glove, and the cup in the way of a cut at the arm that is
+out), the sword arm (in every scene the elbow never
 jumping, the forearm turning and the grip lying in the hand no further than they can, the hand
 turning the short way through a run of steps, a stretched arm drawn stretched, and the planning
 moving nothing but the elbow), the sabre and the glove (the parts of the one, its edge and its guard,
@@ -813,7 +833,7 @@ WebGL turned off, where the stick figures stand in and the note says why. They
 need Chrome or Chromium on your `PATH`, or `CHROME_BIN` pointing at one, and are
 skipped without it.
 
-Live knowledge's practice library lists only the drills from the classes. The five scenes it used
+Live knowledge's practice library lists only what was taught live. The five scenes it used
 to list, an advance, lunge and head cut, a chest cut parried in 3, a head attack
 parried in 5, a cut at the face met with face protection, and the moulinet, stay in
 `tests/retired-scenes.js` as test data: they are the longest runs of poses the
@@ -849,6 +869,7 @@ Project layout:
 - `site/js/salute.js`: its salute, as scenes for the library
 - `site/js/pairs.js`: its exercises in pairs in which the blades do not meet, the simple thrusts and the direct cuts, as scenes for the library, and what they share with the next
 - `site/js/binds.js`: its binds, and the thrusts and cuts made from them, as scenes for the library
+- `site/js/borsody.js`: the technique of the Borsody school, in the steps it is taught in, as scenes for the library
 - `site/js/bases.js`: the base postures, in words, which section each belongs to, and where on the figure each point's note goes
 - `site/js/arlow-movements.js`: the movements of the 1902 book, its salutes, its swing exercises and its invitations, as scenes for the library
 - `site/js/lesson-scenes.js`: what the lessons of 1913 do on command, and their feints in pairs, as scenes for the library
