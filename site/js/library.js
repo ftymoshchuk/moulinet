@@ -189,33 +189,36 @@ const extendTo = (x, adj) => ({ pose: "extend", x, adj });
 const fencerA = (adj) => ({ pose: "guard", x: 0, adj });
 const fencerB = (adj) => ({ pose: "guard", x: 310, adj });
 const cutA = () => fencerA({ yaw: 1, blade: 81 });
-const cutB = () => fencerB({ blade: 2, arm: -5, fore: -5, yaw: 22 });
+// How far B's blade is turned across (`yaw`) through the cut. The recording has 22°, at which his point went through A's cup
+// as he lowered it; 24° takes it past the outside of the cup, and is the only number of the recording the page changes.
+const B_ACROSS = 24;
+const cutB = () => fencerB({ blade: 2, arm: -5, fore: -5, yaw: B_ACROSS });
 const correctedCut = () => [
   { label: "En garde", hold: 600, A: cutA(), B: cutB() },
-  { label: "B lowers the point", ms: 1610, hold: 2000, A: fencerA({ yaw: 1, blade: 81 }), B: fencerB({ blade: -20, arm: -5, fore: -5, yaw: 22 }) },
-  { label: "B lowers the hand", ms: 5000, hold: 2000, A: fencerA({ yaw: 1, blade: 81 }), B: fencerB({ blade: -20, arm: -24, fore: -24, yaw: 22 }) },
-  { label: "B raises the hand a little", ms: 2590, hold: 2000, A: fencerA({ yaw: 1, blade: 81 }), B: fencerB({ blade: -20, arm: -21, fore: -21, yaw: 22 }) },
-  { label: "A brings his blade down", ms: 2270, hold: 1610, A: fencerA({ yaw: 1, blade: 9 }), B: fencerB({ blade: -20, arm: -21, fore: -21, yaw: 22 }) },
-  { label: "A reaches out", ms: 3020, hold: 2000, A: fencerA({ yaw: 1, blade: 9, arm: -18, fore: -18 }), B: fencerB({ blade: -20, arm: -21, fore: -21, yaw: 22 }) },
-  { label: "A raises the hand a little", ms: 1310, hold: 2000, A: fencerA({ yaw: 1, blade: 9, arm: -17, fore: -17 }), B: fencerB({ blade: -20, arm: -21, fore: -21, yaw: 22 }) },
-  { label: "B lowers his elbow", ms: 2130, hold: 200, A: fencerA({ yaw: 1, blade: 9, arm: -17, fore: -17 }), B: fencerB({ blade: -20, arm: -24, fore: -21, yaw: 22 }) },
+  { label: "B lowers the point", ms: 1610, hold: 2000, A: fencerA({ yaw: 1, blade: 81 }), B: fencerB({ blade: -20, arm: -5, fore: -5, yaw: B_ACROSS }) },
+  { label: "B lowers the hand", ms: 5000, hold: 2000, A: fencerA({ yaw: 1, blade: 81 }), B: fencerB({ blade: -20, arm: -24, fore: -24, yaw: B_ACROSS }) },
+  { label: "B raises the hand a little", ms: 2590, hold: 2000, A: fencerA({ yaw: 1, blade: 81 }), B: fencerB({ blade: -20, arm: -21, fore: -21, yaw: B_ACROSS }) },
+  { label: "A brings his blade down", ms: 2270, hold: 1610, A: fencerA({ yaw: 1, blade: 9 }), B: fencerB({ blade: -20, arm: -21, fore: -21, yaw: B_ACROSS }) },
+  { label: "A reaches out", ms: 3020, hold: 2000, A: fencerA({ yaw: 1, blade: 9, arm: -18, fore: -18 }), B: fencerB({ blade: -20, arm: -21, fore: -21, yaw: B_ACROSS }) },
+  { label: "A raises the hand a little", ms: 1310, hold: 2000, A: fencerA({ yaw: 1, blade: 9, arm: -17, fore: -17 }), B: fencerB({ blade: -20, arm: -21, fore: -21, yaw: B_ACROSS }) },
+  { label: "B lowers his elbow", ms: 2130, hold: 200, A: fencerA({ yaw: 1, blade: 9, arm: -17, fore: -17 }), B: fencerB({ blade: -20, arm: -24, fore: -21, yaw: B_ACROSS }) },
 ];
 // A raises the point, the arm held out and the hand turned to the 3/4, so the outside of the glove is open.
 const pointUp = () => ({ label: "B's guard holds; A raises the point, side open", ms: 160, hold: 80, A: extendTo(0, { arm: -15, fore: 5, blade: 75, yaw: -5, hand: 45 }) });
 // B's riposte, standing 3 cm higher than he does in the guard, in a shallower bend, as every step of it does, so that he does
 // not bob within it.
 const olderTo = (pose, adj) => ({ pose, x: 310, adj: { hipY: 80, ...adj } });
-// To the outside of A's hand: the point up, round in front of A's raised blade and out past the hand, then down beside
-// it, level, at the height of the fist.
+// To the outside of A's hand: the point swings in, clear of the hand, comes up and round over A's raised blade and out past
+// the hand, then down beside it, level, at the height of the fist.
 const roundOutside = () => [
-  { label: "B lifts the point", ms: 110, B: olderTo("prep", { lean: 5, turn: 64, arm: 0, fore: 40, blade: 70, yaw: 6, hand: -30 }) },
-  { label: "B goes round to the outside of A's hand", ms: 120, B: olderTo("extend", { lean: 6, turn: 72, arm: 0, fore: 25, blade: 45, yaw: 40, hand: -60 }) },
+  { label: "B lifts the point", ms: 110, B: olderTo("prep", { lean: 5, turn: 64, arm: 0, fore: 40, blade: 70, yaw: -24, hand: -30 }) },
+  { label: "B goes round to the outside of A's hand", ms: 120, B: olderTo("extend", { lean: 6, turn: 72, arm: 0, fore: 25, blade: 55, yaw: 40, hand: -60 }) },
 ];
 const downOutside = () => olderTo("extend", { lean: 6, turn: 76, arm: -22, fore: 2, blade: -3, yaw: 40, hand: -90 });
 // Both come back to where they began: A to his guard and B with his point up, and then B lowers it to level, which he cannot
 // do in one move without his blade passing through A's glove.
 const bothRecover = () => [
-  { label: "Both recover, B's point up", ms: 400, A: cutA(), B: fencerB({ blade: 60, arm: -5, fore: -5, yaw: 22 }) },
+  { label: "Both recover, B's point up", ms: 400, A: cutA(), B: fencerB({ blade: 60, arm: -5, fore: -5, yaw: B_ACROSS }) },
   { label: "B lowers the point to level", ms: 300, hold: 500, B: cutB() },
 ];
 

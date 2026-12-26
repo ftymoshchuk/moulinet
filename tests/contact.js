@@ -5,7 +5,7 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { gunzipSync } from "node:zlib";
 
-import { DoubleSide, Mesh, MeshBasicMaterial, Raycaster, Vector3 } from "../site/vendor/three.module.min.js";
+import { DoubleSide, Line3, Mesh, MeshBasicMaterial, Raycaster, Vector3 } from "../site/vendor/three.module.min.js";
 import { readBodies } from "../site/js/bodies.js";
 import { gripFrame, skeleton } from "../site/js/figure.js";
 import { poseAt, samePose } from "../site/js/phrase.js";
@@ -192,6 +192,12 @@ function guardStops(blade) {
 }
 /** Whether a blade goes through the guard of the other sabre, anywhere along the outer two thirds of it. */
 export function throughGuard(blade, other) {
+  // One that stays further from the middle of the room behind the guard than the guard reaches, and its own width besides,
+  // cannot go through it, and most of the time none comes so near: then there is no need to try it against the sheet.
+  const grip = other.middle(0);
+  const along = other.middle(1).sub(grip);
+  const hollow = grip.clone().addScaledVector(along, HOLLOW.x).addScaledVector(other.edge, HOLLOW.y).addScaledVector(along.clone().cross(other.edge), HOLLOW.z);
+  if (new Line3(blade.middle(30), blade.middle(88)).closestPointToPoint(hollow, true, new Vector3()).distanceTo(hollow) > GUARD_REACH + 3) return false;
   const stops = guardStops(other);
   return [blade.edgeAt, blade.middle, blade.backAt].some((line) => stops(line(88), line(30)));
 }
