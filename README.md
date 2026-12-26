@@ -143,7 +143,7 @@ beside the stage, under the posture's words, the page shows the book's photograp
 of it, as printed, with its figure number and page: twelve figures in all, for
 every posture but the stance at ease, which the book does not picture. The camera
 starts where the book's photographer stood, nearly in front of the fencer and a
-little on his chest side (−78°), since from there each position has a shape of its
+little on his chest side (−82°), since from there each position has a shape of its
 own, and he is dressed as in the photographs, in a dark jersey, breeches and
 stockings with a pale, cuffed glove on the sword hand.
 

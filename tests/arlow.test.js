@@ -196,6 +196,8 @@ test("the two guards: the same stance, the forearm level, the point at the eye w
   assert.ok(seconde.edge[Z] < -0.5 && seconde.edge[Y] > 0.5, "the edge right and up");
   assert.ok(elbow(seconde) > 150 && elbow(seconde) < 178, "the arm lightly bent");
   for (const guard of [tierce, seconde]) between(guard.tip[Z], -SPAN / 2, SPAN / 2, "the point in the line");
+  // Figs. 7 and 9, from the front: from the hand on the right the blade slants in.
+  for (const guard of [tierce, seconde]) assert.ok(guard.tip[Z] > guard.hand[Z] + 18, "the blade slants in from the hand");
 });
 
 test("the five invitations hold hand, point and edge where the book has them (§5)", () => {

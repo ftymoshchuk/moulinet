@@ -7,7 +7,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 
-import { BASES, BASE_GROUPS, BASE_SECTIONS, basesOf } from "../site/js/bases.js";
+import { BASES, BASE_GROUPS, BASE_SECTIONS, BOOK_CAMERA, basesOf } from "../site/js/bases.js";
 import { FIGURES } from "../site/js/book.js";
 import { gripFrame, skeleton } from "../site/js/figure.js";
 import { HAND_POSITIONS, POSES } from "../site/js/library.js";
@@ -26,6 +26,8 @@ function take(name) {
   return { pose, J, edge: gripFrame(J).e, tip: J.tip, hand: J.hn };
 }
 const within = (actual, expected, tolerance, message) => assert.ok(Math.abs(actual - expected) <= tolerance, `${message}: ${actual.toFixed(1)}, not within ${tolerance} of ${expected.toFixed(1)}`);
+/** How far to the fencer's left a point is seen from where the book's photographer stood, as the stage opens the postures (cm). */
+const across = ([x, , z]) => x * -Math.cos(BOOK_CAMERA * DEG) - z * Math.sin(BOOK_CAMERA * DEG);
 /** How far the elbow is bent as the page draws the arm, 180 when it is straight. */
 const bend = ({ pose }) => elbowOf("A", pose);
 
@@ -113,6 +115,10 @@ test("tierce (§11 I): the basket drawn back by a moderately bent elbow, the poi
   assert.ok(t.hand[0] - t.J.hip[0] < 85, "the basket is drawn back, not reaching");
   within(t.tip[1], t.J.hd[1], 6, "the point is at the height of the eye");
   assert.ok(Math.abs(t.tip[2]) <= Math.abs(t.J.sh[2]) + 1, "and in the line: no further out than the shoulder");
+  // Fig. 7: from the hand at the right the blade slants in, and the opponent sees its point before the right side of the face.
+  assert.ok(t.tip[2] > t.hand[2] + 18, `the blade slants in from the hand (${(t.tip[2] - t.hand[2]).toFixed(0)} cm)`);
+  within(across(t.tip), across([...t.J.hd, 0]), 13, "from where the book's photographer stood the point is by the face");
+  assert.ok(across(t.tip) < across([...t.J.hd, 0]), "on its right side");
   assert.ok(t.edge[1] < -0.4 && t.edge[2] < -0.5, "the edge faces down and out");
 });
 
@@ -121,7 +127,12 @@ test("seconde (§11 II): the point level with the right hip in the low line, the
   within(t.tip[1], t.J.hip[1], 6, "the point is at the height of the hip");
   within(t.hand[1] + 6, t.J.sh[1], 6, "the upper edge of the basket, 6 cm above the hand, is at shoulder height");
   assert.ok(bend(t) > 88 && bend(t) < 140, `the arm is bent moderately (${bend(t).toFixed(0)}°)`);
-  assert.ok(t.pose.blade < -20 && t.pose.yaw <= 0, "the point goes down, forward and no further than a little to the right");
+  // Figs. 8 and 19: the arm goes out in front, the elbow a little below the shoulder and the hand and not out to the side, and
+  // from the hand, further to the right than the shoulder, the blade slopes down and a little in to the hip.
+  assert.ok(t.J.el[1] < t.J.sh[1] - 8 && t.J.el[1] < t.hand[1], "the elbow hangs below the shoulder and the hand");
+  assert.ok(t.hand[2] < t.J.el[2] && t.J.el[2] < t.J.sh[2], "the hand is the furthest to the right, and then the elbow");
+  assert.ok(t.pose.blade < -20 && t.tip[2] > t.hand[2] + 10, "the blade goes down, forward and in from the hand");
+  assert.ok(Math.abs(t.tip[2]) <= Math.abs(t.J.sh[2]), "and its point is in the line");
   assert.ok(t.edge[1] > 0.5 && t.edge[2] < -0.5, "the edge faces up and out to the right");
 });
 

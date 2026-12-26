@@ -16,8 +16,17 @@ const SHORT_LUNGE = { hipX: 60, hipY: 67, footF: 106 };
 export const REACHING = { hipX: 50, hipY: 73, footF: STANCE };
 /** The arm and the sabre: the upper arm, the forearm and the blade, each up and across, and how the hand is turned. */
 export const sabre = (arm, armYaw, fore, foreYaw, blade, yaw, hand) => ({ arm, armYaw, fore, foreYaw, blade, yaw, hand });
-export const pupil = (adj, x = 0) => (adj ? { pose: "tierce", x, adj: { yaw: 0, ...adj } } : { pose: "tierce", x });
-export const master = (position, adj, x = MASTER_AT) => (adj ? { pose: position, x, adj } : { pose: position, x });
+// The two stand so near that their blades overlap for most of their length. With the points as far in across the line as the
+// book's photographs of one fencer alone have them (Figs. 7 and 8), the one blade would go through the other or into its
+// basket, so in a pair each holds the point more to the side of the hand. The arm and all else is the position's.
+export const FACING = { tierce: { yaw: 8 }, seconde: { yaw: 4 } };
+/** A fencer at `x` in a sabre position, as one of a pair holds it, with `adj` over it. */
+export const inPair = (position, x, adj) => {
+  const held = { ...FACING[position], ...adj };
+  return Object.keys(held).length ? { pose: position, x, adj: held } : { pose: position, x };
+};
+export const pupil = (adj, x = 0) => inPair("tierce", x, adj && { yaw: 0, ...adj });
+export const master = (position, adj, x = MASTER_AT) => inPair(position, x, adj);
 /** What the master does for the length of a scene: gives an invitation, `steps` happen, and the master takes it back. */
 const during = (invitation, x, first, steps) => {
   // How long the move into the invitation and back out of it takes, and the step it goes through where it has one.
@@ -81,20 +90,19 @@ const simpleThrust = (invitation, note) =>
 
 // The book's commands for the thrust joined to a step, one after another at the tierce invitation. The pupil steps a
 // foot-length; the master stands so that the lunge reaches after it, and gives ground or follows where that would not be so.
-const inPosition = (position, x, adj) => (adj ? { pose: position, x, adj } : { pose: position, x });
 // The step forward and the step back of §14, `held` the position the sabre is in or goes into: the front foot goes first
 // forward and the back foot first back. `other` is where the master steps to at the same time, the other way about.
 const invites = (x, adj) => master("tierce", { ...INVITATIONS.tierce, ...adj }, x);
 const stepsForward = (x, held, command, from, to) => [
-  { label: `${command} The front foot goes forward`, ms: 260, A: inPosition(held, x, { hipX: 46, footF: STANCE + 18, liftF: 5 }), ...(to !== from && { B: invites(to, { hipX: 53, footF: STANCE + FOOT }) }) },
-  { label: "It comes down a foot-length on, and the back foot follows", ms: 320, hold: 200, A: inPosition(held, x + FOOT), ...(to !== from && { B: invites(to) }) },
+  { label: `${command} The front foot goes forward`, ms: 260, A: inPair(held, x, { hipX: 46, footF: STANCE + 18, liftF: 5 }), ...(to !== from && { B: invites(to, { hipX: 53, footF: STANCE + FOOT }) }) },
+  { label: "It comes down a foot-length on, and the back foot follows", ms: 320, hold: 200, A: inPair(held, x + FOOT), ...(to !== from && { B: invites(to) }) },
 ];
 const stepsBack = (x, held, command, from, to) => [
-  { label: `${command} The back foot goes a foot-length back`, ms: 280, A: inPosition(held, x - FOOT, { hipX: 53, footF: STANCE + FOOT }), ...(to !== from && { B: invites(from, { hipX: 46, footF: STANCE + 18, liftF: 5 }) }) },
-  { label: "The front foot comes back after it", ms: 300, hold: 200, A: inPosition(held, x - FOOT), ...(to !== from && { B: invites(to) }) },
+  { label: `${command} The back foot goes a foot-length back`, ms: 280, A: inPair(held, x - FOOT, { hipX: 53, footF: STANCE + FOOT }), ...(to !== from && { B: invites(from, { hipX: 46, footF: STANCE + 18, liftF: 5 }) }) },
+  { label: "The front foot comes back after it", ms: 300, hold: 200, A: inPair(held, x - FOOT), ...(to !== from && { B: invites(to) }) },
 ];
-const byPrime = (x, label) => ({ label, ms: 260, A: inPosition("prime", x, PRIME_ON_THE_WAY) });
-const inThe = (position, x, command) => ({ label: `“${command}” A is in ${position} position`, ms: 420, hold: 400, A: inPosition(position, x) });
+const byPrime = (x, label) => ({ label, ms: 260, A: inPair("prime", x, PRIME_ON_THE_WAY) });
+const inThe = (position, x, command) => ({ label: `“${command}” A is in ${position} position`, ms: 420, hold: 400, A: inPair(position, x) });
 // Between them they go two foot-lengths up the piste, so the pupil starts further back than in the other scenes: the
 // Creator's position slider ends at 340.
 const FURTHER_BACK = 30;

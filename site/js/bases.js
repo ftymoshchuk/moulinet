@@ -47,7 +47,7 @@ export const BASE_X = 60;
 // were taken from: from nearly in front of the fencer, a little on his chest
 // side, where each position has a shape of its own.
 export const BASE_CAMERA = 25;
-export const BOOK_CAMERA = -78;
+export const BOOK_CAMERA = -82;
 // How far along the blade from the hand (cm) the stage must keep in view. All of
 // it would let the blade held up in "Blade up" set the height of the view for
 // every posture and leave the fencer small. This much lets only the point of
@@ -260,7 +260,7 @@ export const BASES = [
     points: [
       ["Sword arm", "The elbow bent moderately and pressed down, drawing the basket back a little."],
       ["Cover", "The basket covers the hand and the forearm."],
-      ["Blade", "The point at the height of your right eye, and in the line."],
+      ["Blade", "From the hand, a little to the right, it slants up and in, the point at the height of your right eye and in the line."],
       ["Hand", "Half way between the second position and the third, the 2/3, as in the guard: the book's 6th attitude."],
       ["Covers", "The outer upper openings, once a parry swing has brought the sabre here."],
       ["Book", "Leszák Károly, Kardvívás (1906), §11 I, Figs. 7 and 17. Close to the Guard of Live knowledge."],
@@ -275,8 +275,8 @@ export const BASES = [
     group: "Leszák, 1906",
     text: "The low position on the outside. The sabre is swung down in front of the body and out to the right, the hand at shoulder height and the point at hip height; it covers the lower outside openings.",
     points: [
-      ["Sword arm", "The elbow moderately bent, the upper edge of the basket level with the right shoulder."],
-      ["Blade", "The point level with the right hip, in the low line, pointing forward and a little to the right."],
+      ["Sword arm", "Out in front and a little to the right, the elbow moderately bent and hanging below the shoulder, the upper edge of the basket level with the right shoulder."],
+      ["Blade", "It slopes down and a little in from the hand, the point level with the right hip, in the low line."],
       ["Hand", "The book says the blade slants up to the right; read here as the edge turned up and out, the 1/2, half way between the first position and the second."],
       ["Covers", "The outer lower openings."],
       ["Book", "Leszák Károly, Kardvívás (1906), §11 II, Fig. 8."],

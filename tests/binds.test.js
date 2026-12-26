@@ -10,6 +10,7 @@ import { test } from "node:test";
 import { skeleton } from "../site/js/figure.js";
 import { PRESETS } from "../site/js/library.js";
 import { INVITATIONS } from "../site/js/movements.js";
+import { inPair } from "../site/js/pairs.js";
 import { buildTimeline, poseAt, resolvePose, samePose } from "../site/js/phrase.js";
 import { assertClear, bladeOf, bodySurface, crossing } from "./contact.js";
 
@@ -107,10 +108,10 @@ test("the thrusts with a step follow the book's five commands, each word of comm
     assert.equal(ready.A.x - before.A.x, /forward/i.test(command) ? 28 : -28, `${command}: a foot-length`);
     assert.equal(ready.B.x - ready.A.x, 314, `${command}: the lunge reaches from there`);
     const from = command.match(/^(Seconde|Quinte)/)?.[1].toLowerCase();
-    if (from) assert.ok(samePose(ready.A, resolvePose({ pose: from, x: ready.A.x })), `${command}: in ${from} position`);
+    if (from) assert.ok(samePose(ready.A, resolvePose(inPair(from, ready.A.x))), `${command}: in ${from} position`);
     const back = steps.find(({ label }, j) => j > line && label.startsWith(`“${after}”`) && label.includes(" is in "));
     const position = after === "Position!" ? "tierce" : after.split(" ")[0].toLowerCase();
-    assert.ok(samePose(back.A, resolvePose({ pose: position, x: back.A.x })), `${after} is ${position}`);
+    assert.ok(samePose(back.A, resolvePose(inPair(position, back.A.x))), `${after} is ${position}`);
   }
   // The master gives the invitation from the first command to the last.
   for (const { B, label } of steps.slice(1, -1)) for (const [joint, value] of Object.entries(INVITATIONS.tierce)) assert.equal(B[joint], value, `${label}: ${joint}`);
@@ -192,7 +193,7 @@ test("the disengage thrust goes round the master's basket to the other side whil
     }
     assert.equal(round % 2, 1, `${name}: it arrives on the other side`);
     // Back in tierce position, and the scene ends as it began.
-    assert.ok(samePose(timeline.steps.find(({ label }) => label.startsWith("“Position!”")).A, resolvePose({ pose: "tierce", x: 0 })), name);
+    assert.ok(samePose(timeline.steps.find(({ label }) => label.startsWith("“Position!”")).A, resolvePose(inPair("tierce", 0))), name);
     const [first, last] = [timeline.steps[0], timeline.steps.at(-1)];
     assert.ok(samePose(first.A, last.A) && samePose(first.B, last.B), name);
   }

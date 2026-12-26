@@ -60,7 +60,7 @@ const BINDS = {
     from: "seconde",
     inLine: sabre(-36, -12, 18, 6, -5, 5, -90),
     lays: sabre(-56, -19, 21, 40, -1, 51, -120),
-    pushes: sabre(-34, 6, 43, 4, -2, 59, -120),
+    pushes: sabre(-34, 6, 45, 4, -2, 59, -120),
     gives: sabre(-34, -20, 13, 14, 15, 8, -60),
     bound: sabre(-39, -16, 11, 19, 28, 3, 15),
     leaves: sabre(-33, 0, 47, 0, 5, 30, -105),
