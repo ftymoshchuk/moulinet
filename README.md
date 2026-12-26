@@ -805,7 +805,8 @@ has them: the light cut on the inside of the defender's blade just above his gua
 and each riposte edge first on the attacker's glove, on the outside or underneath,
 one blade never going through the other,
 with no blade going into an arm at any moment, and the cut every drill of it opens with
-held to the recording it was made from; and the drills of the second class: the
+held to the recording it was made from, but for the defender's blade turned 2° further
+across, so that its point passes outside the attacker's cup and not through it; and the drills of the second class: the
 internal moulinet going all the way round from the elbow, inside the arm and in front
 of the body, before the hand pushes forward into the cut on the head, B's circular cut
 made the same way, and each cut of the exercise level and edge first on the outside of
@@ -813,7 +814,9 @@ the glove or the raised forearm, with no blade going into an arm and the blades
 passing each other, never through each other; and the Borsody school's three
 cuts, each of their steps doing what it says and nothing else, the fingers alone landing the
 tip on the head or the glove, where the opponent cannot hit the arm that is out, and no
-blade going through a cup), the sword arm (in every scene the elbow never
+blade going through a cup), the guards (in no scene for two, the classes', the
+books' or the school's, does a blade go through the other fencer's guard, looked at
+against the sheet of the guard itself every 2 ms), the sword arm (in every scene the elbow never
 jumping, the forearm turning and the grip lying in the hand no further than they can, the hand
 turning the short way through a run of steps, a stretched arm drawn stretched, and the planning
 moving nothing but the elbow), the sabre and the glove (the parts of the one, its edge and its guard,

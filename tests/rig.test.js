@@ -10,7 +10,7 @@ import { projector, skeleton } from "../site/js/figure.js";
 import { POSES, PRESETS } from "../site/js/library.js";
 import { buildTimeline, poseAt, resolvePose } from "../site/js/phrase.js";
 import { poseRig } from "../site/js/rig.js";
-import { DIR, armSurface, asDrawn, bladeOf, bodies, bufferOf, figures, touch } from "./contact.js";
+import { DIR, armSurface, asDrawn, bladeOf, bodies, bufferOf, figures, outsideBell, touch } from "./contact.js";
 import { RECORDED_FIRST_DRILL } from "./recorded-drill.js";
 import { RETIRED } from "./retired-scenes.js";
 
@@ -242,10 +242,12 @@ const CUT_LABELS = ["En garde", "B lowers the point", "B lowers the hand", "B ra
 
 test("every drill of 15 November opens with the cut as it was recorded in the Creator, step for step with the times they took, under the names the steps have", () => {
   const unnamed = (steps) => steps.map(({ label, ...rest }) => rest);
+  // But for one number: at the 22° the recording has B's blade turned across, his point goes through A's cup (guards.test.js).
+  const corrected = RECORDED_FIRST_DRILL.steps.map((step) => ({ ...step, B: { ...step.B, adj: { ...step.B.adj, yaw: 24 } } }));
   assert.equal(NOVEMBER.length, 3);
   for (const { id, phrase } of NOVEMBER) {
     const cut = phrase.steps.slice(0, 8);
-    assert.deepEqual(unnamed(cut), unnamed(RECORDED_FIRST_DRILL.steps), `${id}: the recording's poses and times`);
+    assert.deepEqual(unnamed(cut), unnamed(corrected), `${id}: the recording's poses and times`);
     assert.deepEqual(cut.map(({ label }) => label), CUT_LABELS, `${id}: the names`);
     assert.equal(phrase.camera, RECORDED_FIRST_DRILL.camera);
     assert.equal(buildTimeline(phrase).steps[7].end, CUT_MS, `${id}: the cut takes as long as the recording did`);
@@ -260,21 +262,29 @@ test("in the cut, B holds his blade out level and then lowers the point and the 
   const { phrase } = PRESETS.find((preset) => preset.id === "class-light-cut-top-of-glove");
   const timeline = asDrawn(buildTimeline(phrase));
   const [start, lowered, , settled, brought] = timeline.steps;
-  assert.deepEqual([start.B.blade, start.B.arm, start.B.yaw], [2, -5, 22]);
+  assert.deepEqual([start.B.blade, start.B.arm, start.B.yaw], [2, -5, 24]);
   assert.equal(lowered.B.blade, -20);
   assert.deepEqual([settled.B.arm, settled.B.fore], [-21, -21]);
   assert.deepEqual([start.A.blade, settled.A.blade, brought.A.blade], [81, 81, 9]);
-  // Every 40 ms, neither blade goes into the other's sword arm; B's point passes A's glove as it lowers, near, and outside it.
+  // Every 40 ms, neither blade goes into the other's sword arm; B's point passes A's cup as it lowers, near, and outside it.
+  // The cup stands further out than the glove, so the point cannot pass the one and be near the other.
   let nearest = Infinity;
+  let outside = null;
   for (let ms = 0; ms <= timeline.duration; ms += 40) {
     const now = poseAt(timeline, ms);
     for (const [who, other] of [["B", "A"], ["A", "B"]]) {
       const { deepest: d } = touch(bladeOf(who, now[who]), armSurface(other, now[other]));
       assert.ok(d > -0.2, `at ${ms} ms: ${who}'s blade goes ${(-d).toFixed(2)} cm into ${other}'s arm`);
-      nearest = Math.min(nearest, d);
+    }
+    const [a, b] = [bladeOf("A", now.A), bladeOf("B", now.B)];
+    for (let k = 30; k <= 88; k++) {
+      const off = outsideBell(a, b.middle(k));
+      // A stands facing +x, left handed in this frame, so the outside of the arm is toward -z.
+      if (off < nearest) [nearest, outside] = [off, b.middle(88).z < a.middle(0).z];
     }
   }
-  assert.ok(nearest < 2, `a blade does pass the other's arm close: ${nearest.toFixed(2)} cm`);
+  assert.ok(nearest > 0 && nearest < 1.5, `B's blade passes A's cup close: ${nearest.toFixed(2)} cm`);
+  assert.ok(outside, "with its point outside it");
 });
 
 // ---------- The drills from the class of 6 December ----------
