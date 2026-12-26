@@ -213,9 +213,10 @@ const roundOutside = () => [
 ];
 const downOutside = () => olderTo("extend", { lean: 6, turn: 76, arm: -22, fore: 2, blade: -3, yaw: 40, hand: -90 });
 // Both come back to where they began: A to his guard and B with his point up, and then B lowers it to level, which he cannot
-// do in one move without his blade passing through A's glove.
+// do in one move without his blade passing through A's glove. His point comes up turned a little less across (`yaw`) than he
+// holds it level, so that it is back on its own side of A's blade before it reaches it, and not through it.
 const bothRecover = () => [
-  { label: "Both recover, B's point up", ms: 400, A: cutA(), B: fencerB({ blade: 60, arm: -5, fore: -5, yaw: 22 }) },
+  { label: "Both recover, B's point up", ms: 400, A: cutA(), B: fencerB({ blade: 60, arm: -5, fore: -5, yaw: 18 }) },
   { label: "B lowers the point to level", ms: 300, hold: 500, B: cutB() },
 ];
 
