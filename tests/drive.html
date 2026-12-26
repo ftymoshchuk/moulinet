@@ -1560,9 +1560,10 @@
         seen.backup = {};
         const out = seen.backup;
 
-        // The two stores, as the page keeps them; changed behind its back the way another tab, or a browser clearing them, would.
+        // The three stores, as the page keeps them; changed behind its back the way another tab, or a browser clearing them, would.
         const SCENES = "moulinet.scenes";
         const POSTURES = "moulinet.postures";
+        const PRACTICE = "moulinet.practice";
         const stored = (key) => win.localStorage.getItem(key);
         const put = (key, value) => {
           if (value === null) win.localStorage.removeItem(key);
@@ -1616,18 +1617,24 @@
         };
         const savedNames = () => $$("#scenes-saved .scene-button__title").map((el) => el.textContent);
         const keptVersions = () => JSON.parse(stored(POSTURES) ?? "null")?.postures ?? null;
+        const practised = () => {
+          const { ticks = {}, notes = {} } = JSON.parse(stored(PRACTICE) ?? "{}");
+          return { ticks, notes };
+        };
+        const clearAll = () => [SCENES, POSTURES, PRACTICE].forEach((key) => put(key, null));
 
-        put(SCENES, null);
-        put(POSTURES, null);
+        clearAll();
         out.box = { shown: visible(fileBox), accept: fileBox.accept, type: fileBox.type, buttons: [button("Back up to a file"), button("Restore from a file")].map((b) => !!b && visible(b)) };
 
         // With nothing kept, there is nothing to back up.
         button("Back up to a file").click();
         out.empty = { ...status(), offered: offered.length, keepAsked };
 
-        // Two scenes and a version of the guard, backed up.
+        // Two scenes, a version of the guard, and ticks and notes, backed up.
         put(SCENES, { version: 1, scenes: [{ id: "two", phrase: phrase("Second drill") }, { id: "one", phrase: phrase("First drill") }] });
         put(POSTURES, { version: 1, postures: { guard: { arm: -30 } } });
+        const NOTES = { "posture:guard": "Weight on the back leg.", "scene:saved:one": "Smaller circles." };
+        put(PRACTICE, { version: 1, ticks: { guard: ["Feet", "Legs"] }, notes: NOTES });
         button("Back up to a file").click();
         const [file] = offered;
         const blob = blobs.get(file?.href);
@@ -1642,19 +1649,24 @@
         });
 
         // The browser clears what the page kept; the file brings it back.
-        put(SCENES, null);
-        put(POSTURES, null);
-        out.cleared = { names: savedNames(), versions: keptVersions() };
+        clearAll();
+        out.cleared = { names: savedNames(), versions: keptVersions(), practised: practised() };
         button("Restore from a file").click();
         out.opened = boxOpened;
-        out.restored = { ...(await restore(contents)), names: savedNames(), versions: keptVersions(), asked: asked.length, keepAsked, tag: !$("#versions-note").classList.contains("hidden") };
+        out.restored = { ...(await restore(contents)), names: savedNames(), versions: keptVersions(), practised: practised(), asked: asked.length, keepAsked, tag: !$("#versions-note").classList.contains("hidden") };
         // Restored on stage, the scene shows its steps.
         $$("#scenes-saved .scene-button")[0].click();
         out.onStage = { title: text("#scene-title"), count: text("#step-count") };
+        // Its note is beside it, and the posture has its ticks and its note.
+        $$("#scenes-saved .scene-button")[1].click();
+        out.sceneNote = $("#notes-text").value;
+        button("Base postures").click();
+        out.posture = { title: text("#base-name"), checked: text("#check-count"), note: $("#notes-text").value };
+        button("Practice library").click();
 
         // Restored again, nothing changes.
-        const before = [stored(SCENES), stored(POSTURES)];
-        out.twice = { ...(await restore(contents)), unchanged: stored(SCENES) === before[0] && stored(POSTURES) === before[1], asked: asked.length };
+        const before = [SCENES, POSTURES, PRACTICE].map(stored);
+        out.twice = { ...(await restore(contents)), unchanged: [SCENES, POSTURES, PRACTICE].every((key, i) => stored(key) === before[i]), asked: asked.length };
 
         // A version of the guard here that is not the backup's: kept, unless the person says to take the backup's.
         put(POSTURES, { version: 1, postures: { guard: { arm: -20 }, parry3: { blade: 100 } } });
@@ -1663,16 +1675,38 @@
         answer = true;
         out.takeTheirs = { ...(await restore(contents)), asked: asked.length, versions: keptVersions() };
 
+        // A note here that says something else than the backup's: kept alone, or with the backup's below it. The scene the other
+        // note is on is here under another id, and its note goes to it there.
+        put(SCENES, { version: 1, scenes: [{ id: "two", phrase: phrase("Second drill") }, { id: "other", phrase: phrase("First drill") }] });
+        put(PRACTICE, { version: 1, ticks: { guard: ["Hand"] }, notes: { "posture:guard": "Look up." } });
+        answer = false;
+        const ask = async () => {
+          asked.length = 0;
+          return { ...(await restore(contents)), asked: [...asked], practised: practised() };
+        };
+        out.keepMyNote = await ask();
+        answer = true;
+        out.bothNotes = await ask();
+        out.bothAgain = await ask();
+
         // A scene of the backup's that is here already under another name is added; one that is the same is not.
         put(SCENES, { version: 1, scenes: [{ id: "mine", phrase: phrase("Mine") }, { id: "one", phrase: phrase("First drill") }] });
         out.merged = { ...(await restore(contents)), names: savedNames() };
 
         // Files that are not a backup, or are one from a newer page, restore nothing.
-        const kept = [stored(SCENES), stored(POSTURES)];
+        const kept = [SCENES, POSTURES, PRACTICE].map(stored);
         out.notBackup = await restore("hello", "notes.txt");
         out.phraseData = await restore($("#phrase-text").value, "phrase.json");
-        out.newer = await restore(JSON.stringify({ kind: "moulinet-backup", version: 2, scenes: [] }));
-        out.untouched = stored(SCENES) === kept[0] && stored(POSTURES) === kept[1];
+        out.newer = await restore(JSON.stringify({ kind: "moulinet-backup", version: 3, scenes: [] }));
+        out.untouched = [SCENES, POSTURES, PRACTICE].every((key, i) => stored(key) === kept[i]);
+
+        // Ticks and notes a newer page keeps are left alone, and the rest is restored.
+        put(SCENES, null);
+        const later = JSON.stringify({ version: 2, ticks: {}, notes: {} });
+        win.localStorage.setItem(PRACTICE, later);
+        win.dispatchEvent(new win.StorageEvent("storage", { key: PRACTICE }));
+        out.newerNotes = { ...(await restore(contents)), names: savedNames(), untouched: stored(PRACTICE) === later };
+        put(PRACTICE, null);
 
         // Scenes saved by a newer page are left alone, and are not backed up in part.
         const future = JSON.stringify({ version: 2, scenes: [] });
@@ -1682,8 +1716,7 @@
         button("Back up to a file").click();
         out.newerHere = { ...status(), offered: offered.length - count, restore: await restore(contents), untouched: stored(SCENES) === future };
 
-        put(SCENES, null);
-        put(POSTURES, null);
+        clearAll();
       }
 
       async function driveRecord(win, doc, seen) {
