@@ -8,7 +8,7 @@
 // The page has three tabs. Live knowledge and Book knowledge are sections, each
 // with a practice library and base postures of its own; the Creator is the third.
 // Book knowledge has the chapters of its book as well, to read in the stage's place.
-import { MAX_BACKUP, backupName, makeBackup, readBackup } from "./backup.js";
+import { MAX_BACKUP, backupName, makeBackup, notesHere, readBackup } from "./backup.js";
 import { placeNotes } from "./marks.js";
 import { BASE_BLADE, BASE_SECTIONS, BOOK_CAMERA, FIGURE_NOTE, MARK_PLACES, basePhrase, basesOf, postureScene } from "./bases.js";
 import { sectionNumber, sectionPlace } from "./book.js";
@@ -62,7 +62,7 @@ import {
   versionedPostures,
   versionsInUse,
 } from "./postures.js";
-import { PRACTICE_KEY, clearTicks, forgetNote, postureNoteKey, readPractice, sceneNoteKey, setNote, setTick } from "./practice.js";
+import { PRACTICE_KEY, clearTicks, differingNotes, forgetNote, postureNoteKey, readPractice, restorePractice, sceneNoteKey, setNote, setTick } from "./practice.js";
 import { keepLayout, readLayout } from "./reading.js";
 import { milestoneLabel, moveTime, pauseTime, recordNote } from "./record.js";
 import { createMotion } from "./motion.js";
@@ -876,16 +876,30 @@ function backupSay(message, tone = "") {
   update();
 }
 
-// "3 scenes and your versions of Guard (tierce) and Parry 3".
-function whatIsIn(sceneCount, postures) {
+// "3 scenes, your versions of Guard (tierce) and Parry 3, ticks on 5 postures, and 4 notes".
+function whatIsIn(sceneCount, postures, tickedCount, noteCount) {
   const parts = [];
   if (sceneCount) parts.push(sceneCount === 1 ? "1 scene" : `${sceneCount} scenes`);
   if (postures.length) parts.push(`your ${postures.length === 1 ? "version" : "versions"} of ${andList.format(postures.map(postureName))}`);
+  if (tickedCount) parts.push(tickedCount === 1 ? "ticks on 1 posture" : `ticks on ${tickedCount} postures`);
+  if (noteCount) parts.push(noteCount === 1 ? "1 note" : `${noteCount} notes`);
   return andList.format(parts);
 }
 
+// What the notes under `keys` are on, for a sentence: "Guard (tierce) and "First drill"", or how many when they are many.
+function notedThings(keys) {
+  if (keys.length > 4) return `${keys.length} postures and scenes`;
+  const posture = postureNoteKey("");
+  const names = keys.map((key) => {
+    if (key.startsWith(posture)) return postureName(key.slice(posture.length));
+    const scene = scenes.find((one) => sceneNoteKey(one.key) === key);
+    return scene ? `"${sceneName(scene.phrase)}"` : "a scene this page no longer has";
+  });
+  return andList.format(names);
+}
+
 const BACKUP_ERRORS = {
-  empty: "Nothing is kept on this device yet: no saved scenes and no versions of the postures, so there is nothing to back up.",
+  empty: "Nothing is kept on this device yet: no saved scenes, no versions of the postures, no ticks and no notes, so there is nothing to back up.",
   newer: "What is kept on this device was saved by a newer version of this page, which this one cannot read whole, so it does not back it up. Reload the page to update it.",
 };
 const RESTORE_ERRORS = {
@@ -900,7 +914,13 @@ const RESTORED_VERSION_ERRORS = {
   newer: "The versions of the postures on this device were saved by a newer version of this page, so this one leaves them alone, and the backup's last only until you leave the page. Reload the page to update it.",
 };
 
-// Offers every saved scene and every version of a posture as one file to download.
+// And when the backup's ticks and notes could not be: they are not taken, and are still in the file.
+const RESTORED_PRACTICE_ERRORS = {
+  storage: "This browser would not keep the ticks and the notes, so they were not restored.",
+  newer: "The ticks and the notes on this device were kept by a newer version of this page, so this one leaves them alone, and the backup's were not restored. Reload the page to update it.",
+};
+
+// Offers everything that is kept on this device as one file to download.
 function backUp() {
   const backup = makeBackup(getStorage());
   if (backup.error) return backupSay(BACKUP_ERRORS[backup.error], backup.error === "empty" ? "warn" : "error");
@@ -911,12 +931,12 @@ function backUp() {
   // Taken back once the browser has had time to start the download.
   setTimeout(() => URL.revokeObjectURL(url), 60_000);
   askToKeep();
-  backupSay(`Backed up ${whatIsIn(backup.scenes.length, Object.keys(backup.postures))} to ${name}. Keep it somewhere safe: Restore from a file brings it back, here or in another browser.`);
+  backupSay(`Backed up ${whatIsIn(backup.scenes.length, Object.keys(backup.postures), Object.keys(backup.ticks).length, Object.keys(backup.notes).length)} to ${name}. Keep it somewhere safe: Restore from a file brings it back, here or in another browser.`);
 }
 
 // Adds what a backup file holds to what is kept here. Scenes that are here already are not added twice, and nothing here
 // is taken away. A posture with a version here and another in the backup keeps the one here unless the person says to
-// take the backup's.
+// take the backup's, and what has a note here and another in the backup keeps both if they say so, or else the one here.
 async function restoreFrom(file) {
   if (file.size > MAX_BACKUP) return backupSay(RESTORE_ERRORS.file, "error");
   let text;
@@ -941,19 +961,32 @@ async function restoreFrom(file) {
     versionError = saveVersions(getStorage(), versionsInUse()).error ?? null;
     usePhrase(state.phrase);
   }
-  askToKeep();
   const made = backup.made ? ` of ${new Intl.DateTimeFormat("en-GB", { dateStyle: "long" }).format(backup.made)}` : "";
+  const notes = notesHere(backup.notes, result.ids);
+  const others = differingNotes(getStorage(), notes);
+  const both =
+    others.length > 0 &&
+    window.confirm(`Your ${others.length === 1 ? "note" : "notes"} on ${notedThings(others)} on this device ${others.length === 1 ? "is" : "are"} not the ${others.length === 1 ? "one" : "ones"} in the backup. Add the backup's below yours? Cancel keeps only yours.`);
+  const { ticked = [], noted = [], room = [], error: practiceError = null } = restorePractice(getStorage(), { ticks: backup.ticks, notes }, both ? `From the backup${made}:` : null);
+  if (ticked.length || noted.length) {
+    practice = readPractice(getStorage());
+    noteShown = null;
+  }
+  askToKeep();
   const said = [];
-  if (result.added || took.length) {
-    said.push(`Restored ${whatIsIn(result.added, took)} from the backup${made}.`);
+  if (result.added || took.length || ticked.length || noted.length) {
+    said.push(`Restored ${whatIsIn(result.added, took, ticked.length, noted.length)} from the backup${made}.`);
     if (result.already) said.push(`${result.already === 1 ? "1 of its scenes was" : `${result.already} of its scenes were`} here already.`);
     // Saved scenes are listed in one section's practice library.
     if (result.added && state.section !== "live") said.push(`Saved scenes are in the practice library of ${TAB_NAMES.live}.`);
-  } else said.push(differ.length ? `Nothing new was restored from the backup${made}.` : `Everything in the backup${made} is here already.`);
+  } else said.push(differ.length || others.length || practiceError ? `Nothing new was restored from the backup${made}.` : `Everything in the backup${made} is here already.`);
   if (differ.length && !replace) said.push(`Your own ${differ.length === 1 ? "version" : "versions"} of ${andList.format(differ.map(postureName))} ${differ.length === 1 ? "is" : "are"} kept.`);
+  if (others.length && !both) said.push(`Your own ${others.length === 1 ? "note" : "notes"} on ${notedThings(others)} ${others.length === 1 ? "is" : "are"} kept.`);
+  if (room.length) said.push(`There is no room for both notes on ${notedThings(room)}, so only yours ${room.length === 1 ? "is" : "are"} kept, and the backup's ${room.length === 1 ? "is" : "are"} still in the file.`);
   if (backup.left) said.push(`${backup.left === 1 ? "1 scene in it" : `${backup.left} scenes in it`} could not be read and ${backup.left === 1 ? "was" : "were"} left out.`);
   if (versionError) said.push(RESTORED_VERSION_ERRORS[versionError]);
-  backupSay(said.join(" "), versionError ? "warn" : "");
+  if (practiceError) said.push(RESTORED_PRACTICE_ERRORS[practiceError]);
+  backupSay(said.join(" "), versionError || practiceError || room.length ? "warn" : "");
 }
 
 // ---------- The person's versions of the postures ----------

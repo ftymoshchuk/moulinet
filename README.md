@@ -70,15 +70,19 @@ save in the Creator are listed below them, with whatever you noted, and a link o
 your browser's storage, so one saved or deleted in another tab of the page
 appears or goes here too.
 
-**Backup.** Your saved scenes and your versions of the postures are on this
-device only, in one browser, and a browser can clear them: when you clear your
-browsing data, when it is short of room, or in a private window when you close it.
+**Backup.** Your saved scenes, your versions of the postures, the points you ticked in
+**Check yourself** and **Your notes** are on this device only, in one browser, and a
+browser can clear them: when you clear your browsing data, when it is short of room, or
+in a private window when you close it.
 **Back up to a file**, at the foot of the practice library, downloads all of them as
 one file, `moulinet-backup-` and the day's date, to keep somewhere safe or to take to
 another browser or another computer. **Restore from a file** reads one back. Restoring
 only adds: a scene that is here already is not added twice, nothing saved here is
 taken away, and where you have a version of a posture here that is not the one in
-the file, it asks before it takes the file's, and keeps yours if you say no. A file
+the file, it asks before it takes the file's, and keeps yours if you say no. The
+file's ticks are added to yours. Where you have a note here that says something else
+than the file's, it asks whether to add the file's below yours, and keeps only yours
+if you say no; a note on a saved scene stays with that scene. A file
 made by a newer version of the page is left for that version to restore. Backing up,
 restoring and saving a scene also ask the browser to keep the page's storage rather
 than clear it when it is short of room; the browser decides, and may ask you.
@@ -88,17 +92,25 @@ The file is JSON, so it can be read, and kept in version control:
 ```json
 {
   "kind": "moulinet-backup",
-  "version": 1,
+  "version": 2,
   "made": "2026-12-08T10:00:00.000Z",
   "scenes": [
     {"id": "…", "phrase": {"name": "…", "steps": […]}}
   ],
-  "postures": {"guard": {"arm": -30}}
+  "postures": {"guard": {"arm": -30}},
+  "ticks": {"guard": ["Feet", "Legs"]},
+  "notes": {
+    "posture:guard": "…",
+    "scene:saved:…": "…"
+  }
 }
 ```
 
 Each scene is one line, as saved, newest first, its phrase as the Creator's phrase
-data has it; the postures are the joints of each of your versions.
+data has it; the postures are the joints of each of your versions; the ticks are the
+points you ticked, by posture; and each note is one line, by what it is on: a posture,
+a scene of the library or, after `saved:`, one of your scenes by its id. A file of
+version 1, which had no ticks and no notes, is still restored.
 
 **Base postures.** One fencer, never a pair, in one posture at a time, with the
 posture described in words: what it is for, and the parts worth looking at,
@@ -265,12 +277,12 @@ it, standing clear of the hand, the guard and the face, the open one larger and 
 ticked one green, and a note can be clicked to open its point;
 **Notes on the figure**, under the stage, turns them off. Points about no one
 part, such as what a parry covers or what the book says, have no note. The ticks
-are kept on this device, for each posture, until you clear them.
+are kept on this device, for each posture, until you clear them, and go into a backup.
 
 **Your notes.** Beside each scene of the practice library and each posture is a
 box for your own notes: a correction from your coach, how it feels when it is
-right, what to work on next. It is kept on this device as you type, and a note
-on a saved scene goes when the scene is deleted.
+right, what to work on next. It is kept on this device as you type and goes into a
+backup, and a note on a saved scene goes when the scene is deleted.
 
 **Correcting a posture by dragging it.** When a posture is seen to be wrong, put it
 right on the figure. With **Edit this posture** open, the figure has a dot on each
@@ -731,8 +743,8 @@ reference link is a web address, the postures people make their own versions of
 the lines of numbers it gives to send on, and how it is kept on the device and
 what is left alone there), the backup file (what it holds, that it reads back as
 it was, which files it refuses, what it takes of a file made by hand or damaged,
-and how restoring adds to what is here without taking anything away or adding a
-scene twice), the parts of a fencer that can be dragged on the stage
+and how restoring adds to what is here without taking anything away, adding a
+scene twice or parting a note from its scene), the parts of a fencer that can be dragged on the stage
 and on the plan from above (a drag turned into joint values that put the part where
 it was taken, for every pose, both fencers and every side of the piste, within the
 sliders' ranges, and the mirror they are shown in), the milestones a recording
@@ -850,7 +862,7 @@ Project layout:
 - `site/js/turn.js`: turning a view by dragging across it, the stage and the motions alike
 - `site/js/scenes.js`: reference links, and the scenes saved on this device
 - `site/js/postures.js`: the postures people make their own versions of, laid over the library's numbers and kept on this device
-- `site/js/backup.js`: the file that backs up the saved scenes and the versions of the postures, and reading it back
+- `site/js/backup.js`: the file that backs up the saved scenes, the versions of the postures, the ticks and the notes, and reading it back
 - `site/js/practice.js`: the points of each posture ticked as right, and the person's own notes, kept on this device
 - `site/js/record.js`: recording in the Creator: a movement acted out by dragging, each part let go of a step that takes as long as the drag did
 - `site/js/handles.js`: the parts of a fencer that can be dragged on the stage in the Creator, and the joint values that put one where it is taken

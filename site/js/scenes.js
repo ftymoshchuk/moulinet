@@ -144,28 +144,32 @@ export function deleteScene(storage, id) {
  * Adds scenes from a backup, `{ id, phrase }` newest first, to the ones saved here, at the top and in their own order, in
  * one write. A scene that is saved here already, as the same phrase, is not added again, and one whose id another scene
  * here has is given a new one. Nothing saved here is changed or taken away. Returns every saved scene, with how many were
- * `added` and how many were here `already`, or `{ error }` as saveScene does.
+ * `added` and how many were here `already`, and `ids`, a Map from each scene's id in the backup to the one it has here, or
+ * `{ error }` as saveScene does.
  */
 export function restoreScenes(storage, entries) {
   const store = readStore(storage);
   if (store.newer) return { error: "newer" };
-  const here = new Set(store.scenes.map(({ phrase }) => phraseToText(phrase)));
+  const here = new Map(store.scenes.map(({ id, phrase }) => [phraseToText(phrase), id]));
   const ids = [...store.scenes, ...store.kept.filter(isPlainObject)];
   const taken = new Set(ids.map(({ id }) => id));
   const restored = [];
+  const placed = new Map();
   let already = 0;
   for (const entry of entries.filter(readable)) {
     const text = phraseToText(entry.phrase);
     if (here.has(text)) {
+      placed.set(entry.id, here.get(text));
       already++;
       continue;
     }
-    here.add(text);
     const id = taken.has(entry.id) ? newId([...ids, ...restored]) : entry.id;
+    here.set(text, id);
+    placed.set(entry.id, id);
     taken.add(id);
     restored.push({ id, phrase: entry.phrase });
   }
-  if (restored.length === 0) return { scenes: store.scenes, added: 0, already };
+  if (restored.length === 0) return { scenes: store.scenes, added: 0, already, ids: placed };
   const scenes = [...restored, ...store.scenes];
-  return write(storage, store, scenes) ? { scenes, added: restored.length, already } : { error: "storage" };
+  return write(storage, store, scenes) ? { scenes, added: restored.length, already, ids: placed } : { error: "storage" };
 }

@@ -2115,6 +2115,7 @@ function driveBackup() {
 }
 
 const BACKUP_DATE = (made) => new Intl.DateTimeFormat("en-GB", { dateStyle: "long" }).format(new Date(made));
+const BACKED_UP = { ticks: { guard: ["Feet", "Legs"] }, notes: { "posture:guard": "Weight on the back leg.", "scene:saved:one": "Smaller circles." } };
 const NOT_A_BACKUP = { text: "That file is not a backup of this page, so nothing was restored.", tone: "error", emptied: true };
 
 test("in a browser, everything kept on this device is backed up to one file, after saying when there is nothing to back up", { skip, timeout: 120_000 }, async () => {
@@ -2124,7 +2125,7 @@ test("in a browser, everything kept on this device is backed up to one file, aft
   const out = seen.backup;
   assert.deepEqual(out.box, { shown: false, accept: ".json,application/json", type: "file", buttons: [true, true] }, "the file box is opened by its button");
   assert.deepEqual(out.empty, {
-    text: "Nothing is kept on this device yet: no saved scenes and no versions of the postures, so there is nothing to back up.",
+    text: "Nothing is kept on this device yet: no saved scenes, no versions of the postures, no ticks and no notes, so there is nothing to back up.",
     tone: "warn",
     offered: 0,
     keepAsked: 0,
@@ -2132,7 +2133,7 @@ test("in a browser, everything kept on this device is backed up to one file, aft
   const { file } = out.backedUp;
   assert.equal(out.backedUp.name, backupName(new Date(file.made)), "named for the day it was made");
   assert.deepEqual(out.backedUp, {
-    text: `Backed up 2 scenes and your version of Guard (tierce) to ${out.backedUp.name}. Keep it somewhere safe: Restore from a file brings it back, here or in another browser.`,
+    text: `Backed up 2 scenes, your version of Guard (tierce), ticks on 1 posture, and 2 notes to ${out.backedUp.name}. Keep it somewhere safe: Restore from a file brings it back, here or in another browser.`,
     tone: "",
     offered: 1,
     name: out.backedUp.name,
@@ -2141,9 +2142,10 @@ test("in a browser, everything kept on this device is backed up to one file, aft
     file,
   });
   assert.equal(file.kind, "moulinet-backup");
-  assert.equal(file.version, 1);
+  assert.equal(file.version, 2);
   assert.deepEqual(file.scenes.map(({ id, phrase }) => [id, phrase.name]), [["two", "Second drill"], ["one", "First drill"]]);
   assert.deepEqual(file.postures, { guard: { arm: -30 } });
+  assert.deepEqual({ ticks: file.ticks, notes: file.notes }, BACKED_UP);
   assert.deepEqual(out.again, { offered: 2, keepAsked: 1 }, "the browser is asked to keep the page's storage once a visit");
   assert.equal(out.revoked, true, "the file's address is taken back once the download has had time to start");
 });
@@ -2151,22 +2153,26 @@ test("in a browser, everything kept on this device is backed up to one file, aft
 test("in a browser, a backup restores what a cleared browser lost, and restored again adds nothing", { skip, timeout: 120_000 }, async () => {
   const out = (await driveBackup()).seen.backup;
   const day = BACKUP_DATE(out.backedUp.file.made);
-  assert.deepEqual(out.cleared, { names: [], versions: null });
+  assert.deepEqual(out.cleared, { names: [], versions: null, practised: { ticks: {}, notes: {} } });
   assert.equal(out.opened, 1, "Restore from a file opens the file box");
   assert.deepEqual(out.restored, {
-    text: `Restored 2 scenes and your version of Guard (tierce) from the backup of ${day}.`,
+    text: `Restored 2 scenes, your version of Guard (tierce), ticks on 1 posture, and 2 notes from the backup of ${day}.`,
     tone: "",
     emptied: true,
     names: ["Second drill", "First drill"],
     versions: { guard: { arm: -30 } },
+    practised: BACKED_UP,
     asked: 0,
     keepAsked: 1,
     tag: true,
   });
   assert.deepEqual(out.onStage, { title: "Second drill", count: "02 / 02" });
+  assert.equal(out.sceneNote, "Smaller circles.", "the first drill's note is beside it");
+  assert.deepEqual(out.posture, { title: "Guard (tierce)", checked: out.posture.checked, note: "Weight on the back leg." });
+  assert.match(out.posture.checked, /^2 of \d+ right$/, "the guard has its two ticks");
   assert.deepEqual(out.twice, { text: `Everything in the backup of ${day} is here already.`, tone: "", emptied: true, unchanged: true, asked: 0 });
   assert.deepEqual(out.merged, {
-    text: `Restored 1 scene from the backup of ${day}. 1 of its scenes was here already.`,
+    text: `Restored 1 scene and 1 note from the backup of ${day}. 1 of its scenes was here already.`,
     tone: "",
     emptied: true,
     names: ["Second drill", "Mine", "First drill"],
@@ -2192,12 +2198,36 @@ test("in a browser, restoring asks before a version of a posture here is replace
   }, "a version only here stays");
 });
 
+test("in a browser, restoring asks before a note is added below one here that says something else, and never writes over it", { skip, timeout: 120_000 }, async () => {
+  const out = (await driveBackup()).seen.backup;
+  const day = BACKUP_DATE(out.backedUp.file.made);
+  const asked = ["Your note on Guard (tierce) on this device is not the one in the backup. Add the backup's below yours? Cancel keeps only yours."];
+  const ticks = { guard: ["Hand", "Feet", "Legs"] };
+  assert.deepEqual(out.keepMyNote, {
+    text: `Restored ticks on 1 posture and 1 note from the backup of ${day}. 2 of its scenes were here already. Your own note on Guard (tierce) is kept.`,
+    tone: "",
+    emptied: true,
+    asked,
+    practised: { ticks, notes: { "posture:guard": "Look up.", "scene:saved:other": "Smaller circles." } },
+  }, "the note on the first drill goes to it under the id it has here");
+  const notes = { "posture:guard": `Look up.\n\nFrom the backup of ${day}:\nWeight on the back leg.`, "scene:saved:other": "Smaller circles." };
+  assert.deepEqual(out.bothNotes, { text: `Restored 1 note from the backup of ${day}. 2 of its scenes were here already.`, tone: "", emptied: true, asked, practised: { ticks, notes } });
+  assert.deepEqual(out.bothAgain, { text: `Everything in the backup of ${day} is here already.`, tone: "", emptied: true, asked: [], practised: { ticks, notes } });
+});
+
 test("in a browser, a file that is not a backup, or one from a newer page, restores nothing, and a newer page's scenes are not backed up", { skip, timeout: 120_000 }, async () => {
   const out = (await driveBackup()).seen.backup;
   assert.deepEqual(out.notBackup, NOT_A_BACKUP);
   assert.deepEqual(out.phraseData, NOT_A_BACKUP, "a scene's phrase data is not a backup");
   assert.deepEqual(out.newer, { text: "That backup was made by a newer version of this page, so this one does not restore it. Reload the page to update it.", tone: "error", emptied: true });
   assert.equal(out.untouched, true);
+  assert.deepEqual(out.newerNotes, {
+    text: `Restored 2 scenes from the backup of ${BACKUP_DATE(out.backedUp.file.made)}. The ticks and the notes on this device were kept by a newer version of this page, so this one leaves them alone, and the backup's were not restored. Reload the page to update it.`,
+    tone: "warn",
+    emptied: true,
+    names: ["Second drill", "First drill"],
+    untouched: true,
+  });
   assert.deepEqual(out.newerHere, {
     text: "What is kept on this device was saved by a newer version of this page, which this one cannot read whole, so it does not back it up. Reload the page to update it.",
     tone: "error",
