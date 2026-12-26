@@ -9,6 +9,7 @@ import { test } from "node:test";
 
 import { PRESETS } from "../site/js/library.js";
 import { INVITATIONS } from "../site/js/movements.js";
+import { inPair } from "../site/js/pairs.js";
 import { buildTimeline, poseAt, resolvePose, samePose } from "../site/js/phrase.js";
 import { asDrawn, assertClear, assertLands, bladeOf, crossing, ownBody, touch } from "./contact.js";
 
@@ -74,7 +75,7 @@ test("each cut from the bind starts with the pupil's blade bound in the master's
       assert.ok(cross && apart < 1.7, `${where}: the blades are in contact, ${apart.toFixed(2)} cm apart`);
       assert.ok(landing.end - landing.holdStart >= 400, `${where}: held to be looked at`);
       const back = after.find(({ label }) => label.startsWith("“Position!”"));
-      assert.ok(samePose(back.A, resolvePose({ pose: "tierce", x: 0 })), `${where}: back in tierce position`);
+      assert.ok(samePose(back.A, resolvePose(inPair("tierce", 0))), `${where}: back in tierce position`);
     }
     const [first, last] = [timeline.steps[0], timeline.steps.at(-1)];
     assert.ok(samePose(first.A, last.A) && samePose(first.B, last.B), `${id}: it ends as it began, to be played again`);

@@ -8,6 +8,7 @@ import { test } from "node:test";
 
 import { skeleton } from "../site/js/figure.js";
 import { POSES, PRESETS } from "../site/js/library.js";
+import { inPair, master, pupil } from "../site/js/pairs.js";
 import { buildTimeline, playOn, poseAt, readingPace, resolvePose, samePose } from "../site/js/phrase.js";
 import { assertClear, assertLands, bodySurface } from "./contact.js";
 
@@ -76,13 +77,24 @@ test("at half speed every step of the pair exercises is on show long enough for 
   }
 });
 
+test("in a pair each position is the book's, held with the point more to the side of the hand and nothing else changed", () => {
+  for (const position of INVITATIONS) {
+    const [alone, facing] = [resolvePose({ pose: position, x: 0 }), resolvePose(inPair(position, 0))];
+    for (const joint of Object.keys(alone)) if (joint !== "yaw") assert.equal(facing[joint], alone[joint], `${position}: ${joint}`);
+    // Tierce and seconde are held on the right, which is where z is less.
+    const [tip, inPlace] = [facing, alone].map((p) => skeleton(p).tip[2]);
+    if (["tierce", "seconde"].includes(position)) assert.ok(tip < inPlace && tip > inPlace - 15, `${position}: ${(inPlace - tip).toFixed(0)} cm further out`);
+    else assert.equal(tip, inPlace, position);
+  }
+});
+
 test("an invitation is the position of the same name with the point outside the line (§19): further to the side than the shoulders, and no part of the stance changed", () => {
   // Across the piste, in the fencer's own frame, the sword shoulder is on one side of the middle and the rear one on the other.
   const { sh, rs } = skeleton(resolvePose({ pose: "tierce" }));
   // Tierce and seconde guard the outside, so the point goes out beyond the sword shoulder; the others the inside.
   const outside = { tierce: true, seconde: true, prime: false, quarte: false, quinte: false };
   for (const { invitation, timeline, given } of EXERCISES) {
-    const [position, held] = [resolvePose({ pose: invitation, x: 300 }), given.B];
+    const [position, held] = [resolvePose(master(invitation)), given.B];
     assert.ok(samePose(timeline.steps[0].B, position), `${invitation}: it starts from the position`);
     for (const joint of ["x", "footF", "hipX", "hipY", "lean", "turn", "hand"]) assert.equal(held[joint], position[joint], `${invitation}: ${joint}`);
     const [before, tip] = [skeleton(position).tip[2], skeleton(held).tip[2]];
@@ -95,7 +107,7 @@ test("an invitation is the position of the same name with the point outside the 
 });
 
 test("each cut is the book's straight cut, with the lunge: the arm bends a little, the point leaves the line by a small arc, the arm goes out before the foot, and “Position!” is tierce again", () => {
-  const tierce = resolvePose({ pose: "tierce", x: 0 });
+  const tierce = resolvePose(pupil());
   const elbow = (p) => 180 - Math.abs(p.fore - p.arm);
   const apart = (a, b) => Math.hypot(...skeleton(a).tip.map((v, i) => v - skeleton(b).tip[i]));
   for (const { invitation, timeline, landing } of EXERCISES) {

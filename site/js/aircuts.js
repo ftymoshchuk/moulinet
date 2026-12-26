@@ -6,7 +6,7 @@
 // The book lists which cuts are made from which position, and with which swing. It says that they are "identical with the
 // sabre swings described above", and gives no times; the times here are this page's own.
 
-import { COUNTERS, COVERED, FOOT, HALF_COUNTERS, INVITATIONS, LUNGE, PRIME_ON_THE_WAY, STANCE, inTheBook, named, solo } from "./movements.js";
+import { COUNTERS, COVERED, FOOT, HALF_COUNTERS, INVITATIONS, LUNGE, STANCE, inTheBook, named, solo } from "./movements.js";
 
 // Where each cut lands, in the lunge: on the opponent of the pair exercises, who stands a lunge away. The hand is as the book
 // has it at the end of the swing to each target (§10): the edge down for the head, out to the right for the outer face, up and
@@ -186,11 +186,15 @@ export const inPosition = (position, x) => ({ pose: position, x });
 export const inInvitation = (position, x, adj) => ({ pose: position, x, adj: { ...INVITATIONS[position], ...adj } });
 export const recover = (x, command, A) => [
   { label: `“${command}” The front leg pushes off, and the body comes back`, ms: 260, A: inStance(x, { ...HOMEWARD[A.pose], hipX: 62, hipY: 67, footF: 118, liftF: 4, lean: 5, turn: 66 }) },
-  ...(A.pose === "prime" ? [{ label: "The hand comes back in front of the chest, the point sinking", ms: 220, A: { pose: "prime", x, adj: PRIME_ON_THE_WAY } }] : []),
   { label: `In the ${A.pose} ${A.adj ? "invitation" : "position"}`, ms: 280, hold: 450, A },
 ];
-// From prime the forearm, folded in front of the chest, first opens as the hand goes forward.
-const outOfPrime = (x, command) => ({ label: `${command} The hand comes out in front`, ms: 200, A: { pose: "prime", x, adj: PRIME_ON_THE_WAY } });
+// A swing at a target from one of the positions. From prime, where the point hangs on the left, a circular swing that begins by
+// raising the sabre first has the point come up on that side: straight up, the hand would have to turn right over in no time.
+const swingFrom = (position, x, kind, target, command) => {
+  if (position !== "prime" || kind === "short" || (kind === "inner" && target === "head")) return swing(x, kind, target, command);
+  const rising = { arm: -16, armYaw: 14, fore: 14, foreYaw: 40, blade: 0, yaw: 45, hand: -120 };
+  return [{ label: `${command} The point comes up on the left`, ms: 200, A: { pose: "prime", x, adj: rising } }, ...swing(x, kind, target)];
+};
 // The step forward of §14, the sabre staying in its position.
 export const stepForward = (x, position, command) => [
   { label: `${command} The front foot steps forward`, ms: 200, A: { pose: position, x, adj: { hipX: 46, footF: STANCE + 18, liftF: 5 } } },
@@ -220,18 +224,16 @@ const LISTS = {
 const backTo = (position) => (position === "tierce" ? "Position!" : `${named(position)} position!`);
 const startsIn = (position, x = CUT_AT) => ({ label: `“${named(position)} position!”`, hold: 700, A: inPosition(position, x) });
 
-const airCut = (position, [kind, target]) => {
-  const command = `“With ${kind} swing, ${TARGETS[target]} cut – one!”`;
-  const steps = position === "prime" ? [outOfPrime(CUT_AT, command), ...swing(CUT_AT, kind, target)] : swing(CUT_AT, kind, target, command);
-  return [...steps, ...recover(CUT_AT, backTo(position), inPosition(position, CUT_AT))];
-};
+const airCut = (position, [kind, target]) => [
+  ...swingFrom(position, CUT_AT, kind, target, `“With ${kind} swing, ${TARGETS[target]} cut – one!”`),
+  ...recover(CUT_AT, backTo(position), inPosition(position, CUT_AT)),
+];
 const airCutForward = (position, [kind, target]) => {
   const x = CUT_AT + FOOT;
   const { forward = "Forward," } = LISTS[position];
   return [
     ...stepForward(CUT_AT, position, `“${forward} with ${kind} swing, ${TARGETS[target]} cut – one!”`),
-    ...(position === "prime" ? [outOfPrime(x, "Straight on:")] : []),
-    ...swing(x, kind, target, position === "prime" ? "" : "Straight on:"),
+    ...swingFrom(position, x, kind, target, "Straight on:"),
     ...recover(x, backTo(position), inPosition(position, x)),
   ];
 };
@@ -273,7 +275,7 @@ const airCuts = (position) => {
 const straightOn = (kind) => `Straight on, with ${kind} swing:`;
 const commanded = (parry, target) => `“${named(parry)} and ${TARGETS[target]} cut – one!”`;
 const covers = (position) => `${COVERED[position]} ${position === "quinte" ? "is" : "are"} covered`;
-const cutFrom = (x, [kind, target], position) => (position === "prime" ? [outOfPrime(x, straightOn(kind)), ...swing(x, kind, target)] : swing(x, kind, target, straightOn(kind)));
+const cutFrom = (x, [kind, target], position) => swingFrom(position, x, kind, target, straightOn(kind));
 const simple = (into, [kind, target]) => [
   { label: `${commanded(into, target)} The parry swing: ${covers(into)}`, ms: 320, hold: 120, A: inInvitation(into, CUT_AT) },
   ...cutFrom(CUT_AT, [kind, target], into),
@@ -304,13 +306,10 @@ const backInto = (x, into, label, ms) => [
 const invited = (position, i) => ({ label: `${named(position)} invitation`, ...(i ? { ms: 450, hold: 500 } : { hold: 700 }), A: inInvitation(position, CUT_AT) });
 const again = (A) => recover(A.x, "Position!", A);
 const intoPosition = (position, before) => {
-  if (position !== "prime" && before !== "prime") return [{ ...startsIn(position), ms: 450, hold: 500 }];
-  const command = `“${named(position)} position!”`;
-  if (position === "prime") return [{ ...outOfPrime(CUT_AT, command), ms: 380 }, { label: "And in front of the chest", ms: 300, hold: 500, A: inPosition(position, CUT_AT) }];
+  if (before !== "prime") return [{ ...startsIn(position), ms: 450, hold: 500 }];
   return [
-    outOfPrime(CUT_AT, command),
     // The hand turns back the way it came, and not on round.
-    { label: "The thumb turns up again", ms: 180, A: { pose: position, x: CUT_AT, adj: { arm: -50, armYaw: 8, fore: -4, foreYaw: 46, blade: -10, yaw: 56, hand: -70 } } },
+    { label: `“${named(position)} position!” The thumb turns up again`, ms: 280, A: { pose: position, x: CUT_AT, adj: { arm: -50, armYaw: 8, fore: -4, foreYaw: 46, blade: -10, yaw: 56, hand: -70 } } },
     { label: `In the ${position} position`, ms: 220, hold: 500, A: inPosition(position, CUT_AT) },
   ];
 };

@@ -14,7 +14,7 @@ export const LUNGE = { hipX: 83.1, hipY: 54.6, footF: 133 };
 // The five sabre positions with the point outside the line, each set over the pose of the position. It is how the sabre is
 // held for an invitation (§19), and where a parry swing takes it: a swing is a parry swing because the point goes further out
 // of the line than in the position (§12). The arm is held as the book's photographs of the invitations have it (Figs. 18 to
-// 23): further out than in the position for seconde, prime and quinte.
+// 23): further out than in the position for seconde and quinte, and a little lower for prime.
 export const INVITATIONS = {
   tierce: { arm: -32, fore: 6, blade: 40, yaw: -24 },
   seconde: { arm: 0, armYaw: -8, fore: -10, foreYaw: 7, blade: -20, yaw: -22 },
@@ -22,10 +22,6 @@ export const INVITATIONS = {
   quarte: { yaw: 50 },
   quinte: { arm: -20, fore: 66, blade: 20, yaw: 66 },
 };
-
-// Between prime position and any other the forearm, folded across in front of the chest, opens as the hand goes forward, and the
-// blade hangs all the while: the hand goes round by the left on the way, there and back, or the wrist would have to bend too far.
-export const PRIME_ON_THE_WAY = { arm: -12, armYaw: 15, fore: -6, foreYaw: 46, blade: -80, yaw: 69, hand: -180 };
 
 export const named = (word) => word[0].toUpperCase() + word.slice(1);
 // The kinds of movement, as the practice library has them under headings.
