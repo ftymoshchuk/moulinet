@@ -25,9 +25,9 @@ book, the scene, the posture and the part of the book, and comes back to it.
 **Live knowledge: the practice library.** Scenes to practise from, each with the kind of learning
 it comes from, such as a class taken in person, a video or a book, the event it
 was noted at and a link to a reference, such as a video of the bout. The library
-holds only what was learned live: seven of the eight built in are drills from two classes, as
-they were taught there, and the eighth is the first of the Borsody school's. The page opens paused, and so does each scene you pick;
-nothing on it plays until you press Play. Under the stage each step of the scene
+holds only what was learned live: seven of the nine built in are drills from two classes, as
+they were taught there, and the other two are the Borsody school's. The page opens paused,
+and so does each scene you pick; nothing on it plays until you press Play. Under the stage each step of the scene
 is a card: a small drawing of the fencers in it, who moves into it (A, B or both,
 in the colours of their blade paths), when it is reached, and its label. Pick one
 to go to it.
@@ -64,14 +64,18 @@ on the outside of the raised forearm; then he moves back to guard. B stands 10 c
 nearer than in the drills of November, so that his cut reaches the glove from the
 guard.
 
-The eighth has a heading of its own, **Borsody school**: the cut to the head in the five
-steps the school teaches it in. From guard, the cup turns, so that the edge faces the
-target; the blade goes onto the target, very close to the opponent's mask; the fingers
-cut, the arm and the hand staying where they are; the hand comes back very close to
-guard, but not there yet; and the cup turns back as the hand returns to guard. The two
-stand near enough for the arm to reach without a lunge; that distance and the timing are
-this page's choice. It is a pilot: more of the school's technique can go under the same
-heading, in `site/js/borsody.js`.
+The last two have a heading of their own, **Borsody school**: the cut to the head and the
+cut to the glove, each in the five steps the school teaches it in. From guard, the cup
+turns, so that the edge faces the target, and for the glove the blade is aimed at it; the
+blade goes very close to the target, the opponent's mask or the top of the glove, without
+touching it; the fingers cut, the arm and the hand staying where they are; the cup turns
+back to protection with the arm still out; and the arm moves back to guard. Both cuts are
+made with the tip of the blade. The cut to the head is made at an angle: the arm goes out
+no higher than the shoulder and the blade goes up from it to the head, so that the cup is
+in the way of a cut at the arm. The two stand near enough for the arm to reach without a
+lunge; that distance, how far the cup turns, how steep the angle is and the timing are
+this page's choice. They are a pilot: more of the school's technique can go under the
+same heading, in `site/js/borsody.js`.
 
 The drills say where they come from: live learning, at Warsaw advanced sabre on 15
 November or 6 December 2026, or at the Borsody fencing school. A scene's source shows as a tag on its card. Scenes you
@@ -375,7 +379,7 @@ camera turns it from there.
 The library and the Creator, which play scenes, add:
 - **Playback** at ¼, ½ or full speed, a step at a time, or scrubbed along the
   timeline, looped or once through. The pair exercises of the books, and the Borsody
-  school's cut, go through short steps at a cut's own speed, so at ½ and ¼ speed they
+  school's cuts, go through short steps at a cut's own speed, so at ½ and ¼ speed they
   are slowed further, each movement evenly from start to end, until every step is on
   show long enough for its title to be read; at full speed they keep their own time.
 - **Motion ghosts and blade paths** show how each moment was reached: four
@@ -791,9 +795,10 @@ internal moulinet going all the way round from the elbow, inside the arm and in 
 of the body, before the hand pushes forward into the cut on the head, B's circular cut
 made the same way, and each cut of the exercise level and edge first on the outside of
 the glove or the raised forearm, with no blade going into an arm and the blades
-passing each other, never through each other; and the Borsody school's cut to the head,
-each of its five steps doing what it says and nothing else, the fingers alone landing the
-edge on top of the head), the sword arm (in every scene the elbow never
+passing each other, never through each other; and the Borsody school's two cuts,
+each of their five steps doing what it says and nothing else, the fingers alone landing the
+tip on top of the head or the glove, and the cup in the way of a cut at the arm that is
+out), the sword arm (in every scene the elbow never
 jumping, the forearm turning and the grip lying in the hand no further than they can, the hand
 turning the short way through a run of steps, a stretched arm drawn stretched, and the planning
 moving nothing but the elbow), the sabre and the glove (the parts of the one, its edge and its guard,

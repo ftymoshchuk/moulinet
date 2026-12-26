@@ -233,6 +233,7 @@ test("in a browser, the practice library holds the drills from the classes and t
     { title: "Palm turned in, cut to the glove, arm drawn back, cut again", pressed: "true", card: "Pair · 10 steps · 4.8 s", ...LIVE, play: "Play", count: "01 / 10", solo: false, camera: "0", time: "0.00 / 4.76 s", scrubbedTo: "10 / 10" },
     { title: "Palm turned in, two cuts to the glove, step back to quinte, circular cut to the arm", pressed: "true", card: "Pair · 20 steps · 7.1 s", ...LIVE, play: "Play", count: "01 / 20", solo: false, camera: "0", time: "0.00 / 7.14 s", scrubbedTo: "20 / 20" },
     { title: "Cut to the head in five steps", pressed: "true", card: "Pair · 6 steps · 5.6 s", ...LIVE, play: "Play", count: "01 / 06", solo: false, camera: "0", time: "0.00 / 5.56 s", scrubbedTo: "06 / 06" },
+    { title: "Cut to the glove in five steps", pressed: "true", card: "Pair · 6 steps · 5.6 s", ...LIVE, play: "Play", count: "01 / 06", solo: false, camera: "0", time: "0.00 / 5.56 s", scrubbedTo: "06 / 06" },
   ]);
   // A built-in scene says which class it was learned in, has no link to give, and cannot be deleted.
   assert.deepEqual(seen.builtIn, {
@@ -400,7 +401,7 @@ test("in a browser, book knowledge opens on the pair exercises made from the boo
   // Borsody school's come after them under its own.
   assert.deepEqual(seen.bookList, headed(BOOK_SCENES));
   assert.deepEqual(seen.liveList, headed(LIVE_SCENES));
-  assert.deepEqual(seen.liveList.slice(-2), ["# Borsody school", "Cut to the head in five steps"]);
+  assert.deepEqual(seen.liveList.slice(-3), ["# Borsody school", "Cut to the head in five steps", "Cut to the glove in five steps"]);
   // What is said under the photographs is about the ones there: one fencer's swings, or a master and a pupil.
   assert.match(seen.figureNotes.solo, /^As printed in the book\. Each photograph is the first movement of its swing/);
   assert.match(seen.figureNotes.pair, /master/);
