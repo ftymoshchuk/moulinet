@@ -88,14 +88,15 @@ export const POSES = {
   // arm, the blade and the hand. The book's hand positions are the ones the hand
   // slider names: its 6th attitude is the 2/3, its 5th the 3/4. Where the book
   // puts the hand across the body (prime, quarte, low quarte 1, sixte), the arm is
-  // turned out of the plane of its shoulder (armYaw, foreYaw). In tierce and seconde
+  // turned out of the plane of its shoulder (armYaw, foreYaw). The edge in prime, left
+  // and up, is between the fourth position and the first, the 4/1. In tierce and seconde
   // the blade slants in from the hand, as Figs. 7 and 8 have it; two fencers a lunge
   // apart hold it more to the side of the hand (FACING in pairs.js).
   basicStance: { hipX: 6, hipY: 97, footF: 12, toeBack: 0, turn: 45, arm: 0, fore: 0, blade: 0, yaw: 12, hand: -90 },
   atEase: { hipX: 17, hipY: 94, footF: 34, turn: 45, arm: -90, fore: -90, blade: -58, hand: -90, rArm: -100, rFore: -95 },
   tierce: { arm: -41, fore: 2, blade: 28, yaw: 16, hand: -45 },
   seconde: { arm: -28, armYaw: -4, fore: 6, foreYaw: -6, blade: -25, yaw: 13, hand: -135 },
-  prime: { arm: 14, armYaw: 2, fore: -98, foreYaw: 57, blade: -57, yaw: 30, hand: -270 },
+  prime: { arm: -17, armYaw: 10, fore: 1, foreYaw: 44, blade: -58, yaw: 36, hand: -225 },
   quinte: { arm: -14, fore: 89, blade: 20, yaw: 62, hand: -180 },
   quarte: { arm: -95, fore: 0, foreYaw: 45, blade: 60, yaw: 42, hand: 45 },
   lowTierce: { arm: -95, fore: -20, blade: 51, yaw: -10, hand: -90 },

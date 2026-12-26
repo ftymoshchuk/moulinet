@@ -144,13 +144,12 @@ test("in a circular swing the point goes behind the body, by the left in an inne
     if (kind !== "short" || target !== "head") for (const J of behind) assert.ok((byTheLeft ? 1 : -1) * J.tip[Z] > 0, `${where}: the point behind the body is ${J.tip[Z].toFixed(0)} cm to the left`);
     if (kind !== "short") continue;
     const back = steps.findIndex(({ label }) => label.startsWith("Forward along the same path")) - 1;
-    // As many steps go back as come forward again; from prime the hand comes out in front of the chest before them.
-    const first = 2 * back + 2 - steps.length;
-    const [out, home] = [[steps[first].holdStart, steps[back].holdStart], [steps[back].end, steps.at(-2).holdStart]].map(([from, to]) => during(timeline, from, to, 4).map((p) => ({ tip: skeleton(p).tip, x: p.hipX })));
+    assert.equal(steps.length, 2 * back + 2, `${where}: as many steps go back as come forward again`);
+    const [out, home] = [[steps[0].holdStart, steps[back].holdStart], [steps[back].end, steps.at(-2).holdStart]].map(([from, to]) => during(timeline, from, to, 4).map((p) => ({ tip: skeleton(p).tip, x: p.hipX })));
     const off = Math.max(...out.map(({ tip }) => Math.min(...home.map((there) => Math.hypot(...tip.map((v, i) => v - there.tip[i] + (i === X ? there.x - 41 : 0)))))));
     assert.ok(off < 22, `${where}: the way forward is ${off.toFixed(0)} cm from the way back`);
     const taking = (some) => some.reduce((sum, { start, holdStart }) => sum + holdStart - start, 0);
-    assert.ok(taking(steps.slice(back + 1, -1)) < taking(steps.slice(first, back)), `${where}: forward is faster`);
+    assert.ok(taking(steps.slice(back + 1, -1)) < taking(steps.slice(0, back)), `${where}: forward is faster`);
   }
 });
 

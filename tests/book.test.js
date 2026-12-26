@@ -12,7 +12,8 @@ import { FIGURES } from "../site/js/book.js";
 import { gripFrame, skeleton } from "../site/js/figure.js";
 import { HAND_POSITIONS, POSES } from "../site/js/library.js";
 import { resolvePose } from "../site/js/phrase.js";
-import { elbowOf } from "./contact.js";
+import { poseRig } from "../site/js/rig.js";
+import { elbowOf, figures } from "./contact.js";
 
 const GROUP = "Leszák, 1906";
 // The postures, in the order the book gives them (§5, §7, then the sabre positions of §11).
@@ -138,11 +139,21 @@ test("seconde (§11 II): the point level with the right hip in the low line, the
 
 test("prime (§11 III): the hand in front of the chest with the basket at shoulder height, the point at the left knee in the low line, the edge toward the left", () => {
   const t = take("prime");
-  assert.ok(t.hand[2] > 0, "the hand has come across the body to the left of the middle");
+  within(t.hand[2], t.J.rs[2], 10, "the hand has come across the body to the left shoulder");
   within(t.hand[1] + 6, t.J.sh[1], 8, "the upper edge of the basket is at the height of the shoulder");
   within(t.tip[1], t.J.kB[1], 8, "the point is at the height of the left knee, the back one");
   assert.ok(t.tip[2] > t.hand[2], "and goes on to the left of the hand");
-  assert.ok(t.edge[2] > 0.7, "the edge faces left: the nearest position the model has to left and up");
+  assert.equal(HAND_POSITIONS[t.pose.hand], "4/1", "the hand is between the fourth position, the edge left, and the first, the edge up");
+  assert.ok(t.edge[1] > 0.5 && t.edge[2] > 0.5, "the edge faces obliquely left and up");
+  // Figs. 9 and 20: the arm goes out in front of the chest, level and not folded, and the elbow is not raised out to the side.
+  assert.ok(bend(t) > 105 && bend(t) < 140, `the elbow is bent moderately (${bend(t).toFixed(0)}°)`);
+  assert.ok(t.hand[0] - t.J.sh[0] > 45, "the hand is well out in front of the shoulder");
+  const { rig } = figures.A;
+  const { at } = poseRig(rig, t.pose);
+  const [shoulder, elbow, wrist] = ["upperarm01.L", "lowerarm01.L", "wrist.L"].map((bone) => at[rig.at[bone]]);
+  within(elbow.y, shoulder.y, 4, "as it is drawn the elbow is level with the shoulder");
+  within(wrist.y, elbow.y, 4, "and the forearm is level");
+  within(elbow.z, shoulder.z, 4, "and the elbow is in front of the shoulder");
 });
 
 test("quinte (§11 IV): the basket in front of the right temple, the blade across above the head, its point left of the left temple and higher", () => {

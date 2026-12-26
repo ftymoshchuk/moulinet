@@ -7,7 +7,7 @@
 // page's own.
 
 import { LANDING } from "./aircuts.js";
-import { BOOK, FOOT, INVITATIONS, LUNGE, PRIME_ON_THE_WAY, STANCE, inTheBook } from "./movements.js";
+import { BOOK, FOOT, INVITATIONS, LUNGE, STANCE, inTheBook } from "./movements.js";
 
 // The master stands a lunge away from the pupil.
 export const MASTER_AT = 300;
@@ -29,16 +29,11 @@ export const pupil = (adj, x = 0) => inPair("tierce", x, adj && { yaw: 0, ...adj
 export const master = (position, adj, x = MASTER_AT) => inPair(position, x, adj);
 /** What the master does for the length of a scene: gives an invitation, `steps` happen, and the master takes it back. */
 const during = (invitation, x, first, steps) => {
-  // How long the move into the invitation and back out of it takes, and the step it goes through where it has one.
-  const ms = invitation === "prime" ? 220 : 380;
-  const onTheWay = (label) => (invitation === "prime" ? [{ label, ms, B: master("prime", PRIME_ON_THE_WAY, x) }] : []);
   return [
     { label: first, hold: 500, A: pupil(), B: master(invitation, null, x) },
-    ...onTheWay("B takes the hand out in front"),
-    { label: "B gives the invitation: the point goes outside the line", ms, hold: 400, B: master(invitation, INVITATIONS[invitation], x) },
+    { label: "B gives the invitation: the point goes outside the line", ms: 380, hold: 400, B: master(invitation, INVITATIONS[invitation], x) },
     ...steps,
-    ...onTheWay("B takes the hand back"),
-    { label: `B is back in ${invitation} position`, ms, hold: 400, B: master(invitation, null, x) },
+    { label: `B is back in ${invitation} position`, ms: 380, hold: 400, B: master(invitation, null, x) },
   ];
 };
 const SLOWED = "At ½× and ¼× it is slowed further, so that each step can be read.";
@@ -65,7 +60,7 @@ const THRUST_AT = MASTER_AT + 14;
 const THRUSTS = {
   tierce: { side: "inside", line: sabre(-2, -1, 3, -5, -4, 2, -90), leaning: sabre(0, 2, -2, 2, -2, -3, -90), point: { ...LUNGE, hipX: 83.2, lean: 11, turn: 60, ...sabre(2, -2, 3, -3, 8, 1, -90) }, off: [6, -8, { arm: 3, armYaw: -4, foreYaw: -6 }] },
   seconde: { side: "above", line: sabre(-1, 2, 4, -1, -2, 5, -90), leaning: sabre(-1, -1, 4, -3, 2, 6, -90), point: { ...LUNGE, hipX: 83.7, lean: 12, turn: 66, ...sabre(22, 0, 25, 4, 4, 2, -90) }, off: [-7, -12] },
-  prime: { side: "below", line: sabre(-2, 2, 3, 4, -11, 9, -90), leaning: sabre(1, 3, -1, 1, -12, 10, -90), point: { ...LUNGE, hipX: 82.2, lean: 8, turn: 60, ...sabre(6, 11, 10, 8, -9, 6, -90) }, off: [-11, 15] },
+  prime: { side: "below", line: sabre(-2, 2, 3, 4, -11, 9, -90), leaning: sabre(1, 3, -1, 1, -12, 10, -90), point: { ...LUNGE, hipX: 82.2, lean: 8, turn: 60, ...sabre(6, 11, 10, 8, -9, 6, -90) }, off: [-11, 18] },
   quarte: { side: "outside", line: sabre(2, -2, 2, -2, -10, 9, -90), leaning: sabre(2, -1, -5, 1, -6, 5, -90), point: { ...LUNGE, hipX: 81, lean: 9, turn: 57, ...sabre(14, 4, 6, -1, -7, 12, -90) }, off: [-1, -3, { arm: 13, armYaw: 13, foreYaw: -5 }] },
   quinte: { side: "below", line: sabre(-4, 1, 3, 2, -12, -1, -90), leaning: sabre(-1, 0, -1, 4, -13, -4, -90), point: { ...LUNGE, hipX: 83.1, lean: 8, turn: 63, ...sabre(1, 4, 4, 2, -7, -5, -90) }, off: [6, -2] },
 };
@@ -101,7 +96,6 @@ const stepsBack = (x, held, command, from, to) => [
   { label: `${command} The back foot goes a foot-length back`, ms: 280, A: inPair(held, x - FOOT, { hipX: 53, footF: STANCE + FOOT }), ...(to !== from && { B: invites(from, { hipX: 46, footF: STANCE + 18, liftF: 5 }) }) },
   { label: "The front foot comes back after it", ms: 300, hold: 200, A: inPair(held, x - FOOT), ...(to !== from && { B: invites(to) }) },
 ];
-const byPrime = (x, label) => ({ label, ms: 260, A: inPair("prime", x, PRIME_ON_THE_WAY) });
 const inThe = (position, x, command) => ({ label: `“${command}” A is in ${position} position`, ms: 420, hold: 400, A: inPair(position, x) });
 // Between them they go two foot-lengths up the piste, so the pupil starts further back than in the other scenes: the
 // Creator's position slider ends at 340.
@@ -120,10 +114,8 @@ const thrustsOnCommand = () => {
     inThe("quinte", 2 * FOOT, "Quinte position!"),
     ...stepsBack(2 * FOOT, "quinte", "“Back and thrust!”", far, mid),
     ...thrust("tierce", FOOT),
-    byPrime(FOOT, "“Prime position!” The hand comes back in front, the point hanging"),
     inThe("prime", FOOT, "Prime position!"),
-    byPrime(FOOT, "“Seconde, back and thrust!” The hand goes out in front"),
-    ...stepsBack(FOOT, "seconde", "The sabre goes into seconde.", mid, near),
+    ...stepsBack(FOOT, "seconde", "“Seconde, back and thrust!”", mid, near),
     ...thrust("tierce", 0),
     inThe("tierce", 0, "Tierce position!"),
     ...stepsForward(0, "quinte", "“Quinte, forward and thrust!”", near, mid),
@@ -206,7 +198,7 @@ export const DIRECT_CUTS = {
     at: "the arm, from below",
     bend: { arm: -62, fore: 17, blade: 24, yaw: 12, hand: -30 },
     from: [-4, 15],
-    cut: { ...SHORT_LUNGE, lean: 9, turn: 71, arm: -7, armYaw: 6, fore: -18, foreYaw: 4, blade: 19, yaw: 13, hand: -120 },
+    cut: { ...SHORT_LUNGE, lean: 9, turn: 71, arm: -8, armYaw: 6, fore: -18, foreYaw: 4, blade: 17, yaw: 15, hand: -120 },
     off: [0, 15],
   },
   armOutside: {

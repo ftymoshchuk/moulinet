@@ -288,9 +288,9 @@ export const BASES = [
     group: "Leszák, 1906",
     text: "The low position on the inside. The sabre is brought in front of the chest and swung forward and to the left, the point down at the height of the left knee; it covers the lower inside openings.",
     points: [
-      ["Sword arm", "The hand in front of the chest, the upper edge of the basket level with the left shoulder, the elbow moderately bent."],
+      ["Sword arm", "Out in front of the chest and across to the left shoulder, about level, the elbow moderately bent and the upper edge of the basket level with that shoulder."],
       ["Blade", "The point in the low line, level with the left knee, pointing forward and to the left."],
-      ["Hand", "The book turns the edge obliquely left and up. The nearest position here is the fourth, palm up and the edge in."],
+      ["Hand", "The edge obliquely left and up: the 4/1, half way between the fourth position and the first."],
       ["Covers", "The inner lower openings."],
       ["Book", "Leszák Károly, Kardvívás (1906), §11 III, Fig. 9."],
     ],
