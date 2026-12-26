@@ -175,6 +175,26 @@ export function outsideBell(blade, place) {
 
 const GUARD = new Mesh(figures.A.sabre.children.find((part) => part.name === "guard").geometry, new MeshBasicMaterial({ side: DoubleSide }));
 GUARD.updateMatrixWorld();
+// Whether the guard of a sabre is in the way of a straight line from one place to another.
+function guardStops(blade) {
+  const grip = blade.middle(0);
+  const [along, edge] = [blade.middle(1).sub(grip).normalize(), blade.edge.clone().normalize()];
+  const axes = [along, edge, along.clone().cross(edge)];
+  const inSabre = (p) => new Vector3(...axes.map((axis) => p.clone().sub(grip).dot(axis)));
+  const ray = new Raycaster();
+  return (from, to) => {
+    const start = inSabre(from);
+    const line = inSabre(to).sub(start);
+    ray.far = line.length() - 0.3;
+    ray.set(start, line.normalize());
+    return ray.intersectObject(GUARD).length > 0;
+  };
+}
+/** Whether a blade goes through the guard of the other sabre, anywhere along the outer two thirds of it. */
+export function throughGuard(blade, other) {
+  const stops = guardStops(other);
+  return [blade.edgeAt, blade.middle, blade.backAt].some((line) => stops(line(88), line(30)));
+}
 // Where the opponent's hand is for a cut at the arm, seen from the opponent's sword shoulder: how far it is turned aside from the arm, and up (degrees).
 const STOP_CUTS = { straight: [0, 0], above: [0, 18], below: [0, -18], inside: [18, 0], outside: [-18, 0] };
 
@@ -184,33 +204,35 @@ const STOP_CUTS = { straight: [0, 0], above: [0, 18], below: [0, -18], inside: [
  * which is half or all of the way out.
  */
 export function guarded(a, b) {
-  const blade = bladeOf("A", a);
-  const from = blade.middle(0);
-  const [along, edge] = [blade.middle(1).sub(from).normalize(), blade.edge.clone().normalize()];
-  const flat = along.clone().cross(edge);
-  const inSabre = (p) => [along, edge, flat].map((axis) => p.clone().sub(from).dot(axis));
+  const stops = guardStops(bladeOf("A", a));
   const sleeve = armSurface("A", a).filter(({ glove }) => !glove);
   const middle = sleeve.reduce((sum, { p }) => sum.add(p), new Vector3()).divideScalar(sleeve.length);
   const J = skeleton(b);
   const shoulder = new Vector3(b.x - J.sh[0], J.sh[1], -J.sh[2]);
   const toArm = middle.sub(shoulder).normalize();
-  const ray = new Raycaster();
   const shares = Object.entries(STOP_CUTS).map(([name, [aside, up]]) => {
     const [round, rise] = [Math.atan2(toArm.z, -toArm.x) + (aside * Math.PI) / 180, Math.asin(toArm.y) + (up * Math.PI) / 180];
     const way = new Vector3(-Math.cos(rise) * Math.cos(round), Math.sin(rise), Math.cos(rise) * Math.sin(round));
     const seen = [30, 55].flatMap((reach) => {
       const hand = shoulder.clone().addScaledVector(way, reach);
-      const start = new Vector3(...inSabre(hand));
-      return sleeve.filter(({ p, n }, i) => i % 3 === 0 && n.dot(hand.clone().sub(p)) > 0).map(({ p }) => {
-        const line = new Vector3(...inSabre(p)).sub(start);
-        ray.far = line.length() - 0.3;
-        ray.set(start, line.normalize());
-        return ray.intersectObject(GUARD).length > 0;
-      });
+      return sleeve.filter(({ p, n }, i) => i % 3 === 0 && n.dot(hand.clone().sub(p)) > 0).map(({ p }) => stops(hand, p));
     });
     return [name, seen.filter(Boolean).length / seen.length];
   });
   return { straight: shares[0][1], all: shares.reduce((sum, [, share]) => sum + share, 0) / shares.length };
+}
+
+/**
+ * How much of A's sword arm, the glove and the sleeve, B's blade reaches past A's guard, from 0 to 1: from B's hand where it is, or
+ * `nearer` cm nearer to A's.
+ */
+export function withinReach(a, b, nearer = 0) {
+  const blade = bladeOf("A", a);
+  const stops = guardStops(blade);
+  const hand = bladeOf("B", b).middle(0);
+  hand.addScaledVector(blade.middle(0).sub(hand).normalize(), nearer);
+  const arm = armSurface("A", a).filter((_, i) => i % 3 === 0);
+  return arm.filter(({ p, n }) => n.dot(hand.clone().sub(p)) > 0 && p.distanceTo(hand) <= 88 && !stops(hand, p)).length / arm.length;
 }
 
 /**
