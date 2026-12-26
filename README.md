@@ -65,15 +65,19 @@ nearer than in the drills of November, so that his cut reaches the glove from th
 guard.
 
 The last two have a heading of their own, **Borsody school**: the cut to the head and the
-cut to the glove, each in the five steps the school teaches it in. From guard, the cup
+cut to the glove, each in the five steps the school teaches it in. From tierce, the cup
 turns, so that the edge faces the target, and for the glove the blade is aimed at it; the
 blade goes very close to the target, the opponent's mask or the top of the glove, without
 touching it; the fingers cut, the arm and the hand staying where they are; the cup turns
 back to protection with the arm still out; and the arm moves back to guard. Both cuts are
 made with the tip of the blade. The cut to the head is made at an angle: the arm goes out
 no higher than the shoulder and the blade goes up from it to the head, so that the cup is
-in the way of a cut at the arm. The two stand near enough for the arm to reach without a
-lunge; that distance, how far the cup turns, how steep the angle is and the timing are
+in the way of a cut at the arm. The postures are Leszák's, of 1906: the fencers stand in
+his tierce position (Figs. 7 and 17), for the cut to the head the partner giving his tierce
+invitation, the point outside the line; and the arm goes out as in his head cut (Fig. 19),
+level with the shoulder and the blade rising from it. By the school's account Borsody was
+Leszák's assistant; no source in this repository says so. The two stand near enough for
+the arm to reach without a lunge; that distance, how steep the angle is and the timing are
 this page's choice. They are a pilot: more of the school's technique can go under the
 same heading, in `site/js/borsody.js`.
 
