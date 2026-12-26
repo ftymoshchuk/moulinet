@@ -803,6 +803,7 @@ which the stage's mirror makes the right, the wrist bending no further than a wr
 can and no bone turning over, and the drills from the first class landing where the class
 has them: the light cut on the inside of the defender's blade just above his guard,
 and each riposte edge first on the attacker's glove, on the outside or underneath,
+one blade never going through the other,
 with no blade going into an arm at any moment, and the cut every drill of it opens with
 held to the recording it was made from, but for the defender's blade turned 2° further
 across, so that its point passes outside the attacker's cup and not through it; and the drills of the second class: the
