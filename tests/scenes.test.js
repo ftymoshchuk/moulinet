@@ -65,6 +65,7 @@ test("a scene is described in words: pair or solo, steps, seconds", () => {
     "Pair · 6 steps · 3.1 s",
     "Pair · 10 steps · 4.8 s",
     "Pair · 20 steps · 7.1 s",
+    "Pair · 6 steps · 5.6 s",
     "Solo · 23 steps · 11.0 s",
     "Solo · 23 steps · 11.2 s",
     "Solo · 23 steps · 14.9 s",

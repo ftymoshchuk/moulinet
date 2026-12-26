@@ -88,6 +88,7 @@ test("the built-in phrases have the lengths the page reports", () => {
     [6, 3140],
     [10, 4760],
     [20, 7140],
+    [6, 5560],
     [23, 11020],
     [23, 11220],
     [23, 14900],
@@ -184,12 +185,13 @@ test("the built-in phrases have the lengths the page reports", () => {
   ]);
 });
 
-test("each built-in scene says where it is from: live learning and which class, in the order of the classes, and then the books and which pages, each in its own order", () => {
+test("each built-in scene says where it is from: live learning and which class or school, in the order of the classes, and then the books and which pages, each in its own order", () => {
   const SOURCES = { live: "Live learning", leszak: "Book", arlow: "Book", lessons: "Book" };
   for (const { id, section, phrase } of PRESETS) assert.equal(phrase.source, SOURCES[section], id);
   assert.deepEqual(PRESETS.map(({ phrase }) => phrase.event), [
     ...Array(3).fill("Warsaw advanced sabre, 15 Nov 2026"),
     ...Array(4).fill("Warsaw advanced sabre, 6 Dec 2026"),
+    "Borsody fencing school",
     ...[
       ...["§10, p. 5", "§10, pp. 5–6", "§10, pp. 6–7"],
       ...[...Array(5).fill("§12, p. 12"), "§12, p. 13", "§12, p. 13"],

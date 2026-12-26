@@ -3,6 +3,7 @@
 import { AIR_CUTS } from "./aircuts.js";
 import { ARLOW_MOVEMENTS } from "./arlow-movements.js";
 import { BOUND_EXERCISES } from "./binds.js";
+import { BORSODY } from "./borsody.js";
 import { LESSON_SCENES } from "./lesson-scenes.js";
 import { MOVEMENTS } from "./movements.js";
 import { PAIR_EXERCISES } from "./pairs.js";
@@ -302,7 +303,8 @@ export const SECTIONS = [
 // These are the scenes the practice library starts with, each in a `section` of
 // the page. Live knowledge has what was learned live: the drills from the classes,
 // each saying which class, as a scene may with a `source`, the kind of learning it
-// comes from, an `event`, where it was noted, and a `reference` link. The section of
+// comes from, an `event`, where it was noted, and a `reference` link, and after them the
+// technique of the Borsody school (borsody.js), under a heading of its own. The section of
 // Leszák's book has its movements for one fencer (movements.js, aircuts.js for the air
 // cuts, and salute.js) and the pair exercises made from it (pairs.js, and binds.js for
 // those from a bind), that of Arlow's its movements (arlow-movements.js), and that of
@@ -439,6 +441,7 @@ export const PRESETS = [
       ],
     },
   },
+  ...BORSODY,
   ...MOVEMENTS,
   ...AIR_CUTS,
   ...SALUTES,
