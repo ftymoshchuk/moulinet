@@ -90,6 +90,7 @@ test("the built-in phrases have the lengths the page reports", () => {
     [20, 7140],
     [6, 5560],
     [6, 5560],
+    [9, 6660],
     [23, 11020],
     [23, 11220],
     [23, 14900],
@@ -192,7 +193,7 @@ test("each built-in scene says where it is from: live learning and which class o
   assert.deepEqual(PRESETS.map(({ phrase }) => phrase.event), [
     ...Array(3).fill("Warsaw advanced sabre, 15 Nov 2026"),
     ...Array(4).fill("Warsaw advanced sabre, 6 Dec 2026"),
-    ...Array(2).fill("Borsody fencing school"),
+    ...Array(3).fill("Borsody fencing school"),
     ...[
       ...["§10, p. 5", "§10, pp. 5–6", "§10, pp. 6–7"],
       ...[...Array(5).fill("§12, p. 12"), "§12, p. 13", "§12, p. 13"],

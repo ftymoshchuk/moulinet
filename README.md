@@ -25,8 +25,8 @@ book, the scene, the posture and the part of the book, and comes back to it.
 **Live knowledge: the practice library.** Scenes to practise from, each with the kind of learning
 it comes from, such as a class taken in person, a video or a book, the event it
 was noted at and a link to a reference, such as a video of the bout. The library
-holds only what was learned live: seven of the nine built in are drills from two classes, as
-they were taught there, and the other two are the Borsody school's. The page opens paused,
+holds only what was learned live: seven of the ten built in are drills from two classes, as
+they were taught there, and the other three are the Borsody school's. The page opens paused,
 and so does each scene you pick; nothing on it plays until you press Play. Under the stage each step of the scene
 is a card: a small drawing of the fencers in it, who moves into it (A, B or both,
 in the colours of their blade paths), when it is reached, and its label. Pick one
@@ -64,22 +64,32 @@ on the outside of the raised forearm; then he moves back to guard. B stands 10 c
 nearer than in the drills of November, so that his cut reaches the glove from the
 guard.
 
-The last two have a heading of their own, **Borsody school**: the cut to the head and the
-cut to the glove, each in the five steps the school teaches it in. From tierce, the cup
-turns, so that the edge faces the target, and for the glove the blade is aimed at it; the
-blade goes very close to the target, the opponent's mask or the top of the glove, without
-touching it; the fingers cut, the arm and the hand staying where they are; the cup turns
-back to protection with the arm still out; and the arm moves back to guard. Both cuts are
-made with the tip of the blade. The cut to the head is made at an angle: the arm goes out
-no higher than the shoulder and the blade goes up from it to the head, so that the cup is
-in the way of a cut at the arm. The postures are Leszák's, of 1906: the fencers stand in
-his tierce position (Figs. 7 and 17), for the cut to the head the partner giving his tierce
-invitation, the point outside the line; and the arm goes out as in his head cut (Fig. 19),
-level with the shoulder and the blade rising from it. By the school's account Borsody was
-Leszák's assistant; no source in this repository says so. The two stand near enough for
-the arm to reach without a lunge; that distance, how steep the angle is and the timing are
-this page's choice. They are a pilot: more of the school's technique can go under the
-same heading, in `site/js/borsody.js`.
+The last three have a heading of their own, **Borsody school**, and are taught in its steps.
+The cut to the head and the cut to the glove have five each. From tierce, the cup turns, so
+that the edge faces the target, and for the glove the blade is aimed at it; the blade goes
+very close to the target, the opponent's mask or the top of the glove, without touching it;
+the fingers cut, the arm and the hand staying where they are; the cup turns back to
+protection with the arm still out; and the arm moves back to guard.
+
+The third is a cut to the outside of the glove. The partner turns the palm to the left, and
+the cup goes from in front of that side; the view opens from there, where it can be seen.
+The fencer lowers only the tip of the blade, the hand staying in guard, until it is level
+with the glove; it goes under the partner's blade to the outside. Then the arm goes out, the
+fingers cut from the side, the cup turns back and the arm comes back, as in the other two.
+
+All three cuts are made with the tip of the blade, and the first two at an angle, so that the
+opponent cannot hit the arm that is out. To the head the arm is level with the shoulder and
+the blade goes up from it, the cup in the way of a cut at the arm. To the glove the arm moves
+to the outer side and the blade comes back across from it, the hand and the cup off the line
+of the opponent's blade.
+
+The postures are Leszák's, of 1906: the fencers stand in his tierce position (Figs. 7 and
+17), for the cut to the head the partner giving his tierce invitation, the point outside the
+line; and the arm goes out level with the shoulder, as in his head cut (Fig. 19). By the
+school's account Borsody was Leszák's assistant; no source in this repository says so. The
+two stand near enough for the arm to reach without a lunge; that distance, how steep the
+angles are and the timing are this page's choice. They are a pilot: more of the school's
+technique can go under the same heading, in `site/js/borsody.js`.
 
 The drills say where they come from: live learning, at Warsaw advanced sabre on 15
 November or 6 December 2026, or at the Borsody fencing school. A scene's source shows as a tag on its card. Scenes you
@@ -799,10 +809,10 @@ internal moulinet going all the way round from the elbow, inside the arm and in 
 of the body, before the hand pushes forward into the cut on the head, B's circular cut
 made the same way, and each cut of the exercise level and edge first on the outside of
 the glove or the raised forearm, with no blade going into an arm and the blades
-passing each other, never through each other; and the Borsody school's two cuts,
-each of their five steps doing what it says and nothing else, the fingers alone landing the
-tip on top of the head or the glove, and the cup in the way of a cut at the arm that is
-out), the sword arm (in every scene the elbow never
+passing each other, never through each other; and the Borsody school's three
+cuts, each of their steps doing what it says and nothing else, the fingers alone landing the
+tip on the head or the glove, where the opponent cannot hit the arm that is out, and no
+blade going through a cup), the sword arm (in every scene the elbow never
 jumping, the forearm turning and the grip lying in the hand no further than they can, the hand
 turning the short way through a run of steps, a stretched arm drawn stretched, and the planning
 moving nothing but the elbow), the sabre and the glove (the parts of the one, its edge and its guard,
